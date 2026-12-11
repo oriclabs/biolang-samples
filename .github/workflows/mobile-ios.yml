@@ -1,0 +1,346 @@
+name: Mobile apps on iOS
+
+# Runs every sample in the three mobile apps (mobile/) on an iOS simulator:
+# Flutter, .NET MAUI and React Native. A job fails unless all the samples
+# pass (mobile/tools/check_results.py).
+#
+# Started by hand only, as macOS runners are few. BioLang comes from the
+# package registries at the version asked for, as a user's app gets it. To
+# test before a release, give the id of an "SDK builds" run of
+# oriclabs/biolang instead: the packages are then that run's artifacts, and
+# for Dart and React Native the package folders at its commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      biolang_version:
+        description: "BioLang version to take from pub.dev, nuget.org and npm, such as 1.9.0, or latest (the latest GitHub release)"
+        type: string
+        default: latest
+      biolang_run_id:
+        description: "Or the id of an SDK builds run of oriclabs/biolang to take unreleased packages from (overrides biolang_version)"
+        type: string
+        default: ""
+      app:
+        description: "Which app to run"
+        type: choice
+        options: [all, flutter, maui, react-native]
+        default: all
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mobile-ios-${{ github.ref }}-${{ inputs.app }}
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: "1"
+  BIOLANG_NO_UPDATE_CHECK: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  # Everything that can go wrong without a Mac goes wrong here, before a
+  # macOS runner is asked for.
+  packages:
+    name: BioLang packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.registries.outputs.version || steps.run.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: oriclabs/biolang
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The ported samples are current
+        run: |
+          python3 mobile/tools/port_samples.py
+          git diff --exit-code -- mobile ||
+            { echo "::error::run python mobile/tools/port_samples.py and commit the result"; exit 1; }
+
+      - name: The version, on the registries
+        id: registries
+        if: inputs.biolang_run_id == ''
+        env:
+          IN_VERSION: ${{ inputs.biolang_version }}
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          if [ "$IN_VERSION" = latest ]; then
+            version=$(gh release view -R "$REPO" --json tagName -q .tagName)
+          else
+            version=$IN_VERSION
+          fi
+          version=${version#v}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "BioLang $version from the registries" | tee -a "$GITHUB_STEP_SUMMARY"
+          missing=0
+          need() { # <app> <registry> <url>
+            if [ "$APP" != all ] && [ "$APP" != "$1" ]; then return; fi
+            if curl -fsSL -o /dev/null "$3"; then
+              echo "$2 has it"
+            else
+              echo "::error::$2 has no BioLang $version. Before a release, give biolang_run_id."
+              missing=1
+            fi
+          }
+          need flutter pub.dev "https://pub.dev/api/packages/biolang/versions/$version"
+          need maui nuget.org "https://api.nuget.org/v3-flatcontainer/biolang/$version/biolang.nuspec"
+          need react-native npm "https://registry.npmjs.org/@biolang%2freact-native/$version"
+          exit "$missing"
+
+      # The artifacts of a public repository can be downloaded with this
+      # workflow's own token. The newest of each name is taken: `gh run
+      # download` takes any when a run was started again, and can mix two.
+      - name: The packages of a biolang run
+        id: run
+        if: inputs.biolang_run_id != ''
+        env:
+          RUN: ${{ inputs.biolang_run_id }}
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::biolang_run_id is a number"; exit 1; }
+          sha=$(gh api "repos/$REPO/actions/runs/$RUN" --jq .head_sha)
+          fetch() { # <artifact> <folder>
+            id=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/artifacts?per_page=100" \
+                   --jq ".artifacts[] | select(.name == \"$1\" and (.expired | not)) | [.created_at, .id] | @tsv" |
+                 sort | tail -1 | cut -f2)
+            [ -n "$id" ] || { echo "::error::run $RUN has no artifact $1 (or it has expired)"; exit 1; }
+            gh api "repos/$REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/artifact.zip"
+            mkdir -p "$2"
+            unzip -q "$RUNNER_TEMP/artifact.zip" -d "$2"
+          }
+          # The run makes the NuGet package last; only the MAUI app wants it.
+          if [ "$APP" = all ] || [ "$APP" = maui ]; then fetch nuget packages/nupkg; fi
+          fetch biolang-c-ios "$RUNNER_TEMP/c-ios"
+          fetch biolang-ios-xcframework packages/release
+          cp "$RUNNER_TEMP"/c-ios/dylib/libbiolang-*.dylib packages/release/
+          (cd packages/release && sha256sum -- * > "$RUNNER_TEMP/sums" && mv "$RUNNER_TEMP/sums" sdk-checksums.sha256 && cat sdk-checksums.sha256)
+
+          # The Dart and React Native packages are their folders at the run's commit.
+          git init -q "$RUNNER_TEMP/biolang"
+          cd "$RUNNER_TEMP/biolang"
+          git fetch -q --depth 1 "https://github.com/$REPO.git" "$sha"
+          mkdir -p "$GITHUB_WORKSPACE/packages/biolang"
+          git archive FETCH_HEAD scripts/write-dart-prebuilt.mjs sdk/dart sdk/react-native |
+            tar xf - -C "$GITHUB_WORKSPACE/packages/biolang"
+          cd "$GITHUB_WORKSPACE/packages/biolang"
+          rm -rf sdk/dart/flutter_example sdk/react-native/example
+          version=$(node -p "require('./sdk/react-native/package.json').version")
+          grep -qx "version: $version" sdk/dart/pubspec.yaml
+          if [ -d "$GITHUB_WORKSPACE/packages/nupkg" ]; then test -f "$GITHUB_WORKSPACE/packages/nupkg/BioLang.$version.nupkg"; fi
+          (cd sdk/react-native && npm ci --no-audit --no-fund && npm run build && rm -rf node_modules)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "BioLang $version from run [$RUN](https://github.com/$REPO/actions/runs/$RUN) (commit $sha)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: inputs.biolang_run_id != ''
+        with:
+          name: biolang-packages
+          path: packages
+          retention-days: 7
+
+  flutter:
+    name: Flutter
+    needs: packages
+    if: inputs.app == 'all' || inputs.app == 'flutter'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.packages.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: inputs.biolang_run_id != ''
+        with:
+          name: biolang-packages
+          path: packages
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: The samples, and the Dart package
+        run: |
+          python3 mobile/tools/port_samples.py
+          cd mobile/flutter
+          # pubspec.yaml names the Android library built in this repository;
+          # without it, the package's build hook gets the library for the
+          # simulator from the release and checks its SHA-256.
+          perl -0pi -e 's/\n# The engine library the biolang package.*//s' pubspec.yaml
+          if grep -q 'prebuilt:' pubspec.yaml; then echo "pubspec.yaml still names a library"; exit 1; fi
+          if [ -d "$GITHUB_WORKSPACE/packages" ]; then
+            # The "release" is the run's files, on disk.
+            rel="$GITHUB_WORKSPACE/packages/release"
+            (cd "$GITHUB_WORKSPACE/packages/biolang" &&
+              node scripts/write-dart-prebuilt.mjs --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256")
+            printf 'dependency_overrides:\n  biolang:\n    path: %s\n' "$GITHUB_WORKSPACE/packages/biolang/sdk/dart" > pubspec_overrides.yaml
+          else
+            printf 'dependency_overrides:\n  biolang: %s\n' "$VERSION" > pubspec_overrides.yaml
+          fi
+          cat pubspec_overrides.yaml
+          flutter pub get
+      - name: Boot a simulator
+        id: sim
+        run: bash .github/scripts/boot-ios-simulator.sh
+      - name: Run every sample
+        working-directory: mobile/flutter
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          # Now and then the app builds and then nothing more is heard from the
+          # simulator. Each try gets 15 minutes (a good one takes 3 to 10). Only
+          # a hang is tried again, on a restarted simulator, after showing what
+          # the app logged; a test that fails ends the job at once.
+          log="$RUNNER_TEMP/flutter.txt"
+          for try in 1 2; do
+            code=0
+            # shellcheck disable=SC2016 # $1 and $2 are for the inner bash
+            python3 "$GITHUB_WORKSPACE/.github/scripts/run-with-timeout.py" 900 \
+              bash -c 'set -o pipefail; flutter test integration_test --reporter expanded -d "$1" 2>&1 | tee "$2"' _ "$UDID" "$log" || code=$?
+            [ "$code" = 124 ] || break
+            echo "::warning::Try $try: no result from the simulator in 15 minutes"
+            xcrun simctl spawn "$UDID" log show --last 15m --style compact \
+              --predicate 'process == "Runner" OR eventMessage CONTAINS[c] "biolang"' | tail -80 || true
+            if [ "$try" = 1 ]; then
+              xcrun simctl shutdown "$UDID" || true
+              xcrun simctl erase "$UDID"
+              xcrun simctl boot "$UDID"
+              xcrun simctl bootstatus "$UDID" -b
+            fi
+          done
+          python3 ../tools/check_results.py "$log" --title "Flutter on the iOS simulator" || [ "$code" != 0 ] || code=1
+          exit "$code"
+
+  maui:
+    name: .NET MAUI
+    needs: packages
+    if: inputs.app == 'all' || inputs.app == 'maui'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.packages.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: inputs.biolang_run_id != ''
+        with:
+          name: biolang-packages
+          path: packages
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.4xx"
+      - name: Xcode and the MAUI workload
+        run: |
+          ls -d /Applications/Xcode*.app
+          # The newest release Xcode 26 on the runner, and the workload set
+          # whose iOS SDK matches it: 10.0.400 has the iOS 26.5 SDK. Later
+          # sets carry iOS 27, which wants Xcode 27 and fails under Xcode 26
+          # with MT4162. When the runner's release Xcode is 27, move both.
+          # Some names there are links; selected through a link, xcodebuild
+          # cannot find its own SDKs, so take the real folder.
+          x=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | grep -v -i beta | sort -V | tail -1)
+          x=$(cd -P "$x" && pwd)
+          sudo xcode-select -s "$x"
+          xcodebuild -version
+          cd mobile/maui
+          # The repository's global.json is for the .NET 9 Android and Windows
+          # apps; the iOS app is built with .NET 10.
+          echo '{ "sdk": { "version": "10.0.400", "rollForward": "latestPatch" } }' > global.json
+          dotnet --version
+          dotnet workload install maui-ios --version 10.0.400
+          dotnet workload --info
+      - name: Build the app
+        run: |
+          python3 mobile/tools/port_samples.py
+          if [ -d packages ]; then
+            # The run's package, and not one of the same version on nuget.org.
+            cp packages/nupkg/*.nupkg mobile/maui/local-packages/
+            perl -0pi -e 's/(<packageSource key="nuget.org">\s*)<package pattern="BioLang" \/>\s*/$1/' mobile/maui/NuGet.config
+            cat mobile/maui/NuGet.config
+          fi
+          cd mobile/maui
+          # ValidateXcodeVersion=false lets Xcode 26.6 stand in for 26.5.
+          dotnet build -c Release -f net10.0-ios -r iossimulator-arm64 \
+            -p:ValidateXcodeVersion=false -p:BioLangVersion="$VERSION"
+          app=$(find bin/Release -name '*.app' -type d | head -1)
+          echo "APP=$PWD/$app" >> "$GITHUB_ENV"
+          ls "$app"
+      - name: Boot a simulator
+        id: sim
+        run: bash .github/scripts/boot-ios-simulator.sh
+      - name: Run every sample
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          code=0
+          bash .github/scripts/ios-autorun.sh "$UDID" "$APP" dev.biolang.mauisamples \
+            Library/Caches/biolang-samples.txt "RESULT done" "$RUNNER_TEMP/maui.txt" || code=$?
+          python3 mobile/tools/check_results.py "$RUNNER_TEMP/maui.txt" --title ".NET MAUI on the iOS simulator"
+          exit "$code"
+
+  react-native:
+    name: React Native
+    needs: packages
+    if: inputs.app == 'all' || inputs.app == 'react-native'
+    runs-on: macos-latest
+    timeout-minutes: 75
+    env:
+      VERSION: ${{ needs.packages.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: inputs.biolang_run_id != ''
+        with:
+          name: biolang-packages
+          path: packages
+      - name: The samples, and the npm package
+        run: |
+          python3 mobile/tools/port_samples.py
+          package="@biolang/react-native@$VERSION"
+          if [ -d packages ]; then
+            # native.json names the run's XCFramework, on disk, so pod install
+            # takes it and checks it as it does a release's.
+            rel="$GITHUB_WORKSPACE/packages/release"
+            cd packages/biolang/sdk/react-native
+            node scripts/write-native-json.mjs --partial --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256"
+            cat native.json
+            # Already built; prepack would want its development packages.
+            npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+            package="$RUNNER_TEMP/biolang-react-native-$VERSION.tgz"
+            cd "$GITHUB_WORKSPACE"
+          fi
+          cd mobile/react-native
+          npm install --no-audit --no-fund --save-exact "$package"
+          cat node_modules/@biolang/react-native/native.json
+      - name: Pods
+        working-directory: mobile/react-native/ios
+        run: |
+          pod install
+          # The podspec unpacked the XCFramework it checked.
+          ls ../node_modules/@biolang/react-native/ios/Frameworks/BioLang.xcframework
+      - name: Build the app
+        working-directory: mobile/react-native/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace BioLangSamples.xcworkspace -scheme BioLangSamples \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -50
+      - name: Boot a simulator
+        id: sim
+        run: bash .github/scripts/boot-ios-simulator.sh
+      - name: Run every sample
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          app=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)
+          code=0
+          bash .github/scripts/ios-autorun.sh "$UDID" "$app" dev.biolang.rnsamples \
+            Library/Caches/biolang_samples/results.txt BIOLANG_SAMPLES "$RUNNER_TEMP/react-native.txt" || code=$?
+          python3 mobile/tools/check_results.py "$RUNNER_TEMP/react-native.txt" --title "React Native on the iOS simulator"
+          exit "$code"
