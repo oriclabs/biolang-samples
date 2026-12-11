@@ -1,0 +1,18 @@
+node_modules/
+build/
+*.tgz
+# Written by ../tools/port_samples.py
+/assets/
+# Android
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/app/.cxx/
+# iOS
+ios/Pods/
+ios/Podfile.lock
+ios/*.xcworkspace/
+ios/.xcode.env.local
+xcuserdata/
+vendor/
+Gemfile.lock

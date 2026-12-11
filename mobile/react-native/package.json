@@ -1,0 +1,33 @@
+{
+  "name": "biolang-react-native-samples",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The BioLang samples on a phone: runs the JavaScript samples through @biolang/react-native and checks them against expected/.",
+  "scripts": {
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "start": "react-native start",
+    "typecheck": "tsc --noEmit",
+    "bundle:check": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output build/check.bundle"
+  },
+  "dependencies": {
+    "@biolang/react-native": "1.9.0",
+    "react": "19.3.0",
+    "react-native": "0.89.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native/babel-preset": "0.89.0",
+    "@react-native/community-cli-plugin": "0.89.0",
+    "@react-native/metro-config": "0.89.0",
+    "@react-native/typescript-config": "0.89.0",
+    "@types/react": "^19.2.0",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">= 22.11.0"
+  }
+}

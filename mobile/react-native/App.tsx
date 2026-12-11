@@ -1,0 +1,220 @@
+// The BioLang samples on a phone: "Run all" runs each bundled sample (the
+// desktop JavaScript sample, ported to return its output) and compares the
+// output with expected/<area>/<sample>.txt the way tools/run_samples.py does.
+// Tap a sample for its output and the expected output. "Check device" reports
+// the engine, the ABI, how long large values take to cross, and whether a
+// running eval can be interrupted.
+//
+// Started with the auto-run argument (see the README), the app does both by
+// itself and logs BIOLANG_SAMPLES PASS n/n, or FAIL and the names.
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+
+import {
+  type DeviceCheck,
+  type LaunchProps,
+  type SampleInfo,
+  type SampleResult,
+  deviceCheck,
+  log,
+  prepare,
+  resultLine,
+  runSample,
+  samples,
+  verdict,
+  writeResults,
+} from './src/runner';
+
+type Results = Record<string, SampleResult>;
+
+const COLOURS: Record<string, string> = {
+  pass: '#1a7f37',
+  'pass within rounding': '#1a7f37',
+  'known mismatch': '#9a6700',
+  mismatch: '#cf222e',
+  error: '#cf222e',
+};
+
+function summarise(results: SampleResult[], totalMs: number | null): string {
+  const counts = new Map<string, number>();
+  for (const r of results) counts.set(r.status, (counts.get(r.status) ?? 0) + 1);
+  const parts = [...counts].map(([status, n]) => `${n} ${status}`).join(', ');
+  const total = totalMs === null ? '' : ` in ${(totalMs / 1000).toFixed(1)} s`;
+  return `${results.length} of ${samples.length} run${total}: ${parts}`;
+}
+
+export default function App({ cacheDir, abi, autorun }: LaunchProps) {
+  const [root, setRoot] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [results, setResults] = useState<Results>({});
+  const [running, setRunning] = useState<string | null>(null);
+  const [totalMs, setTotalMs] = useState<number | null>(null);
+  const [check, setCheck] = useState<DeviceCheck | null>(null);
+  const [shown, setShown] = useState<SampleResult | null>(null);
+
+  const runOne = useCallback(async (info: SampleInfo) => {
+    setRunning(info.name);
+    const result = await runSample(info);
+    setResults((before) => ({ ...before, [info.name]: result }));
+    setRunning(null);
+    return result;
+  }, []);
+
+  const runAll = useCallback(async () => {
+    setResults({});
+    setTotalMs(null);
+    const started = performance.now();
+    const done: SampleResult[] = [];
+    for (const info of samples) done.push(await runOne(info));
+    const total = performance.now() - started;
+    setTotalMs(total);
+    return { done, total };
+  }, [runOne]);
+
+  const checkDevice = useCallback(async () => {
+    setRunning('device check');
+    try {
+      const result = await deviceCheck(abi);
+      setCheck(result);
+      return result;
+    } catch (e) {
+      const result: DeviceCheck = { lines: [['failed', String(e)]], ok: false };
+      setCheck(result);
+      return result;
+    } finally {
+      setRunning(null);
+    }
+  }, [abi]);
+
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    (async () => {
+      const folder = await prepare(cacheDir);
+      setRoot(folder);
+      if (!autorun) return;
+      const device = await checkDevice();
+      for (const [label, value] of device.lines) log(`RESULT ${label}: ${value}`);
+      const { done, total } = await runAll();
+      for (const r of done) log(resultLine(r));
+      log(`RESULT summary: ${summarise(done, total)}`);
+      log(verdict(done, device));
+      await writeResults(folder);
+    })().catch((e) => {
+      setFailed(String(e));
+      log(`BIOLANG_SAMPLES FAIL the app: ${String(e)}`);
+    });
+  }, [autorun, cacheDir, checkDevice, runAll]);
+
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (shown === null) return false;
+      setShown(null);
+      return true;
+    });
+    return () => back.remove();
+  }, [shown]);
+
+  if (shown !== null) return <Detail result={shown} close={() => setShown(null)} />;
+
+  const done = Object.values(results);
+  const idle = root !== null && running === null;
+  return (
+    <View style={styles.screen}>
+      <StatusBar barStyle="dark-content" />
+      <ScrollView contentContainerStyle={styles.page}>
+        <Text style={styles.title}>BioLang samples</Text>
+        {failed !== null && <Text style={{ color: COLOURS.error }}>{failed}</Text>}
+
+        <View style={styles.row}>
+          <Text style={styles.heading}>Device check</Text>
+          <Button label={running === 'device check' ? 'Checking...' : 'Check device'} id="check" enabled={idle} press={checkDevice} />
+        </View>
+        {check?.lines.map(([label, value]) => (
+          <Text key={label} style={styles.small}>{label}: {value}</Text>
+        ))}
+
+        <View style={[styles.row, styles.rule]}>
+          <Button label="Run all" id="runAll" enabled={idle} press={runAll} />
+          <Text testID="summary" style={styles.summary}>
+            {done.length === 0 ? `${samples.length} samples` : summarise(done, totalMs)}
+          </Text>
+        </View>
+
+        {samples.map((info) => {
+          const r = results[info.name];
+          return (
+            <Pressable
+              key={info.name}
+              testID={`sample:${info.name}`}
+              accessibilityRole="button"
+              style={styles.sample}
+              onPress={() => (r ? setShown(r) : idle && runOne(info))}>
+              <Text style={styles.name}>{info.name}</Text>
+              <Text style={[styles.small, { color: COLOURS[r?.status ?? ''] ?? '#57606a' }]}>
+                {running === info.name ? 'running...' : r ? `${r.status} · ${r.ms.toFixed(0)} ms` : 'not run'}
+              </Text>
+              <Text style={styles.small} numberOfLines={2}>{r?.note ?? info.title}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** One sample's result: its status and time, then its output and the expected output. */
+function Detail({ result, close }: { result: SampleResult; close: () => void }) {
+  const [expected, setExpected] = useState(false);
+  return (
+    <View style={styles.screen}>
+      <StatusBar barStyle="dark-content" />
+      <ScrollView contentContainerStyle={styles.page}>
+        <View style={[styles.row, styles.left]}>
+          <Button label="Back" id="back" enabled press={close} />
+          <Text style={styles.heading}>{result.info.name}</Text>
+        </View>
+        <Text style={{ color: COLOURS[result.status] }}>{result.status} · {result.ms.toFixed(1)} ms</Text>
+        {result.note !== null && <Text style={styles.small}>{result.note}</Text>}
+        <View style={[styles.row, styles.left]}>
+          <Button label="Output" id="output" enabled={expected} press={() => setExpected(false)} />
+          <Button label="Expected" id="expected" enabled={!expected} press={() => setExpected(true)} />
+        </View>
+        <Text selectable style={styles.mono}>{expected ? result.expected : result.output}</Text>
+      </ScrollView>
+    </View>
+  );
+}
+
+function Button({ label, id, enabled, press }: { label: string; id: string; enabled: boolean; press: () => unknown }) {
+  return (
+    <Pressable
+      testID={id}
+      accessibilityRole="button"
+      disabled={!enabled}
+      style={[styles.button, !enabled && styles.disabled]}
+      onPress={() => press()}>
+      <Text style={styles.buttonText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#fff' },
+  page: { paddingTop: 56, paddingBottom: 48, paddingHorizontal: 16 },
+  title: { fontSize: 22, fontWeight: '600', color: '#1f2328', marginBottom: 12 },
+  heading: { fontSize: 17, color: '#1f2328' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginVertical: 8 },
+  left: { justifyContent: 'flex-start' },
+  rule: { borderTopWidth: 1, borderColor: '#d0d7de', paddingTop: 16 },
+  summary: { flex: 1, color: '#1f2328' },
+  sample: { paddingVertical: 8 },
+  name: { fontSize: 15, color: '#1f2328' },
+  small: { fontSize: 13, color: '#57606a' },
+  mono: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 12, color: '#1f2328' },
+  button: { backgroundColor: '#1f6f6b', borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8 },
+  disabled: { opacity: 0.4 },
+  buttonText: { color: '#fff', fontSize: 14 },
+});
