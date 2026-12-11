@@ -1,5 +1,7 @@
 # BioLang samples
 
+[![Samples](https://github.com/oriclabs/biolang-samples/actions/workflows/samples.yml/badge.svg)](https://github.com/oriclabs/biolang-samples/actions/workflows/samples.yml)
+
 Each sample here is written ten times, to the same specification:
 
 - once in plain BioLang (run with `bl run`);
@@ -321,6 +323,29 @@ language at local packages instead of the registries:
 | C | `BIOLANG_C_DIR` set to a folder with `include/biolang.h` and `lib/` |
 
 The language READMEs give the details.
+
+## Continuous integration
+
+[`.github/workflows/samples.yml`](.github/workflows/samples.yml) runs run-all
+on Linux x64, macOS (Apple silicon) and Windows x64, every Monday and when
+started by hand. It installs everything the way the language READMEs say:
+`bl` from the GitHub release, each SDK from its registry, Biopython from PyPI
+and the Bioconductor and CRAN packages from their repositories.
+
+When a registry does not have the version under test yet, that SDK comes
+from the files the GitHub release carries, or else is built from the
+release's sources. The job summary lists which way each one was installed.
+Started by hand, the workflow takes:
+
+- `biolang_version`: the version to test (default: the latest release);
+- `biolang_ref`: a branch, tag or commit of oriclabs/biolang to build
+  everything from instead, for testing an unreleased engine.
+
+A run fails when an output differs and the catalogue does not list that as a
+known BioLang bug, when Biopython and Bioconductor disagree, or when an
+implementation could not run at all ([`tools/ci_check.py`](tools/ci_check.py)).
+Each platform's `results/results.json` and `out/` are kept as the run's
+artifacts.
 
 ## Licence
 

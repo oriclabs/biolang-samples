@@ -1,0 +1,589 @@
+name: Samples
+
+# Runs every sample in every language on Linux, macOS (Apple silicon) and
+# Windows, the way a user would install BioLang: bl from the GitHub release,
+# and each SDK from its package registry. Then compares every output with
+# expected/ (tools/run_samples.py) and fails on anything but a match, a known
+# mismatch listed in the catalogue, or n/a (tools/ci_check.py).
+#
+# When an SDK is not on its registry at the version under test (before a
+# release is published, say), its install step falls back to the files the
+# GitHub release carries, and then to a build from source of
+# oriclabs/biolang at that version's tag. Each step says in the log, and the
+# job summary lists, which way each one was installed.
+#
+# With biolang_ref set, everything is built from that ref with cargo
+# instead, registries and the release left out: for testing an unreleased
+# branch.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays, 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      biolang_version:
+        description: "BioLang version to test, such as 1.9.0, or latest (the latest GitHub release)"
+        type: string
+        default: latest
+      biolang_ref:
+        description: "Or a branch, tag or commit of oriclabs/biolang to build everything from (overrides biolang_version)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: samples-${{ github.ref }}-${{ inputs.biolang_ref || inputs.biolang_version || 'latest' }}
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: "1"
+  BIOLANG_NO_UPDATE_CHECK: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # The version under test, the oriclabs/biolang ref its sources come from,
+  # and what the registries and the release already have.
+  resolve:
+    name: Version under test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      src_ref: ${{ steps.v.outputs.src_ref }}
+      mode: ${{ steps.v.outputs.mode }}
+      npm_from_registry: ${{ steps.v.outputs.npm_from_registry }}
+    steps:
+      - name: Resolve the version and look at the registries
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_VERSION: ${{ inputs.biolang_version || 'latest' }}
+          IN_REF: ${{ inputs.biolang_ref || '' }}
+        run: |
+          set -euo pipefail
+          repo=oriclabs/biolang
+          if [ -n "$IN_REF" ]; then
+            mode=source
+            src_ref="$IN_REF"
+            cargo_toml=$(gh api "repos/$repo/contents/Cargo.toml?ref=$IN_REF" -H "Accept: application/vnd.github.raw")
+            version=$(printf '%s\n' "$cargo_toml" | awk '/^\[workspace\.package\]/ {p = 1; next} /^\[/ {p = 0} p && $1 == "version" {gsub(/"/, "", $3); print $3; exit}')
+          else
+            mode=auto
+            if [ "$IN_VERSION" = latest ]; then
+              tag=$(gh release view -R "$repo" --json tagName -q .tagName)
+            else
+              tag="v${IN_VERSION#v}"
+            fi
+            version="${tag#v}"
+            src_ref="$tag"
+          fi
+          if [ -z "$version" ]; then
+            echo "::error::cannot tell which BioLang version to test"
+            exit 1
+          fi
+
+          # What is published at this version (for the summary; each install
+          # step tries for itself).
+          have() { if curl -fsSL -o /dev/null "$1"; then echo yes; else echo no; fi; }
+          pypi=$(have "https://pypi.org/pypi/biolang/$version/json")
+          npm=$(have "https://registry.npmjs.org/biolang/$version")
+          go=$(have "https://proxy.golang.org/github.com/oriclabs/biolang/sdk/go/@v/v$version.info")
+          pub=$(have "https://pub.dev/api/packages/biolang/versions/$version")
+          nuget_index=$(curl -fsSL https://api.nuget.org/v3-flatcontainer/biolang/index.json 2> /dev/null || true)
+          nuget=no
+          case "$nuget_index" in *"\"$version\""*) nuget=yes ;; esac
+          runiverse=$(curl -fsSL https://oriclabs.r-universe.dev/api/packages/biolang 2> /dev/null |
+                      python3 -c 'import json, sys; print(json.load(sys.stdin).get("Version", "none"))' 2> /dev/null || echo none)
+          assets=$(gh release view "v$version" -R "$repo" --json assets -q '.assets[].name' 2> /dev/null | tr '\n' ' ' || true)
+
+          npm_from_registry=false
+          if [ "$mode" = auto ] && [ "$npm" = yes ]; then npm_from_registry=true; fi
+          {
+            echo "version=$version"
+            echo "src_ref=$src_ref"
+            echo "mode=$mode"
+            echo "npm_from_registry=$npm_from_registry"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## BioLang $version"
+            echo
+            if [ "$mode" = source ]; then
+              echo "Everything is built from source: oriclabs/biolang at \`$src_ref\` (the biolang_ref input). Registries and the release are not used."
+            else
+              echo "Registries first, then the GitHub release v$version, then a build from source of oriclabs/biolang at \`$src_ref\`."
+            fi
+            echo
+            echo "| where | has $version |"
+            echo "|---|---|"
+            echo "| PyPI \`biolang\` | $pypi |"
+            echo "| R-universe \`biolang\` | serves $runiverse |"
+            echo "| npm \`biolang\` | $npm |"
+            echo "| NuGet \`BioLang\` | $nuget |"
+            echo "| Go module proxy | $go |"
+            echo "| pub.dev \`biolang\` | $pub |"
+            echo "| GitHub release v$version | ${assets:-no release} |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The npm package is WebAssembly, the same on every platform: when npm does
+  # not have the version under test, it is built once here, from source.
+  npm-source:
+    name: npm package from source
+    needs: resolve
+    if: needs.resolve.outputs.npm_from_registry != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang
+          ref: ${{ needs.resolve.outputs.src_ref }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and pack it
+        env:
+          SRC_REF: ${{ needs.resolve.outputs.src_ref }}
+        run: |
+          echo "::notice title=npm package::built from source: oriclabs/biolang at $SRC_REF (scripts/build-npm.mjs, npm pack)"
+          node scripts/build-npm.mjs
+          node scripts/check-npm-package.mjs
+          mkdir -p "$RUNNER_TEMP/npm-package"
+          # prepack would build again and run the package's own tests; the
+          # samples are the test here.
+          (cd npm && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npm-package")
+          ls -la "$RUNNER_TEMP/npm-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/*.tgz
+          if-no-files-found: error
+
+  samples:
+    name: Samples (${{ matrix.name }})
+    needs: [resolve, npm-source]
+    # npm-source is skipped when npm has the package.
+    if: ${{ !cancelled() && needs.resolve.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            bl_archive: biolang-linux-x86_64.tar.gz
+            c_platform: linux-x64
+            library: libbiolang.so
+            rid: linux-x64
+            r_binary_suffix: _R_x86_64-pc-linux-gnu.tar.gz
+          - name: macos-arm64
+            os: macos-latest
+            bl_archive: biolang-macos-aarch64.tar.gz
+            c_platform: macos-arm64
+            library: libbiolang.dylib
+            rid: osx-arm64
+            r_binary_suffix: .tgz
+          - name: windows-x64
+            os: windows-latest
+            bl_archive: biolang-windows-x86_64.zip
+            c_platform: windows-x64
+            library: biolang.dll
+            rid: win-x64
+            r_binary_suffix: .zip
+    runs-on: ${{ matrix.os }}
+    # Building every SDK from source (biolang_ref) takes most of this.
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: ${{ needs.resolve.outputs.version }}
+      SRC_REF: ${{ needs.resolve.outputs.src_ref }}
+      MODE: ${{ needs.resolve.outputs.mode }}
+      BL_ARCHIVE: ${{ matrix.bl_archive }}
+      C_PLATFORM: ${{ matrix.c_platform }}
+      LIBRARY: ${{ matrix.library }}
+      RID: ${{ matrix.rid }}
+      R_BINARY_SUFFIX: ${{ matrix.r_binary_suffix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The sources of the version under test, for whatever has to be built.
+      - uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang
+          ref: ${{ needs.resolve.outputs.src_ref }}
+          path: biolang-src
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Folders for the package caches
+        run: |
+          source .github/scripts/ci-lib.sh
+          setenv NUGET_PACKAGES "$T/nuget-packages"
+          setenv PUB_CACHE "$T/pub-cache"
+          setenv npm_config_cache "$T/npm-cache"
+          printf '| what | installed from | details |\n|---|---|---|\n' > "$T/install-paths.md"
+          echo "BioLang $V ($MODE), sources at oriclabs/biolang@$SRC_REF"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('dotnet/*.csproj') }}-${{ env.V }}
+          restore-keys: nuget-${{ runner.os }}-
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: pub-${{ runner.os }}-${{ hashFiles('dart/pubspec.yaml') }}-${{ env.V }}
+          restore-keys: pub-${{ runner.os }}-
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.npm_config_cache }}
+          key: npm-${{ runner.os }}-${{ hashFiles('javascript/package.json') }}-${{ env.V }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            biopython/requirements.txt
+            python/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: go/go.mod
+      - uses: dart-lang/setup-dart@v1
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      # Only used when something is built from source.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: biolang-src -> target
+          key: ${{ needs.resolve.outputs.src_ref }}
+          cache-on-failure: true
+
+      # ---- The references: Bioconductor and Biopython ----
+
+      - name: Bioconductor and CRAN packages (the R references)
+        uses: r-lib/actions/setup-r-dependencies@v2
+        continue-on-error: true
+        with:
+          cache-version: 1
+          packages: |
+            any::BiocManager
+            any::dplyr
+            any::ggplot2
+            any::jsonlite
+            any::openssl
+            any::Matrix
+            bioc::Biostrings
+            bioc::pwalign
+            bioc::ShortRead
+            bioc::GenomicRanges
+            bioc::rtracklayer
+            bioc::VariantAnnotation
+            bioc::Rsamtools
+            bioc::cigarillo
+            bioc::SingleCellExperiment
+            bioc::scuttle
+
+      - name: Biopython and the Python packages (the Python references)
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT="Biopython references"
+          python -m venv "$T/venv-ref"
+          py=$(venv_python "$T/venv-ref")
+          "$py" -m pip install --upgrade pip
+          "$py" -m pip install -r biopython/requirements.txt
+          setenv PYTHON_REF "$py"
+          used "Biopython references" PyPI "biopython/requirements.txt, Python $("$py" -c 'import platform; print(platform.python_version())')"
+
+      # ---- BioLang: bl, the C library, and each SDK ----
+
+      - name: bl
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT=bl
+          dir="$T/bl"
+          mkdir -p "$dir"
+          if from_release "$BL_ARCHIVE" "$T/bl-download"; then
+            case "$BL_ARCHIVE" in
+              *.zip) python -m zipfile -e "$T/bl-download/$BL_ARCHIVE" "$dir" ;;
+              *) tar -xzf "$T/bl-download/$BL_ARCHIVE" -C "$dir" ;;
+            esac
+            how="GitHub release"; detail="$BL_ARCHIVE from v$V"
+          else
+            cargo_release bl-cli
+            cp "$CARGO_TARGET_DIR/release/bl$EXE" "$dir/"
+            # The release archive carries the packages beside bl.
+            cp -R "$SRC/packages" "$dir/"
+            how="built from source"; detail="cargo build -p bl-cli, oriclabs/biolang@$SRC_REF"
+          fi
+          setenv BL "$dir/bl$EXE"
+          got=$("$BL" --version)
+          echo "$got"
+          used bl "$how" "$detail; $got"
+
+      # What Go and the C samples load, and what the .NET and Dart packages
+      # carry when they are not installed from their registries.
+      - name: C library
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT="C library"
+          d="$T/biolang-c-$C_PLATFORM"
+          ext=tar.gz
+          if [ "$RUNNER_OS" = Windows ]; then ext=zip; fi
+          if from_release "biolang-c-$C_PLATFORM.$ext" "$T/c-download"; then
+            if [ "$ext" = zip ]; then
+              python -m zipfile -e "$T/c-download/biolang-c-$C_PLATFORM.zip" "$T"
+            else
+              tar -xzf "$T/c-download/biolang-c-$C_PLATFORM.tar.gz" -C "$T"
+            fi
+            how="GitHub release"; detail="biolang-c-$C_PLATFORM.$ext from v$V"
+          else
+            cargo_release bl-ffi
+            mkdir -p "$d/lib" "$d/include"
+            cp "$CARGO_TARGET_DIR/release/$LIBRARY" "$d/lib/"
+            if [ -f "$CARGO_TARGET_DIR/release/biolang.dll.lib" ]; then
+              cp "$CARGO_TARGET_DIR/release/biolang.dll.lib" "$d/lib/biolang.lib"
+            fi
+            if [ "$RUNNER_OS" = macOS ]; then
+              # As the release's: found by rpath wherever a program puts it.
+              install_name_tool -id @rpath/libbiolang.dylib "$d/lib/$LIBRARY"
+            fi
+            cp "$SRC/crates/bl-ffi/include/biolang.h" "$d/include/"
+            how="built from source"; detail="cargo build -p bl-ffi, oriclabs/biolang@$SRC_REF"
+          fi
+          test -f "$d/include/biolang.h"
+          test -f "$d/lib/$LIBRARY"
+          setenv BIOLANG_C_DIR "$d"
+          setenv BIOLANG_LIBRARY "$d/lib/$LIBRARY"
+          used "C library (C, Go)" "$how" "$detail"
+
+      - name: Python SDK
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT="Python SDK"
+          python -m venv "$T/venv-sdk"
+          py=$(venv_python "$T/venv-sdk")
+          "$py" -m pip install --upgrade pip
+          if ! source_only && "$py" -m pip install "biolang==$V"; then
+            how=PyPI; detail="pip install biolang==$V"
+          elif from_release "biolang-$V-*.whl" "$T/wheels" &&
+               "$py" -m pip install --no-index --find-links "$T/wheels" "biolang==$V"; then
+            how="GitHub release"; detail="wheel from v$V"
+          else
+            step "pip install crates/bl-py (maturin, Rust)"
+            "$py" -m pip install "$SRC/crates/bl-py"
+            how="built from source"; detail="pip install crates/bl-py, oriclabs/biolang@$SRC_REF"
+          fi
+          # pandas and NumPy, as python/requirements.txt asks.
+          grep -v '^biolang' python/requirements.txt > "$T/python-deps.txt"
+          "$py" -m pip install -r "$T/python-deps.txt"
+          got=$("$py" -c "import biolang; print(biolang.__version__)")
+          setenv PYTHON "$py"
+          used "Python SDK" "$how" "$detail; biolang.__version__ $got"
+
+      - name: R SDK
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT="R SDK"
+          lib="$T/rlib-sdk"
+          mkdir -p "$lib"
+          setenv R_LIBS "$lib"
+          check() {
+            Rscript -e "library(biolang); v <- as.character(packageVersion('biolang')); cat('biolang', v, '\n'); if (v != '$V') quit(status = 1)"
+          }
+          rust_for_r() {
+            # R on Windows links with Rtools' MinGW, so Rust builds for the GNU target.
+            if [ "$RUNNER_OS" = Windows ]; then rustup target add x86_64-pc-windows-gnu; fi
+          }
+          binary="biolang_${V}${R_BINARY_SUFFIX}"
+          if ! source_only &&
+             Rscript -e "install.packages('biolang', lib = '$lib', repos = c('https://oriclabs.r-universe.dev', 'https://cloud.r-project.org'))" &&
+             check; then
+            how=R-universe; detail="install.packages('biolang') from oriclabs.r-universe.dev"
+          elif from_release "$binary" "$T/r-download" &&
+               R CMD INSTALL --library="$lib" "$T/r-download/$binary" && check; then
+            how="GitHub release"; detail="$binary (binary package) from v$V"
+          elif from_release "biolang_${V}.tar.gz" "$T/r-download" && rust_for_r &&
+               R CMD INSTALL --library="$lib" "$T/r-download/biolang_${V}.tar.gz" && check; then
+            how="GitHub release"; detail="biolang_${V}.tar.gz (source package, compiled with Rust) from v$V"
+          else
+            rust_for_r
+            step "R CMD INSTALL crates/bl-r (Rust)"
+            BIOLANG_TARGET_DIR="$CARGO_TARGET_DIR" R CMD INSTALL --library="$lib" "$SRC/crates/bl-r"
+            check
+            how="built from source"; detail="R CMD INSTALL crates/bl-r, oriclabs/biolang@$SRC_REF"
+          fi
+          used "R SDK" "$how" "$detail"
+
+      - name: npm package built from source
+        if: needs.npm-source.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package
+
+      - name: JavaScript SDK
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT="JavaScript SDK"
+          cd javascript
+          tgz=$(find "$T/npm-package" -name 'biolang-*.tgz' 2> /dev/null | head -n 1 || true)
+          if ! source_only && npm pkg set "dependencies.biolang=$V" &&
+             npm install --no-package-lock --no-audit --no-fund; then
+            how=npm; detail="biolang@$V"
+          elif [ -n "$tgz" ]; then
+            npm pkg set "dependencies.biolang=file:$(native "$tgz")"
+            npm install --no-package-lock --no-audit --no-fund
+            how="built from source"; detail="$(basename "$tgz"), packed by the npm-source job from oriclabs/biolang@$SRC_REF"
+          else
+            echo "npm has no biolang $V, and the npm-source job built none"
+            exit 1
+          fi
+          got=$(node -p "require('./node_modules/biolang/package.json').version")
+          used "JavaScript SDK" "$how" "$detail; node_modules/biolang $got"
+
+      - name: .NET SDK
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT=".NET SDK"
+          # The project asks for the version under test.
+          sed -i.orig -E "s/(Include=\"BioLang\" Version=\")[^\"]*/\1$V/" dotnet/BioLangSamples.csproj
+          rm -f dotnet/BioLangSamples.csproj.orig
+          grep -n 'Include="BioLang"' dotnet/BioLangSamples.csproj
+          # Never a cached copy of a package built elsewhere with the same
+          # version (the cache may hold one from a run that built it).
+          rm -rf "$NUGET_PACKAGES/biolang"
+          if ! source_only && dotnet restore dotnet; then
+            how=NuGet; detail="BioLang $V from nuget.org"
+          else
+            rm -rf "$NUGET_PACKAGES/biolang"
+            feed="$T/nuget-feed"
+            mkdir -p "$feed"
+            if from_release "BioLang.$V.nupkg" "$feed"; then
+              how="GitHub release"; detail="BioLang.$V.nupkg from v$V"
+            else
+              step "dotnet pack sdk/dotnet/BioLang"
+              native_dir="$SRC/sdk/dotnet/BioLang/runtimes/$RID/native"
+              mkdir -p "$native_dir"
+              cp "$BIOLANG_LIBRARY" "$native_dir/"
+              dotnet pack "$SRC/sdk/dotnet/BioLang" -c Release -o "$feed"
+              how="built from source"; detail="dotnet pack sdk/dotnet/BioLang, oriclabs/biolang@$SRC_REF, with the C library above ($RID only)"
+            fi
+            setenv BIOLANG_NUGET_SOURCE "$feed"
+            dotnet restore dotnet -p:RestoreAdditionalProjectSources="$feed"
+          fi
+          used ".NET SDK" "$how" "$detail"
+
+      - name: Go SDK
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT="Go SDK"
+          # cgo needs a C compiler (MinGW-w64 on Windows).
+          command -v gcc || command -v cc || echo "::warning::no C compiler on PATH for cgo"
+          cd go
+          if ! source_only && go get "github.com/oriclabs/biolang/sdk/go@v$V"; then
+            how="Go module proxy"; detail="github.com/oriclabs/biolang/sdk/go@v$V"
+          else
+            go work init . "$SRC/sdk/go"
+            cat go.work
+            how="source checkout"; detail="go.work using sdk/go of oriclabs/biolang@$SRC_REF"
+          fi
+          CGO_ENABLED=1 go vet ./...
+          used "Go SDK" "$how" "$detail; the library: BIOLANG_LIBRARY=$BIOLANG_LIBRARY"
+
+      - name: Dart SDK
+        continue-on-error: true
+        run: |
+          source .github/scripts/ci-lib.sh
+          WHAT="Dart SDK"
+          cd dart
+          if ! source_only && printf 'dependency_overrides:\n  biolang: %s\n' "$V" > pubspec_overrides.yaml &&
+             dart pub get; then
+            how=pub.dev; detail="biolang $V; its build hook downloads the engine from the v$V release"
+          else
+            # The package from the sources, and its build hook given the C
+            # library above rather than building one with cargo.
+            mkdir -p .biolang
+            cp "$BIOLANG_LIBRARY" .biolang/
+            printf 'dependency_overrides:\n  biolang:\n    path: %s\n' "$SRC/sdk/dart" > pubspec_overrides.yaml
+            printf '\nhooks:\n  user_defines:\n    biolang:\n      prebuilt: .biolang/%s\n' "$LIBRARY" >> pubspec.yaml
+            dart pub get
+            how="source checkout"; detail="sdk/dart of oriclabs/biolang@$SRC_REF, with the C library above as its prebuilt library"
+          fi
+          used "Dart SDK" "$how" "$detail"
+
+      # ---- Run and judge ----
+
+      - name: Run every sample
+        env:
+          SAMPLE_TIMEOUT: "600"
+        run: |
+          source .github/scripts/ci-lib.sh
+          sh run-all.sh -v || echo "::warning::run-all exited with status $?; the next step says why"
+
+      - name: Check the results
+        run: python tools/ci_check.py
+
+      - name: How each part was installed
+        if: always()
+        run: |
+          source .github/scripts/ci-lib.sh
+          {
+            echo "## Installed ($RUNNER_OS)"
+            echo
+            cat "$T/install-paths.md"
+            if [ -f results/results.json ]; then
+              echo
+              echo "Versions reported by the run (results/results.json):"
+              echo
+              echo '```'
+              python -c "import json; print(json.dumps(json.load(open('results/results.json', encoding='utf-8'))['versions'], indent=1))"
+              echo '```'
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: samples-${{ matrix.name }}
+          path: |
+            results/results.json
+            out/
+            !out/bin/**
+          if-no-files-found: warn
