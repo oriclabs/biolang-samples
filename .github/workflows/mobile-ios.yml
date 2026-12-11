@@ -117,10 +117,13 @@ jobs:
           }
           # The run makes the NuGet package last; only the MAUI app wants it.
           if [ "$APP" = all ] || [ "$APP" = maui ]; then fetch nuget packages/nupkg; fi
-          fetch biolang-c-ios "$RUNNER_TEMP/c-ios"
-          fetch biolang-ios-xcframework packages/release
-          cp "$RUNNER_TEMP"/c-ios/dylib/libbiolang-*.dylib packages/release/
-          (cd packages/release && sha256sum -- * > "$RUNNER_TEMP/sums" && mv "$RUNNER_TEMP/sums" sdk-checksums.sha256 && cat sdk-checksums.sha256)
+          # The NuGet package carries its own iOS library; the other two take these.
+          if [ "$APP" != maui ]; then
+            fetch biolang-c-ios "$RUNNER_TEMP/c-ios"
+            fetch biolang-ios-xcframework packages/release
+            cp "$RUNNER_TEMP"/c-ios/dylib/libbiolang-*.dylib packages/release/
+            (cd packages/release && sha256sum -- * > "$RUNNER_TEMP/sums" && mv "$RUNNER_TEMP/sums" sdk-checksums.sha256 && cat sdk-checksums.sha256)
+          fi
 
           # The Dart and React Native packages are their folders at the run's commit.
           git init -q "$RUNNER_TEMP/biolang"
