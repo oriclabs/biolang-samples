@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BioLang in the browser</title>
+<!--
+  Samples this page runs, in this order; it prints exactly the concatenation
+  of their expected/ files:
+    sequences/basics
+    sequences/translation
+    tables/verbs
+    stats/tests
+    formats/intervals
+
+  No bundler: the import map points the bare name "biolang" at the package's
+  browser build. After `npm install` in javascript/, serve the repository root
+  with any static server (python -m http.server 8000) and open
+  http://localhost:8000/javascript/browser/
+  To skip npm, point it at a CDN copy of the published package instead:
+  "biolang": "https://cdn.jsdelivr.net/npm/biolang@1.9.0/browser.js"
+  node javascript/browser/check.mjs runs it in headless Chrome or Edge.
+-->
+<script type="importmap">
+{ "imports": { "biolang": "../node_modules/biolang/browser.js" } }
+</script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 50rem; }
+  pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>BioLang in the browser</h1>
+<p>The BioLang engine, compiled to WebAssembly, running in this page. Below is
+the output of five of the samples, the same code as the Node versions in
+javascript/, with the data files fetched by the page.</p>
+<pre id="out">loading...</pre>
+<script type="module">
+import { BioLang } from "biolang";
+
+const out = document.getElementById("out");
+const lines = [];
+const say = (text) => { lines.push(text); };
+
+const fixed = (x, decimals) => Number(x).toFixed(decimals);
+function sci(x) {
+  const [mantissa, exponent] = Number(x).toExponential(3).split("e");
+  const sign = exponent.startsWith("-") ? "-" : "+";
+  return `${mantissa}e${sign}${exponent.replace(/^[+-]/, "").padStart(2, "0")}`;
+}
+const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+function basics(bl) {
+  const seq = bl.dna("ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG");
+  say(`sequence ${seq}`);
+  say(`length ${bl.seqLen(seq)}`);
+  say(`valid ${bl.validateSeq(seq)}`);
+  let verdict;
+  try { bl.dna("ACGTX"); verdict = "accepted"; } catch { verdict = "rejected"; }
+  say(`invalid ACGTX: ${verdict}`);
+  const counts = bl.baseCounts(seq);
+  say(`base_counts A ${counts.A} C ${counts.C} G ${counts.G} T ${counts.T}`);
+  say(`gc_content ${fixed(bl.gcContent(seq), 4)}`);
+  say(`gc_content GATTACANNGC ${fixed(bl.gcContent(bl.dna("GATTACANNGC")), 4)}`);
+  say(`complement ${bl.complement(seq)}`);
+  say(`reverse_complement ${bl.reverseComplement(seq)}`);
+  say(`transcription ${bl.transcribe(seq)}`);
+  say(`translation ${bl.translate(seq)}`);
+}
+
+function translation(bl) {
+  const seq = bl.dna("ATGGCCAAAGCCTGAGGTTGCAAATAGCCCAAAGGTTAAGC");
+  say(`sequence ${seq}`);
+  say(`translation_to_stop ${bl.translate(seq)}`);
+  const through = bl.chunk(seq, 3)
+    .filter((codon) => bl.seqLen(codon) === 3)
+    .map((codon) => String(bl.translate(codon)) || "*")
+    .join("");
+  say(`translation_through_stops ${through}`);
+  for (const frame of bl.sixFrameTranslate(seq)) say(`frame ${frame.frame} ${frame.protein}`);
+  const usage = bl.codonUsage(seq);
+  for (const codon of Object.keys(usage).sort()) say(`codon ${codon} ${usage[codon]}`);
+  say(`ttg_start ${bl.translate(bl.dna("TTGAAACTGTAA"))}`);
+}
+
+function verbs(bl) {
+  const list = (xs) => `[${xs.join(", ")}]`;
+  const genes = bl.table([
+    { gene: "TP53", tissue: "tumor", count: 120, length_kb: 2.5 },
+    { gene: "MYC", tissue: "normal", count: 45, length_kb: 1.5 },
+    { gene: "EGFR", tissue: "tumor", count: 300, length_kb: 4.0 },
+    { gene: "KRAS", tissue: "normal", count: 80, length_kb: 1.2 },
+    { gene: "BRCA1", tissue: "tumor", count: 15, length_kb: 7.1 },
+  ]);
+  say(`rows ${bl.nrow(genes)} columns ${list(bl.colnames(genes))}`);
+  bl.setValue("genes", genes);
+  const expressed = bl.evalValue(`
+    genes
+      |> filter(|r| r.count > 50)
+      |> mutate("per_kb", |r| r.count / r.length_kb)
+  `);
+  say("filter count > 50, mutate per_kb = count / length_kb");
+  for (const r of expressed.toRows()) say(`${r.gene} ${r.tissue} ${r.count} ${fixed(r.per_kb, 4)}`);
+  const byTissue = bl.evalValue(`
+    genes
+      |> group_by("tissue")
+      |> summarize(|tissue, rows| {
+          tissue: tissue,
+          n_genes: nrow(rows),
+          total_count: sum(col(rows, "count")),
+          mean_length_kb: mean(col(rows, "length_kb")),
+      })
+      |> arrange("tissue")
+  `);
+  say("group_by tissue, summarize");
+  for (const r of byTissue.toRows()) say(`${r.tissue} ${r.n_genes} ${r.total_count} ${fixed(r.mean_length_kb, 4)}`);
+  say("arrange by tissue, then count descending");
+  for (const r of bl.arrange(genes, "tissue", "-count").toRows()) say(`${r.tissue} ${r.gene} ${r.count}`);
+  const shortest = bl.select(bl.evalValue("genes |> sort_by(|r| r.length_kb)"), "gene", "length_kb");
+  say(`sort_by length_kb, select gene and length_kb: columns ${list(bl.colnames(shortest))}`);
+  for (const r of shortest.toRows()) say(`${r.gene} ${fixed(r.length_kb, 1)}`);
+}
+
+function tests(bl) {
+  const control = [5.1, 4.9, 5.6, 5.8, 6.0, 5.4, 5.2];
+  const treated = [6.2, 6.8, 7.1, 6.9, 7.4, 6.0];
+  const before = [12.1, 10.4, 11.8, 13.0, 9.9, 12.6, 11.1, 10.7];
+  const after = [11.2, 10.0, 10.6, 12.3, 10.2, 11.5, 10.9, 10.1];
+  const low = [1.8, 2.4, 3.1, 2.9, 2.2];
+  const high = [3.5, 2.7, 4.2, 3.9, 4.8, 3.3];
+  const t = (label, r) => say(`${label} t=${fixed(r.statistic, 4)} df=${fixed(r.df, 4)} p=${sci(r.p_value)}`);
+  t("welch_t", bl.ttest(control, treated));
+  t("student_t", bl.ttest(control, treated, { variance: "pooled" }));
+  t("paired_t", bl.ttestPaired(before, after));
+  const mwNormal = bl.wilcoxon(control, treated, { method: "normal", continuity: true });
+  say(`mann_whitney normal+continuity U=${fixed(mwNormal.u_statistic, 1)} p=${sci(mwNormal.p_value)}`);
+  const mwExact = bl.wilcoxon(low, high, { method: "exact" });
+  say(`mann_whitney exact U=${fixed(mwExact.u_statistic, 1)} p=${sci(mwExact.p_value)}`);
+  const signedRank = bl.wilcoxonPaired(before, after, { method: "exact" });
+  say(`signed_rank exact V=${fixed(signedRank.v_statistic, 1)} p=${sci(signedRank.p_value)}`);
+  const chi = (label, r) => say(`${label} chi2=${fixed(r.chi2, 4)} df=${r.df} p=${sci(r.p_value)}`);
+  chi("chi_square_gof", bl.chiSquare([18, 55, 27], [25, 50, 25]));
+  const table2 = [[12, 5], [7, 15]];
+  chi("chi_square_2x2 yates", bl.chiSquareContingency(table2));
+  chi("chi_square_2x2 no_correction", bl.chiSquareContingency(table2, { correct: false }));
+  chi("chi_square_2x3", bl.chiSquareContingency([[12, 5, 9], [7, 15, 4]]));
+  const fisher = bl.fisherExact(12, 5, 7, 15);
+  say(`fisher_exact p=${sci(fisher.p_value)} sample_or=${fixed(fisher.odds_ratio, 4)} conditional_or=${fixed(fisher.conditional_odds_ratio, 4)}`);
+  const pvalues = [0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205];
+  const sciList = (ps) => `[${ps.map(sci).join(", ")}]`;
+  for (const method of ["bonferroni", "holm", "BH"]) say(`p_adjust ${method} ${sciList(bl.pAdjust(pvalues, method))}`);
+  say(`pnorm(1.5) ${fixed(bl.pnorm(1.5), 4)} qnorm(0.975) ${fixed(bl.qnorm(0.975), 4)}`);
+  say(`pt(2.1, 9) ${fixed(bl.pt(2.1, 9), 4)} qt(0.975, 9) ${fixed(bl.qt(0.975, 9), 4)}`);
+  say(`pchisq(5.2, 2) ${fixed(bl.pchisq(5.2, 2), 4)} qchisq(0.95, 3) ${fixed(bl.qchisq(0.95, 3), 4)}`);
+  say(`pbinom(3, 10, 0.2) ${fixed(bl.pbinom(3, 10, 0.2), 4)} dbinom(3, 10, 0.2) ${fixed(bl.dbinom(3, 10, 0.2), 4)}`);
+  say(`ppois(2, 4.5) ${fixed(bl.ppois(2, 4.5), 4)} pf(3.1, 2, 12) ${fixed(bl.pf(3.1, 2, 12), 4)}`);
+}
+
+// read_bed and read_gff read through fetchSync, which serves the files the
+// page fetched before the session started.
+function intervals(bl) {
+  const peaks = bl.readBed("data/chip_peaks.bed");
+  const targets = bl.readBed("data/target_regions.bed");
+  say(`peaks: ${bl.nrow(peaks)}`);
+  say(`targets: ${bl.nrow(targets)}`);
+  const hits = bl.bedIntersect(peaks, targets);
+  say(`overlapping pairs: ${bl.nrow(hits)}`);
+  for (const h of hits.toRows()) say(`${h.name} ${h.chrom}:${h.overlap_start}-${h.overlap_end} ${h.overlap_length}bp`);
+  say(`peaks overlapping a target: ${bl.unique(hits.column("name")).length}`);
+  const merged = bl.bedMerge(peaks);
+  say(`merged peaks: ${bl.nrow(merged)}`);
+  say(merged.toRows().map((m) => `${m.chrom}:${m.start}-${m.end}`).join(" "));
+  const width = (rows) => bl.sum(rows.map((r) => r.end - r.start));
+  say(`peak bases: ${width(peaks.toRows())}`);
+  say(`peak bases after merge: ${width(merged.toRows())}`);
+  const depth = bl.coverage(bl.intervalTree(peaks));
+  say(`max depth: ${bl.max(depth.column("depth"))}`);
+  say(`bases at depth >= 2: ${width(depth.toRows().filter((r) => r.depth >= 2))}`);
+  const inside = bl.bedIntersect(merged, bl.bedMerge(targets));
+  say(`peak bases inside targets: ${bl.sum(inside.column("overlap_length"))}`);
+  say("nearest target:");
+  for (const c of bl.bedClosest(peaks, targets).toRows()) say(`${c.name} ${c.b_name ?? "NA"} ${c.distance ?? "NA"}`);
+  const features = bl.readGff("data/gene_models.gff3");
+  const types = bl.countBy(features, "type").sort(byKey).map((r) => `${r.key} ${r.count}`);
+  say(`features by type: ${types.join(", ")}`);
+  const attribute = (text, key) => {
+    const pair = text.split(";").map((p) => p.split("=")).find(([k]) => k === key);
+    return pair ? pair[1] : null;
+  };
+  const genes = features.toRows()
+    .filter((f) => f.type === "gene")
+    .map((f) => ({ chrom: f.seqid, start: f.start - 1, end: f.end, name: attribute(f.attributes, "Name"), gff_start: f.start }));
+  const geneHits = bl.bedIntersect(bl.table(genes), peaks).toRows();
+  say("genes (GFF 1-based closed -> BED 0-based half-open):");
+  for (const g of genes) {
+    const n = geneHits.filter((h) => h.name === g.name).length;
+    say(`${g.name} gff=${g.chrom}:${g.gff_start}-${g.end} bed=${g.chrom}:${g.start}-${g.end} length=${g.end - g.start} peaks=${n}`);
+  }
+}
+
+try {
+  // WebAssembly has no file system: fetch the files first, then hand them to
+  // BioLang through a synchronous reader keyed by the paths the code uses.
+  const paths = ["data/chip_peaks.bed", "data/target_regions.bed", "data/gene_models.gff3"];
+  const files = new Map();
+  for (const path of paths) {
+    const response = await fetch(`../../${path}`);
+    if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+    files.set(path, await response.text());
+  }
+  const bl = await BioLang.create({
+    fetchSync: (path) => files.get(path) ?? `ERROR:${path} not found`,
+  });
+  for (const sample of [basics, translation, verbs, tests, intervals]) sample(bl);
+  bl.dispose();
+  out.textContent = lines.join("\n");
+  document.title = "done";
+} catch (e) {
+  out.textContent = [...lines, `failed: ${e?.stack ?? String(e)}`].join("\n");
+  document.title = "failed";
+}
+</script>
+</body>
+</html>

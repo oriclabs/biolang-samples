@@ -1,0 +1,12 @@
+{
+  "name": "biolang-samples-javascript",
+  "private": true,
+  "type": "module",
+  "description": "BioLang from JavaScript: Node samples and a browser page.",
+  "scripts": {
+    "check:browser": "node browser/check.mjs"
+  },
+  "dependencies": {
+    "biolang": "1.9.0"
+  }
+}
