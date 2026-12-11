@@ -36,6 +36,22 @@ mobile/tools/pack-dotnet-sdk.sh ../biolang             # -> maui/local-packages/
 that has them: `dotnet build -p:BioLangVersion=<version>` (and drop the
 package source mapping).
 
+On Android the package is used as it is: .NET for Android puts
+`runtimes/android-x64/native/libbiolang.so` and
+`runtimes/android-arm64/native/libbiolang.so` into the APK's
+`lib/x86_64/` and `lib/arm64-v8a/`, and the SDK's `LibraryImport("biolang")`
+finds it there.
+
+On Windows it is not, yet: a build for one runtime identifier (every WinUI
+app is one; so is `dotnet run -r win-x64` or `dotnet publish -r win-x64` of
+a console app) copies the native `biolang.dll` into the same folder as the
+managed `BioLang.dll`. Windows file names ignore case, so the native library
+replaces the assembly and the app stops with "Could not load file or
+assembly 'BioLang'". The project works around it: for the Windows target it
+references the package with `ExcludeAssets="native"`, copies the library to
+`native\biolang.dll`, and `Platforms/Windows/App.xaml.cs` loads it from there
+with `NativeLibrary.SetDllImportResolver`.
+
 ## Build and run
 
 .NET 9 with the `maui-android` and `maui-windows` workloads (`global.json`
@@ -59,7 +75,8 @@ Started with the auto-run argument, the app checks the device, runs every
 sample and writes a `RESULT` line for each, then `RESULT done`:
 
 ```sh
-# Android: install, start with the extra, read the log
+# Android: install, start with the extra, read the log. (An APK installed with
+# adb install instead needs -p:EmbedAssembliesIntoApk=true in a Debug build.)
 dotnet build -t:Install -f net9.0-android -p:RuntimeIdentifier=android-x64
 adb shell am start -n dev.biolang.mauisamples/dev.biolang.mauisamples.MainActivity --ez autorun true
 adb logcat -s BioLangSamples:I
@@ -67,3 +84,21 @@ adb logcat -s BioLangSamples:I
 # Windows: the app writes the lines to the file and closes
 BioLangMauiSamples.exe --autorun --results results.txt
 ```
+
+## Results
+
+Engine from the branch engine-fixes, .NET SDK from sdk-fixes, packed as
+above. All 25 samples pass and the device check is good in every run:
+
+- Android emulator `biolang_sdk_test` (Android 14, API 34, x86_64): Debug and
+  Release builds for android-x64, and a Release build for android-arm64
+  installed with `adb install --abi arm64-v8a` (the emulator runs it by
+  translation; the process reports Arm64 and android-arm64), so both packed
+  libraries load. The Release builds are trimmed, and the SDK works trimmed.
+- Windows 11 x64: Debug and Release, started as
+  `BioLangMauiSamples.exe --autorun --results results.txt`.
+
+The times are in [../README.md](../README.md#results). On Android a Debug
+build is slow at sending large values: 9.9 s to set a 1,000,000-element list
+(2.5 s in Release, 0.8 s on Windows); the SDK builds a JsonNode for each
+element.

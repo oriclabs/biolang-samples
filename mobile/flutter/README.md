@@ -52,3 +52,15 @@ flutter test integration_test -d emulator-5554
 # compiled (AOT) instead of debug:
 flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/samples_test.dart -d emulator-5554
 ```
+
+## Results
+
+On the emulator `biolang_sdk_test` (Android 14, API 34, x86_64, ABI
+`android_x64`), engine from the branch engine-fixes, Dart SDK from sdk-fixes:
+`flutter test integration_test` (debug) and `flutter drive --profile` both
+pass all three tests: 25 of 25 samples pass, the device check is good, and the
+app's own "Run all" gives "25 of 25 run: 25 pass". The times are in
+[../README.md](../README.md#results): 1.9 s for all samples in profile mode,
+2.5 s in debug; a 1,000,000-element list goes into a session and back in
+1.8 s (profile), a 100,000-row table in 1.0 s, and an endless loop stops 18
+to 28 ms after `interrupt()`.
