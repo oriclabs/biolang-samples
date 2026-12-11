@@ -31,9 +31,8 @@ func main() {
 	path := sample.Path("data", "small_alignments.sam")
 
 	var sq []string
-	// sam_header gives a list of records, though its metadata says Table, so
-	// the typed SamHeader method refuses the result; Call returns it as it is.
-	for _, item := range sample.Must(s.Call("sam_header", path)).([]any) {
+	// sam_header gives a list of {tag, fields} records.
+	for _, item := range sample.Must(s.SamHeader(path)) {
 		h := item.(map[string]any)
 		if h["tag"] == "SQ" {
 			fields := h["fields"].(map[string]any)

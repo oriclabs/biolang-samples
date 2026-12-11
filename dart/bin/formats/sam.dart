@@ -25,9 +25,8 @@ void main() {
   final bl = openSession();
   final path = repo('data/small_alignments.sam');
 
-  // sam_header gives a list of records, though its metadata says Table, so the
-  // typed samHeader method refuses the result; call() returns it as it is.
-  final header = (bl.call('sam_header', [path]) as List).cast<Map<String, Object?>>();
+  // sam_header gives a list of {tag, fields} records.
+  final header = bl.samHeader(path).cast<Map<String, Object?>>();
   final sq = [
     for (final h in header)
       if (h['tag'] == 'SQ') '${(h['fields'] as Map)['SN']} ${(h['fields'] as Map)['LN']}'
