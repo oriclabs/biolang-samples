@@ -1,0 +1,9 @@
+name: biolang_samples
+description: BioLang from Dart, the same samples as every other language in this repository.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  biolang: ^1.9.0

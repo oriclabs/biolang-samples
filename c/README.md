@@ -1,0 +1,147 @@
+# C samples
+
+Each sample is a C99 program that uses the BioLang engine's C interface,
+`biolang.h`: open a session, then `bl_eval` (run BioLang source),
+`bl_call` (call a builtin, or a function the session defined, by name),
+`bl_set` and `bl_get` (session variables). Values cross as JSON text in
+BioLang's wire format, and every string the library returns is freed with
+`bl_string_free`. Every program prints `expected/<area>/<sample>.txt`.
+
+The data starts as C arrays, structs and strings, written as wire JSON:
+a DNA sequence is `{"$dna":"ACGT"}`, a table
+`{"$table":{"columns":[...],"rows":[[...]]}}`, a matrix
+`{"$matrix":{"nrow":2,"ncol":2,"data":[...]}}`, a set `{"$set":[...]}`, and
+a float is always written with a decimal point (`4.0`, not `4`) so it
+stays a Float. Code that is naturally BioLang (a pipeline with lambdas such
+as `filter(|r| ...)`, a `fn` definition) runs with `bl_eval` on variables
+set with `bl_set`.
+
+## The helper in `common/`
+
+- `sample.h` / `sample.c`: `open_session()`; `eval`, `call`, `set` (and
+  `evalf` / `callf` with printf-style text, `call_on` to pass back a value
+  BioLang returned) which parse the result, print what BioLang printed,
+  free the library's string and stop the program on an error; `try_eval`
+  and `try_call`, which return NULL on an error instead; `Text`, a growing
+  string for writing wire JSON (`text_string`, `text_float`,
+  `text_floats`, `text_json`); `root()` and `repo()` for paths under the
+  repository root; `read_file`, `make_dirs`; `sci()`, the `%.3e` format with
+  a two-digit exponent.
+- `json.h` / `json.c`: a small JSON reader (about 300 lines). The samples
+  parse every result into a tree and read it with `jget` (a record's
+  field), `jat` / `jlen` (list items), `jnum`, `jint`, `jstr`, `jbool`,
+  `jnil`, and `jcell` (one cell of a table). It understands the wire tags
+  the samples meet: `$dna` / `$rna` / `$protein` read as strings, `$float`
+  (NaN, infinities) as numbers, `$record`, `$map`, `$set`, `$tuple` and
+  `$table`. A tree goes back to wire JSON with `to_wire`.
+
+## Install
+
+A C compiler (gcc, clang, or MSVC) and CMake 3.16 or later. Then the
+engine, version 1.9.0: download the C package for your platform from the
+[v1.9.0 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.0)
+(`biolang-c-linux-x64.tar.gz`, `biolang-c-linux-arm64.tar.gz`,
+`biolang-c-macos-arm64.tar.gz`, `biolang-c-macos-x64.tar.gz` or
+`biolang-c-windows-x64.zip`) and unpack it. It holds `include/biolang.h`
+and `lib/` with `libbiolang.so`, `libbiolang.dylib`, or `biolang.dll` and
+its import library `biolang.lib`. On macOS, clear the quarantine flag of a
+library a browser downloaded:
+`xattr -dr com.apple.quarantine biolang-c-macos-arm64`.
+
+## Build and run
+
+From the repository root, with the unpacked folder:
+
+```
+./c/build.sh /path/to/biolang-c-linux-x64          # Linux, macOS, Git Bash
+.\c\build.ps1 C:\path\to\biolang-c-windows-x64      # Windows PowerShell
+```
+
+or with CMake directly:
+
+```
+cmake -S c -B c/build -DBIOLANG_C_DIR=/path/to/biolang-c-linux-x64 -DCMAKE_BUILD_TYPE=Release
+cmake --build c/build --config Release
+```
+
+On Windows, `build.ps1` uses MinGW-w64 (`-G "MinGW Makefiles"`) when
+`mingw32-make` is on PATH, and otherwise CMake's default generator (Visual
+Studio, linking `lib/biolang.lib`). The build writes one program per sample
+into `c/build/`, named `<area>_<sample>`, and copies the library next to
+them (the programs look for it there: `$ORIGIN` / `@loader_path` on Linux and
+macOS, the program's folder on Windows).
+
+Run a program from the repository root (programs read `data/` and write to
+`out/c/`); they find the root by walking up to the folder that holds `data/`
+and `expected/`, so they also run from inside `c/`:
+
+```
+c/build/sequences_basics
+BIOLANG_C_DIR=/path/to/biolang-c-linux-x64 ./run-all.sh --impl c
+python tools/run_samples.py --impl c --sample stats/ -v      # one area, with diffs
+```
+
+run-all builds into `out/bin/c/` with `BIOLANG_C_DIR`, then runs each
+program from the repository root.
+
+## Samples
+
+| Sample | File | What it shows |
+|---|---|---|
+| sequences/basics | `sequences/basics.c` | `$dna` values, validation (`try_call` on `dna()`), base counts, GC content, complements, transcription, translation |
+| sequences/translation | `sequences/translation.c` | translation to the first stop and, codon by codon in C, through stops; six frames; codon usage keys sorted in C; a TTG start |
+| sequences/kmers_motifs | `sequences/kmers_motifs.c` | k-mer and canonical k-mer counts ranked with qsort, motif positions, restriction sites, ORFs on both strands as structs |
+| sequences/protein | `sequences/protein.c` | `$protein` values, composition, integer peptide masses, linear and cyclic spectra |
+| sequences/alignment | `sequences/alignment.c` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
+| formats/fasta | `formats/fasta.c` | `read_fasta` as a table, per-record GC, N50, filtering in C, records written with `write_fasta` and read back |
+| formats/fastq | `formats/fastq.c` | Phred decoding, mean quality, 3' trimming, a quality filter, `fastq_stats` of FASTQ text read by C |
+| formats/vcf | `formats/vcf.c` | Variant values kept in the session, lambdas in `eval`, plain records back to C, Ti/Tv |
+| formats/intervals | `formats/intervals.c` | BED overlaps, merging, coverage, nearest feature; tables passed back with `to_wire`; GFF genes as a BED table written in C |
+| formats/sam | `formats/sam.c` | AlignedRead values kept in the session, flagstat, FLAG bits decoded in C, MAPQ filters |
+| tables/verbs | `tables/verbs.c` | an array of structs as a wire table through filter, mutate, group_by + summarize (in `eval`), arrange, sort_by, select |
+| tables/joins_pivot_missing | `tables/joins_pivot_missing.c` | joins, pivot_wider / pivot_longer, JSON `null` as nil, drop_null, fill_null, count_by |
+| stats/descriptive | `stats/descriptive.c` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `double[]` |
+| stats/correlation_regression | `stats/correlation_regression.c` | Pearson (p-value from `pt`), Spearman, Kendall, simple regression, multiple regression on a table |
+| stats/tests | `stats/tests.c` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions; options as JSON records |
+| stats/multivariate | `stats/multivariate.c` | `$matrix` both ways: transpose, product, inverse, solve; PCA, k-means, a sparse matrix kept in the session |
+| workflows/diff_expr | `workflows/diff_expr.c` | CPM computed in C, then a per-gene Welch test with Benjamini-Hochberg (`diff_expr`), ranked with qsort |
+| workflows/variant_annotation | `workflows/variant_annotation.c` | an interval tree, a BioLang `fn` called by name per variant, counts per gene in C |
+| workflows/enrichment | `workflows/enrichment.c` | over-representation analysis of GMT gene sets against gene lists read by C (`enrich`) |
+| visualization/plots | `visualization/plots.c` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/c/visualization/` |
+| core/errors_sessions | `core/errors_sessions.c` | errors as `{"ok": false}`, two sessions (one read with `bl_get` directly), functions from a .bl file |
+| core/streams | `core/streams.c` | a lazy FASTQ stream kept in the session: take, skip, batches, running totals |
+| core/utilities | `core/utilities.c` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |
+| core/text_files | `core/text_files.c` | text read by C through lines, wc, grep, cut, uniq_count, paste; paths; a file written, appended to and read back |
+| core/provenance | `core/provenance.c` | with_provenance records passed back as parents with `to_wire`, provenance chains, checkpoints |
+| singlecell/qc_normalize | `singlecell/qc_normalize.c` | a sparse count matrix kept in the session: cell and gene QC, filtering chosen in C, normalisation, HVGs, pseudobulk |
+
+formats/fastq, formats/vcf, formats/sam, core/utilities and core/text_files
+print what BioLang itself prints, which differs from the references in one
+or two lines each; the catalogue entry of each sample says why.
+core/provenance has no reference and is compared with the other BioLang
+implementations.
+
+## C values to keep in mind
+
+- Integers come back as JSON numbers without a fraction (`jint`), floats
+  with one (`jnum`); a whole float such as a total of counts may arrive as
+  `20772.0`, so `jint` also accepts it.
+- Values with no wire form (streams, VCF variants, aligned reads, sparse
+  matrices, the result of `variant()`) come back as `{"$opaque": ...}` and
+  cannot be sent back. The samples keep them in the session and work on
+  them with `eval`.
+- A C function cannot be passed to BioLang; write the lambda in BioLang and
+  run it with `eval`, or define a `fn` and call it by name.
+- What BioLang prints comes back in each result's `"output"` (the helper
+  writes it to stdout); `bl_session_set_output` streams it instead.
+
+## Before 1.9.0 is published / testing a local build
+
+Any folder with `include/biolang.h` and `lib/` works as `BIOLANG_C_DIR`. To
+use a library built from a BioLang checkout (`cargo build --release -p
+bl-ffi` gives `target/release/libbiolang.so`, `libbiolang.dylib` or
+`biolang.dll` and `biolang.dll.lib`), make such a folder: copy
+`crates/bl-ffi/include/biolang.h` to `include/`, and the library to `lib/`
+(on Windows with MSVC, also the import library as `lib/biolang.lib`).
+Then build as above with `BIOLANG_C_DIR` set to it. `open_session()` checks
+that the library speaks interface version 1.
