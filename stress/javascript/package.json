@@ -1,0 +1,6 @@
+{
+  "name": "biolang-stress-javascript",
+  "private": true,
+  "type": "module",
+  "dependencies": { "biolang": "1.9.0" }
+}

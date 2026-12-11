@@ -1,0 +1,1444 @@
+{
+ "sdk": "python",
+ "area": "roundtrip",
+ "version": "1.9.0",
+ "results": [
+  {
+   "id": "int_0",
+   "route": "set_get",
+   "input": "0",
+   "ok": true,
+   "back_type": "int",
+   "back": "0",
+   "verdict": "exact",
+   "bl_type": "Int",
+   "bl_str": "'0'"
+  },
+  {
+   "id": "int_0",
+   "route": "call_id",
+   "input": "0",
+   "ok": true,
+   "back_type": "int",
+   "back": "0",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_0",
+   "route": "eval_literal",
+   "input": "0",
+   "ok": true,
+   "back_type": "int",
+   "back": "0",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_neg1",
+   "route": "set_get",
+   "input": "-1",
+   "ok": true,
+   "back_type": "int",
+   "back": "-1",
+   "verdict": "exact",
+   "bl_type": "Int",
+   "bl_str": "'-1'"
+  },
+  {
+   "id": "int_neg1",
+   "route": "call_id",
+   "input": "-1",
+   "ok": true,
+   "back_type": "int",
+   "back": "-1",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_neg1",
+   "route": "eval_literal",
+   "input": "-1",
+   "ok": true,
+   "back_type": "int",
+   "back": "-1",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_2p31",
+   "route": "set_get",
+   "input": "2147483648",
+   "ok": true,
+   "back_type": "int",
+   "back": "2147483648",
+   "verdict": "exact",
+   "bl_type": "Int",
+   "bl_str": "'2147483648'"
+  },
+  {
+   "id": "int_2p31",
+   "route": "call_id",
+   "input": "2147483648",
+   "ok": true,
+   "back_type": "int",
+   "back": "2147483648",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_2p31",
+   "route": "eval_literal",
+   "input": "2147483648",
+   "ok": true,
+   "back_type": "int",
+   "back": "2147483648",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_2p53p1",
+   "route": "set_get",
+   "input": "9007199254740993",
+   "ok": true,
+   "back_type": "int",
+   "back": "9007199254740993",
+   "verdict": "exact",
+   "bl_type": "Int",
+   "bl_str": "'9007199254740993'"
+  },
+  {
+   "id": "int_2p53p1",
+   "route": "call_id",
+   "input": "9007199254740993",
+   "ok": true,
+   "back_type": "int",
+   "back": "9007199254740993",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_2p53p1",
+   "route": "eval_literal",
+   "input": "9007199254740993",
+   "ok": true,
+   "back_type": "int",
+   "back": "9007199254740993",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_max64",
+   "route": "set_get",
+   "input": "9223372036854775807",
+   "ok": true,
+   "back_type": "int",
+   "back": "9223372036854775807",
+   "verdict": "exact",
+   "bl_type": "Int",
+   "bl_str": "'9223372036854775807'"
+  },
+  {
+   "id": "int_max64",
+   "route": "call_id",
+   "input": "9223372036854775807",
+   "ok": true,
+   "back_type": "int",
+   "back": "9223372036854775807",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_max64",
+   "route": "eval_literal",
+   "input": "9223372036854775807",
+   "ok": true,
+   "back_type": "int",
+   "back": "9223372036854775807",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_min64",
+   "route": "set_get",
+   "input": "-9223372036854775808",
+   "ok": true,
+   "back_type": "int",
+   "back": "-9223372036854775808",
+   "verdict": "exact",
+   "bl_type": "Int",
+   "bl_str": "'-9223372036854775808'"
+  },
+  {
+   "id": "int_min64",
+   "route": "call_id",
+   "input": "-9223372036854775808",
+   "ok": true,
+   "back_type": "int",
+   "back": "-9223372036854775808",
+   "verdict": "exact"
+  },
+  {
+   "id": "int_2p64",
+   "route": "set_get",
+   "input": "18446744073709551616",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: 18446744073709551616 is too large for a BioLang Int (64 bits)"
+  },
+  {
+   "id": "int_2p64",
+   "route": "call_id",
+   "input": "18446744073709551616",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: 18446744073709551616 is too large for a BioLang Int (64 bits)"
+  },
+  {
+   "id": "float_0.1",
+   "route": "set_get",
+   "input": "0.1",
+   "ok": true,
+   "back_type": "float",
+   "back": "0.1",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'0.1'"
+  },
+  {
+   "id": "float_0.1",
+   "route": "call_id",
+   "input": "0.1",
+   "ok": true,
+   "back_type": "float",
+   "back": "0.1",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_0.1",
+   "route": "eval_literal",
+   "input": "0.1",
+   "ok": true,
+   "back_type": "float",
+   "back": "0.1",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_neg0",
+   "route": "set_get",
+   "input": "-0.0",
+   "ok": true,
+   "back_type": "float",
+   "back": "-0.0",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'-0.0'"
+  },
+  {
+   "id": "float_neg0",
+   "route": "call_id",
+   "input": "-0.0",
+   "ok": true,
+   "back_type": "float",
+   "back": "-0.0",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_neg0",
+   "route": "eval_literal",
+   "input": "-0.0",
+   "ok": true,
+   "back_type": "float",
+   "back": "-0.0",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_1e308",
+   "route": "set_get",
+   "input": "1e+308",
+   "ok": true,
+   "back_type": "float",
+   "back": "1e+308",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'10000000000000000109790636294404554174049230967731184633681068290315758540491149153716332897849468889906124966972117..."
+  },
+  {
+   "id": "float_1e308",
+   "route": "call_id",
+   "input": "1e+308",
+   "ok": true,
+   "back_type": "float",
+   "back": "1e+308",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_1e308",
+   "route": "eval_literal",
+   "input": "1e308",
+   "ok": true,
+   "back_type": "float",
+   "back": "1e+308",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_5e-324",
+   "route": "set_get",
+   "input": "5e-324",
+   "ok": true,
+   "back_type": "float",
+   "back": "5e-324",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000..."
+  },
+  {
+   "id": "float_5e-324",
+   "route": "call_id",
+   "input": "5e-324",
+   "ok": true,
+   "back_type": "float",
+   "back": "5e-324",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_5e-324",
+   "route": "eval_literal",
+   "input": "5e-324",
+   "ok": true,
+   "back_type": "float",
+   "back": "5e-324",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_nan",
+   "route": "set_get",
+   "input": "nan",
+   "ok": true,
+   "back_type": "float",
+   "back": "nan",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'NaN'"
+  },
+  {
+   "id": "float_nan",
+   "route": "call_id",
+   "input": "nan",
+   "ok": true,
+   "back_type": "float",
+   "back": "nan",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_inf",
+   "route": "set_get",
+   "input": "inf",
+   "ok": true,
+   "back_type": "float",
+   "back": "inf",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'inf'"
+  },
+  {
+   "id": "float_inf",
+   "route": "call_id",
+   "input": "inf",
+   "ok": true,
+   "back_type": "float",
+   "back": "inf",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_neginf",
+   "route": "set_get",
+   "input": "-inf",
+   "ok": true,
+   "back_type": "float",
+   "back": "-inf",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'-inf'"
+  },
+  {
+   "id": "float_neginf",
+   "route": "call_id",
+   "input": "-inf",
+   "ok": true,
+   "back_type": "float",
+   "back": "-inf",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_whole",
+   "route": "set_get",
+   "input": "2.0",
+   "ok": true,
+   "back_type": "float",
+   "back": "2.0",
+   "verdict": "exact",
+   "bl_type": "Float",
+   "bl_str": "'2.0'"
+  },
+  {
+   "id": "float_whole",
+   "route": "call_id",
+   "input": "2.0",
+   "ok": true,
+   "back_type": "float",
+   "back": "2.0",
+   "verdict": "exact"
+  },
+  {
+   "id": "float_whole",
+   "route": "eval_literal",
+   "input": "2.0",
+   "ok": true,
+   "back_type": "float",
+   "back": "2.0",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_empty",
+   "route": "set_get",
+   "input": "''",
+   "ok": true,
+   "back_type": "str",
+   "back": "''",
+   "verdict": "exact",
+   "bl_type": "Str",
+   "bl_str": "''"
+  },
+  {
+   "id": "str_empty",
+   "route": "call_id",
+   "input": "''",
+   "ok": true,
+   "back_type": "str",
+   "back": "''",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_empty",
+   "route": "eval_literal",
+   "input": "\"\"",
+   "ok": true,
+   "back_type": "str",
+   "back": "''",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_unicode",
+   "route": "set_get",
+   "input": "'héllo wörld ñ'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'héllo wörld ñ'",
+   "verdict": "exact",
+   "bl_type": "Str",
+   "bl_str": "'héllo wörld ñ'"
+  },
+  {
+   "id": "str_unicode",
+   "route": "call_id",
+   "input": "'héllo wörld ñ'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'héllo wörld ñ'",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_unicode",
+   "route": "eval_literal",
+   "input": "\"héllo wörld ñ\"",
+   "ok": true,
+   "back_type": "str",
+   "back": "'héllo wörld ñ'",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_emoji",
+   "route": "set_get",
+   "input": "'DNA 🧬 test'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'DNA 🧬 test'",
+   "verdict": "exact",
+   "bl_type": "Str",
+   "bl_str": "'DNA 🧬 test'"
+  },
+  {
+   "id": "str_emoji",
+   "route": "call_id",
+   "input": "'DNA 🧬 test'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'DNA 🧬 test'",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_emoji",
+   "route": "eval_literal",
+   "input": "\"DNA 🧬 test\"",
+   "ok": true,
+   "back_type": "str",
+   "back": "'DNA 🧬 test'",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_combining",
+   "route": "set_get",
+   "input": "'é ä'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'é ä'",
+   "verdict": "exact",
+   "bl_type": "Str",
+   "bl_str": "'é ä'"
+  },
+  {
+   "id": "str_combining",
+   "route": "call_id",
+   "input": "'é ä'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'é ä'",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_nul",
+   "route": "set_get",
+   "input": "'a\\x00b'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'a\\x00b'",
+   "verdict": "exact",
+   "bl_type": "Str",
+   "bl_str": "'a\\x00b'"
+  },
+  {
+   "id": "str_nul",
+   "route": "call_id",
+   "input": "'a\\x00b'",
+   "ok": true,
+   "back_type": "str",
+   "back": "'a\\x00b'",
+   "verdict": "exact"
+  },
+  {
+   "id": "str_long",
+   "route": "set_get",
+   "input": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...",
+   "ok": true,
+   "back_type": "str",
+   "back": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...",
+   "verdict": "exact",
+   "bl_type": "Str",
+   "bl_str": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+  },
+  {
+   "id": "str_long",
+   "route": "call_id",
+   "input": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...",
+   "ok": true,
+   "back_type": "str",
+   "back": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...",
+   "verdict": "exact"
+  },
+  {
+   "id": "bool_true",
+   "route": "set_get",
+   "input": "True",
+   "ok": true,
+   "back_type": "bool",
+   "back": "True",
+   "verdict": "exact",
+   "bl_type": "Bool",
+   "bl_str": "'true'"
+  },
+  {
+   "id": "bool_true",
+   "route": "call_id",
+   "input": "True",
+   "ok": true,
+   "back_type": "bool",
+   "back": "True",
+   "verdict": "exact"
+  },
+  {
+   "id": "bool_true",
+   "route": "eval_literal",
+   "input": "true",
+   "ok": true,
+   "back_type": "bool",
+   "back": "True",
+   "verdict": "exact"
+  },
+  {
+   "id": "bool_false",
+   "route": "set_get",
+   "input": "False",
+   "ok": true,
+   "back_type": "bool",
+   "back": "False",
+   "verdict": "exact",
+   "bl_type": "Bool",
+   "bl_str": "'false'"
+  },
+  {
+   "id": "bool_false",
+   "route": "call_id",
+   "input": "False",
+   "ok": true,
+   "back_type": "bool",
+   "back": "False",
+   "verdict": "exact"
+  },
+  {
+   "id": "bool_false",
+   "route": "eval_literal",
+   "input": "false",
+   "ok": true,
+   "back_type": "bool",
+   "back": "False",
+   "verdict": "exact"
+  },
+  {
+   "id": "null",
+   "route": "set_get",
+   "input": "None",
+   "ok": true,
+   "back_type": "NoneType",
+   "back": "None",
+   "verdict": "exact",
+   "bl_type": "Nil",
+   "bl_str": "'nil'"
+  },
+  {
+   "id": "null",
+   "route": "call_id",
+   "input": "None",
+   "ok": true,
+   "back_type": "NoneType",
+   "back": "None",
+   "verdict": "exact"
+  },
+  {
+   "id": "null",
+   "route": "eval_literal",
+   "input": "nil",
+   "ok": true,
+   "back_type": "NoneType",
+   "back": "None",
+   "verdict": "exact"
+  },
+  {
+   "id": "list_empty",
+   "route": "set_get",
+   "input": "[]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[]",
+   "verdict": "exact",
+   "bl_type": "List",
+   "bl_str": "'[]'"
+  },
+  {
+   "id": "list_empty",
+   "route": "call_id",
+   "input": "[]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[]",
+   "verdict": "exact"
+  },
+  {
+   "id": "list_empty",
+   "route": "eval_literal",
+   "input": "[]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[]",
+   "verdict": "exact"
+  },
+  {
+   "id": "list_nested",
+   "route": "set_get",
+   "input": "[[1, 2], [3, [4, 5]]]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[[1, 2], [3, [4, 5]]]",
+   "verdict": "exact",
+   "bl_type": "List",
+   "bl_str": "'[[1, 2], [3, [4, 5]]]'"
+  },
+  {
+   "id": "list_nested",
+   "route": "call_id",
+   "input": "[[1, 2], [3, [4, 5]]]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[[1, 2], [3, [4, 5]]]",
+   "verdict": "exact"
+  },
+  {
+   "id": "list_nested",
+   "route": "eval_literal",
+   "input": "[[1, 2], [3, [4, 5]]]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[[1, 2], [3, [4, 5]]]",
+   "verdict": "exact"
+  },
+  {
+   "id": "list_mixed",
+   "route": "set_get",
+   "input": "[1, 2.5, 'x', None, True]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1, 2.5, 'x', None, True]",
+   "verdict": "exact",
+   "bl_type": "List",
+   "bl_str": "'[1, 2.5, x, nil, true]'"
+  },
+  {
+   "id": "list_mixed",
+   "route": "call_id",
+   "input": "[1, 2.5, 'x', None, True]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1, 2.5, 'x', None, True]",
+   "verdict": "exact"
+  },
+  {
+   "id": "list_mixed",
+   "route": "eval_literal",
+   "input": "[1, 2.5, \"x\", nil, true]",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1, 2.5, 'x', None, True]",
+   "verdict": "exact"
+  },
+  {
+   "id": "map_nested",
+   "route": "set_get",
+   "input": "{'a': {'b': {'c': 1}}}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{'a': {'b': {'c': 1}}}",
+   "verdict": "exact",
+   "bl_type": "Record",
+   "bl_str": "'{a: {b: {c: 1}}}'"
+  },
+  {
+   "id": "map_nested",
+   "route": "call_id",
+   "input": "{'a': {'b': {'c': 1}}}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{'a': {'b': {'c': 1}}}",
+   "verdict": "exact"
+  },
+  {
+   "id": "map_nested",
+   "route": "eval_literal",
+   "input": "{a: {b: {c: 1}}}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{'a': {'b': {'c': 1}}}",
+   "verdict": "exact"
+  },
+  {
+   "id": "map_unicode_keys",
+   "route": "set_get",
+   "input": "{'ключ': 1, '名前': 2}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{'ключ': 1, '名前': 2}",
+   "verdict": "exact",
+   "bl_type": "Record",
+   "bl_str": "'{ключ: 1, 名前: 2}'"
+  },
+  {
+   "id": "map_unicode_keys",
+   "route": "call_id",
+   "input": "{'ключ': 1, '名前': 2}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{'ключ': 1, '名前': 2}",
+   "verdict": "exact"
+  },
+  {
+   "id": "map_nonident_keys",
+   "route": "set_get",
+   "input": "{'a b': 1, '1x': 2, '': 3, 'a-b': 4}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{'a b': 1, '1x': 2, '': 3, 'a-b': 4}",
+   "verdict": "exact",
+   "bl_type": "Record",
+   "bl_str": "'{: 3, 1x: 2, a b: 1, a-b: 4}'"
+  },
+  {
+   "id": "map_nonident_keys",
+   "route": "call_id",
+   "input": "{'a b': 1, '1x': 2, '': 3, 'a-b': 4}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{'a b': 1, '1x': 2, '': 3, 'a-b': 4}",
+   "verdict": "exact"
+  },
+  {
+   "id": "map_empty",
+   "route": "set_get",
+   "input": "{}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{}",
+   "verdict": "exact",
+   "bl_type": "Record",
+   "bl_str": "'{}'"
+  },
+  {
+   "id": "map_empty",
+   "route": "call_id",
+   "input": "{}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{}",
+   "verdict": "exact"
+  },
+  {
+   "id": "map_empty",
+   "route": "eval_literal",
+   "input": "{}",
+   "ok": true,
+   "back_type": "dict",
+   "back": "{}",
+   "verdict": "exact"
+  },
+  {
+   "id": "set",
+   "route": "set_get",
+   "input": "{1, 2, 3}",
+   "ok": true,
+   "back_type": "set",
+   "back": "{1, 2, 3}",
+   "verdict": "exact",
+   "bl_type": "Set",
+   "bl_str": "'#{1, 2, 3}'"
+  },
+  {
+   "id": "set",
+   "route": "call_id",
+   "input": "{1, 2, 3}",
+   "ok": true,
+   "back_type": "set",
+   "back": "{1, 2, 3}",
+   "verdict": "exact"
+  },
+  {
+   "id": "set",
+   "route": "eval_literal",
+   "input": "set([1, 2, 3])",
+   "ok": true,
+   "back_type": "set",
+   "back": "{1, 2, 3}",
+   "verdict": "exact"
+  },
+  {
+   "id": "tuple",
+   "route": "set_get",
+   "input": "(1, 'a')",
+   "ok": true,
+   "back_type": "tuple",
+   "back": "(1, 'a')",
+   "verdict": "exact",
+   "bl_type": "Tuple",
+   "bl_str": "'(1, a)'"
+  },
+  {
+   "id": "tuple",
+   "route": "call_id",
+   "input": "(1, 'a')",
+   "ok": true,
+   "back_type": "tuple",
+   "back": "(1, 'a')",
+   "verdict": "exact"
+  },
+  {
+   "id": "dna",
+   "route": "set_get",
+   "input": "DNA(\"ATGC\")",
+   "ok": true,
+   "back_type": "DNA",
+   "back": "DNA(\"ATGC\")",
+   "verdict": "exact",
+   "bl_type": "DNA",
+   "bl_str": "'ATGC'"
+  },
+  {
+   "id": "dna",
+   "route": "call_id",
+   "input": "DNA(\"ATGC\")",
+   "ok": true,
+   "back_type": "DNA",
+   "back": "DNA(\"ATGC\")",
+   "verdict": "exact"
+  },
+  {
+   "id": "dna",
+   "route": "eval_literal",
+   "input": "dna\"ATGC\"",
+   "ok": true,
+   "back_type": "DNA",
+   "back": "DNA(\"ATGC\")",
+   "verdict": "exact"
+  },
+  {
+   "id": "rna",
+   "route": "set_get",
+   "input": "RNA(\"AUGC\")",
+   "ok": true,
+   "back_type": "RNA",
+   "back": "RNA(\"AUGC\")",
+   "verdict": "exact",
+   "bl_type": "RNA",
+   "bl_str": "'AUGC'"
+  },
+  {
+   "id": "rna",
+   "route": "call_id",
+   "input": "RNA(\"AUGC\")",
+   "ok": true,
+   "back_type": "RNA",
+   "back": "RNA(\"AUGC\")",
+   "verdict": "exact"
+  },
+  {
+   "id": "rna",
+   "route": "eval_literal",
+   "input": "rna\"AUGC\"",
+   "ok": true,
+   "back_type": "RNA",
+   "back": "RNA(\"AUGC\")",
+   "verdict": "exact"
+  },
+  {
+   "id": "protein",
+   "route": "set_get",
+   "input": "Protein(\"MKV\")",
+   "ok": true,
+   "back_type": "Protein",
+   "back": "Protein(\"MKV\")",
+   "verdict": "exact",
+   "bl_type": "Protein",
+   "bl_str": "'MKV'"
+  },
+  {
+   "id": "protein",
+   "route": "call_id",
+   "input": "Protein(\"MKV\")",
+   "ok": true,
+   "back_type": "Protein",
+   "back": "Protein(\"MKV\")",
+   "verdict": "exact"
+  },
+  {
+   "id": "protein",
+   "route": "eval_literal",
+   "input": "protein\"MKV\"",
+   "ok": true,
+   "back_type": "Protein",
+   "back": "Protein(\"MKV\")",
+   "verdict": "exact"
+  },
+  {
+   "id": "dna_lower",
+   "route": "set_get",
+   "input": "DNA(\"atgc\")",
+   "ok": true,
+   "back_type": "DNA",
+   "back": "DNA(\"ATGC\")",
+   "verdict": "changed",
+   "bl_type": "DNA",
+   "bl_str": "'ATGC'"
+  },
+  {
+   "id": "dna_lower",
+   "route": "call_id",
+   "input": "DNA(\"atgc\")",
+   "ok": true,
+   "back_type": "DNA",
+   "back": "DNA(\"ATGC\")",
+   "verdict": "changed"
+  },
+  {
+   "id": "dna_invalid",
+   "route": "set_get",
+   "input": "DNA(\"ATGX\")",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: invalid DNA base 'X' at position 3"
+  },
+  {
+   "id": "dna_invalid",
+   "route": "call_id",
+   "input": "DNA(\"ATGX\")",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: invalid DNA base 'X' at position 3"
+  },
+  {
+   "id": "dna_1M",
+   "route": "set_get",
+   "input": "DNA(\"ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA...\")",
+   "ok": true,
+   "back_type": "DNA",
+   "back": "DNA(\"ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA...\")",
+   "verdict": "exact",
+   "bl_type": "DNA",
+   "bl_str": "'ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT..."
+  },
+  {
+   "id": "dna_1M",
+   "route": "call_id",
+   "input": "DNA(\"ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA...\")",
+   "ok": true,
+   "back_type": "DNA",
+   "back": "DNA(\"ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA...\")",
+   "verdict": "exact"
+  },
+  {
+   "id": "table_mixed",
+   "route": "set_get",
+   "input": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[1, 1.5, 'x', True], [2, 2.5, 'y', False]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[1, 1.5, 'x', True], [2, 2.5, 'y', False]])",
+   "verdict": "exact",
+   "bl_type": "Table",
+   "bl_str": "'Table: 2 rows x 4 cols\\n i     | f     | s     | b     \\n <int> | <dbl> | <str> | <bool>\\n ------+-------+-------+--..."
+  },
+  {
+   "id": "table_mixed",
+   "route": "call_id",
+   "input": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[1, 1.5, 'x', True], [2, 2.5, 'y', False]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[1, 1.5, 'x', True], [2, 2.5, 'y', False]])",
+   "verdict": "exact"
+  },
+  {
+   "id": "table_nulls",
+   "route": "set_get",
+   "input": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[None, None, None, None], [1, 1.5, 'x', True]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[None, None, None, None], [1, 1.5, 'x', True]])",
+   "verdict": "exact",
+   "bl_type": "Table",
+   "bl_str": "'Table: 2 rows x 4 cols\\n i     | f     | s     | b     \\n <int> | <dbl> | <str> | <bool>\\n ------+-------+-------+--..."
+  },
+  {
+   "id": "table_nulls",
+   "route": "call_id",
+   "input": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[None, None, None, None], [1, 1.5, 'x', True]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['i', 'f', 's', 'b'], rows=2, first=[[None, None, None, None], [1, 1.5, 'x', True]])",
+   "verdict": "exact"
+  },
+  {
+   "id": "table_0rows",
+   "route": "set_get",
+   "input": "Table(columns=['a', 'b'], rows=0, first=[])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['a', 'b'], rows=0, first=[])",
+   "verdict": "exact",
+   "bl_type": "Table",
+   "bl_str": "'Table: 0 rows x 2 cols\\n a     | b    \\n <nil> | <nil>\\n ------+------\\n'"
+  },
+  {
+   "id": "table_0rows",
+   "route": "call_id",
+   "input": "Table(columns=['a', 'b'], rows=0, first=[])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['a', 'b'], rows=0, first=[])",
+   "verdict": "exact"
+  },
+  {
+   "id": "table_1col",
+   "route": "set_get",
+   "input": "Table(columns=['only'], rows=2, first=[[1], [2]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['only'], rows=2, first=[[1], [2]])",
+   "verdict": "exact",
+   "bl_type": "Table",
+   "bl_str": "'Table: 2 rows x 1 cols\\n only \\n <int>\\n -----\\n 1    \\n 2    \\n'"
+  },
+  {
+   "id": "table_1col",
+   "route": "call_id",
+   "input": "Table(columns=['only'], rows=2, first=[[1], [2]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['only'], rows=2, first=[[1], [2]])",
+   "verdict": "exact"
+  },
+  {
+   "id": "table_unicode_cols",
+   "route": "set_get",
+   "input": "Table(columns=['名前', 'a b'], rows=1, first=[[1, 2]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['名前', 'a b'], rows=1, first=[[1, 2]])",
+   "verdict": "exact",
+   "bl_type": "Table",
+   "bl_str": "'Table: 1 rows x 2 cols\\n 名前    | a b  \\n <int> | <int>\\n ------+------\\n 1     | 2    \\n'"
+  },
+  {
+   "id": "table_unicode_cols",
+   "route": "call_id",
+   "input": "Table(columns=['名前', 'a b'], rows=1, first=[[1, 2]])",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['名前', 'a b'], rows=1, first=[[1, 2]])",
+   "verdict": "exact"
+  },
+  {
+   "id": "np_int64",
+   "route": "set_get",
+   "input": "np.int64(7)",
+   "ok": true,
+   "back_type": "int",
+   "back": "7",
+   "verdict": "changed",
+   "bl_type": "Int",
+   "bl_str": "'7'"
+  },
+  {
+   "id": "np_int64",
+   "route": "call_id",
+   "input": "np.int64(7)",
+   "ok": true,
+   "back_type": "int",
+   "back": "7",
+   "verdict": "changed"
+  },
+  {
+   "id": "np_float32",
+   "route": "set_get",
+   "input": "np.float32(0.1)",
+   "ok": true,
+   "back_type": "float",
+   "back": "0.10000000149011612",
+   "verdict": "changed",
+   "bl_type": "Float",
+   "bl_str": "'0.10000000149011612'"
+  },
+  {
+   "id": "np_float32",
+   "route": "call_id",
+   "input": "np.float32(0.1)",
+   "ok": true,
+   "back_type": "float",
+   "back": "0.10000000149011612",
+   "verdict": "changed"
+  },
+  {
+   "id": "np_bool",
+   "route": "set_get",
+   "input": "np.True_",
+   "ok": true,
+   "back_type": "bool",
+   "back": "True",
+   "verdict": "changed",
+   "bl_type": "Bool",
+   "bl_str": "'true'"
+  },
+  {
+   "id": "np_bool",
+   "route": "call_id",
+   "input": "np.True_",
+   "ok": true,
+   "back_type": "bool",
+   "back": "True",
+   "verdict": "changed"
+  },
+  {
+   "id": "np_array_f64",
+   "route": "set_get",
+   "input": "array([1. , 2.5])",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1.0, 2.5]",
+   "verdict": "changed",
+   "bl_type": "List",
+   "bl_str": "'[1.0, 2.5]'"
+  },
+  {
+   "id": "np_array_f64",
+   "route": "call_id",
+   "input": "array([1. , 2.5])",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1.0, 2.5]",
+   "verdict": "changed"
+  },
+  {
+   "id": "np_array_i32",
+   "route": "set_get",
+   "input": "array([1, 2], dtype=int32)",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1, 2]",
+   "verdict": "changed",
+   "bl_type": "List",
+   "bl_str": "'[1, 2]'"
+  },
+  {
+   "id": "np_array_i32",
+   "route": "call_id",
+   "input": "array([1, 2], dtype=int32)",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1, 2]",
+   "verdict": "changed"
+  },
+  {
+   "id": "np_array_2d",
+   "route": "set_get",
+   "input": "array([[1., 2.],\n       [3., 4.]])",
+   "ok": true,
+   "back_type": "Matrix",
+   "back": "Matrix 2 x 2",
+   "verdict": "changed",
+   "bl_type": "Matrix",
+   "bl_str": "'Matrix: 2x2\\n [1.0000, 2.0000]\\n [3.0000, 4.0000]\\n'"
+  },
+  {
+   "id": "np_array_2d",
+   "route": "call_id",
+   "input": "array([[1., 2.],\n       [3., 4.]])",
+   "ok": true,
+   "back_type": "Matrix",
+   "back": "Matrix 2 x 2",
+   "verdict": "changed"
+  },
+  {
+   "id": "np_nan_array",
+   "route": "set_get",
+   "input": "array([ 1., nan])",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1.0, nan]",
+   "verdict": "changed",
+   "bl_type": "List",
+   "bl_str": "'[1.0, NaN]'"
+  },
+  {
+   "id": "np_nan_array",
+   "route": "call_id",
+   "input": "array([ 1., nan])",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1.0, nan]",
+   "verdict": "changed"
+  },
+  {
+   "id": "pd_int64",
+   "route": "set_get",
+   "input": "   a\n0  1\n1  2",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['a'], rows=2, first=[[1], [2]])",
+   "verdict": "changed",
+   "bl_type": "Table",
+   "bl_str": "'Table: 2 rows x 1 cols\\n a    \\n <int>\\n -----\\n 1    \\n 2    \\n'"
+  },
+  {
+   "id": "pd_int64",
+   "route": "call_id",
+   "input": "   a\n0  1\n1  2",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['a'], rows=2, first=[[1], [2]])",
+   "verdict": "changed"
+  },
+  {
+   "id": "pd_nan",
+   "route": "set_get",
+   "input": "     f\n0  1.0\n1  NaN",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['f'], rows=2, first=[[1.0], [None]])",
+   "verdict": "changed",
+   "bl_type": "Table",
+   "bl_str": "'Table: 2 rows x 1 cols\\n f    \\n <dbl>\\n -----\\n 1.0  \\n nil  \\n'"
+  },
+  {
+   "id": "pd_nan",
+   "route": "call_id",
+   "input": "     f\n0  1.0\n1  NaN",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['f'], rows=2, first=[[1.0], [None]])",
+   "verdict": "changed"
+  },
+  {
+   "id": "pd_NA_Int64",
+   "route": "set_get",
+   "input": "      i\n0     1\n1  <NA>",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['i'], rows=2, first=[[1], [None]])",
+   "verdict": "changed",
+   "bl_type": "Table",
+   "bl_str": "'Table: 2 rows x 1 cols\\n i    \\n <int>\\n -----\\n 1    \\n nil  \\n'"
+  },
+  {
+   "id": "pd_NA_Int64",
+   "route": "call_id",
+   "input": "      i\n0     1\n1  <NA>",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['i'], rows=2, first=[[1], [None]])",
+   "verdict": "changed"
+  },
+  {
+   "id": "pd_NA_string",
+   "route": "set_get",
+   "input": "      s\n0     a\n1  <NA>",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['s'], rows=2, first=[['a'], [None]])",
+   "verdict": "changed",
+   "bl_type": "Table",
+   "bl_str": "'Table: 2 rows x 1 cols\\n s    \\n <str>\\n -----\\n a    \\n nil  \\n'"
+  },
+  {
+   "id": "pd_NA_string",
+   "route": "call_id",
+   "input": "      s\n0     a\n1  <NA>",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['s'], rows=2, first=[['a'], [None]])",
+   "verdict": "changed"
+  },
+  {
+   "id": "pd_datetime",
+   "route": "set_get",
+   "input": "           d\n0 2024-01-02",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python Timestamp"
+  },
+  {
+   "id": "pd_datetime",
+   "route": "call_id",
+   "input": "           d\n0 2024-01-02",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python Timestamp"
+  },
+  {
+   "id": "pd_category",
+   "route": "set_get",
+   "input": "   c\n0  x\n1  y\n2  x",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['c'], rows=3, first=[['x'], ['y']])",
+   "verdict": "changed",
+   "bl_type": "Table",
+   "bl_str": "'Table: 3 rows x 1 cols\\n c    \\n <str>\\n -----\\n x    \\n y    \\n x    \\n'"
+  },
+  {
+   "id": "pd_category",
+   "route": "call_id",
+   "input": "   c\n0  x\n1  y\n2  x",
+   "ok": true,
+   "back_type": "Table",
+   "back": "Table(columns=['c'], rows=3, first=[['x'], ['y']])",
+   "verdict": "changed"
+  },
+  {
+   "id": "pd_series",
+   "route": "set_get",
+   "input": "0    1\n1    2\n2    3\ndtype: int64",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1, 2, 3]",
+   "verdict": "changed",
+   "bl_type": "List",
+   "bl_str": "'[1, 2, 3]'"
+  },
+  {
+   "id": "pd_series",
+   "route": "call_id",
+   "input": "0    1\n1    2\n2    3\ndtype: int64",
+   "ok": true,
+   "back_type": "list",
+   "back": "[1, 2, 3]",
+   "verdict": "changed"
+  },
+  {
+   "id": "bytes",
+   "route": "set_get",
+   "input": "b'abc'",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python bytes"
+  },
+  {
+   "id": "bytes",
+   "route": "call_id",
+   "input": "b'abc'",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python bytes"
+  },
+  {
+   "id": "decimal",
+   "route": "set_get",
+   "input": "Decimal('1.10')",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python Decimal"
+  },
+  {
+   "id": "decimal",
+   "route": "call_id",
+   "input": "Decimal('1.10')",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python Decimal"
+  },
+  {
+   "id": "complex",
+   "route": "set_get",
+   "input": "(1+2j)",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python complex"
+  },
+  {
+   "id": "complex",
+   "route": "call_id",
+   "input": "(1+2j)",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python complex"
+  },
+  {
+   "id": "datetime",
+   "route": "set_get",
+   "input": "datetime.date(2024, 1, 2)",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python date"
+  },
+  {
+   "id": "datetime",
+   "route": "call_id",
+   "input": "datetime.date(2024, 1, 2)",
+   "ok": false,
+   "verdict": "error",
+   "error": "ArgumentError: BioLang has no value for a Python date"
+  }
+ ]
+}

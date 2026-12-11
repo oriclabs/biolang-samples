@@ -1,0 +1,91 @@
+{
+ "sdk": "go",
+ "area": "lifecycle",
+ "version": "1.9.0",
+ "results": [
+  {
+   "test": "two_sessions",
+   "ok": true,
+   "detail": "a=1 b=2",
+   "seconds": 0.004
+  },
+  {
+   "test": "one_session_two_threads",
+   "ok": true,
+   "detail": "sums=map[a:300 b:300] errors=[]",
+   "seconds": 0.024
+  },
+  {
+   "test": "close_twice",
+   "ok": true,
+   "detail": "first close=<nil> second close=<nil>",
+   "seconds": 0.002
+  },
+  {
+   "test": "use_after_close",
+   "ok": true,
+   "detail": "eval: SessionError: the session is closed; get: SessionError: the session is closed; set: SessionError: the session is closed; interrupt: no panic",
+   "seconds": 0.001
+  },
+  {
+   "test": "interrupt_loop",
+   "ok": true,
+   "detail": "result=Interrupted stop_latency=0.000s usable_after=2",
+   "seconds": 0.501
+  },
+  {
+   "test": "interrupt_builtin",
+   "ok": true,
+   "detail": "result=Interrupted stop_latency=0.033s",
+   "seconds": 0.534
+  },
+  {
+   "test": "interrupt_idle",
+   "ok": true,
+   "detail": "eval after an idle interrupt: value=2 err=<nil>",
+   "seconds": 0.003
+  },
+  {
+   "test": "deep_recursion",
+   "ok": true,
+   "detail": "RecursionLimit: maximum recursion depth (600) exceeded - a function is probably calling itself without a base case",
+   "seconds": 0.026
+  },
+  {
+   "test": "many_sessions",
+   "ok": true,
+   "detail": "rss before=16.4 MB after 500 open/close=19 MB",
+   "seconds": 0.791
+  },
+  {
+   "test": "sessions_not_closed",
+   "ok": true,
+   "detail": "rss before=19 MB after 200 unclosed sessions=402.1 MB (the Go SDK has no finalizer: an unclosed session is never closed)",
+   "seconds": 0.565
+  },
+  {
+   "test": "evalcontext_timeout",
+   "ok": true,
+   "detail": "result=Interrupted returned after 0.500s (timeout 0.5s) usable_after=2",
+   "seconds": 0.5
+  },
+  {
+   "test": "evalcontext_cancelled_before",
+   "ok": true,
+   "detail": "value=<nil> result=Interrupted; the program ran: false",
+   "seconds": 0.005
+  },
+  {
+   "test": "evalcontext_while_other_call_runs",
+   "ok": true,
+   "detail": "long call: finished; waiting EvalContext: Interrupted",
+   "seconds": 2.312
+  },
+  {
+   "test": "close_during_eval",
+   "ok": false,
+   "detail": "Close returned after 0.000s but the running Eval was still running 10 s later",
+   "seconds": 10.501
+  }
+ ]
+}

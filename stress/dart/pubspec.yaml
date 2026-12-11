@@ -1,0 +1,9 @@
+name: biolang_stress
+description: The stress harness's Dart driver; stress/run_stress.py runs it.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  biolang: ^1.9.0

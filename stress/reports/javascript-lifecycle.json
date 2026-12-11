@@ -1,0 +1,73 @@
+{
+ "sdk": "javascript",
+ "area": "lifecycle",
+ "version": "1.9.0",
+ "results": [
+  {
+   "test": "two_sessions",
+   "ok": true,
+   "detail": "a=1 b=2",
+   "seconds": 0.039
+  },
+  {
+   "test": "one_session_two_threads",
+   "ok": true,
+   "detail": "not applicable: a session lives on one JavaScript thread (use one per Worker)",
+   "seconds": 0
+  },
+  {
+   "test": "close_twice",
+   "ok": true,
+   "detail": "second dispose did nothing",
+   "seconds": 0
+  },
+  {
+   "test": "use_after_close",
+   "ok": true,
+   "detail": "Error: This BioLang session has been disposed",
+   "seconds": 0
+  },
+  {
+   "test": "interrupt_loop",
+   "ok": false,
+   "detail": "not available: the WebAssembly session has no interrupt; a runaway eval blocks the thread until the process or Worker is terminated",
+   "seconds": 0
+  },
+  {
+   "test": "many_sessions",
+   "ok": true,
+   "detail": "rss before=77.1 MB after 500 create/dispose=109.6 MB",
+   "seconds": 0.055
+  },
+  {
+   "test": "sessions_not_closed",
+   "ok": true,
+   "detail": "rss before=109.7 MB after 200 undisposed sessions=437 MB (no finalizer frees the WebAssembly side)",
+   "seconds": 0.29
+  },
+  {
+   "test": "handle_after_reset",
+   "ok": true,
+   "detail": "stale handle rejected: BioLang handle is stale after reset",
+   "seconds": 0.006
+  },
+  {
+   "test": "handle_other_session",
+   "ok": true,
+   "detail": "rejected: BioLang handle is stale, disposed, or belongs to another session",
+   "seconds": 0.003
+  },
+  {
+   "test": "deep_recursion",
+   "ok": true,
+   "detail": "memory access out of bounds",
+   "seconds": 0.002
+  },
+  {
+   "test": "new_session_after_deep_recursion",
+   "ok": false,
+   "detail": "a new session fails after the trap: memory access out of bounds",
+   "seconds": 0
+  }
+ ]
+}

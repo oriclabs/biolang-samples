@@ -1,0 +1,22 @@
+{
+ "sdk": "c",
+ "area": "lifecycle",
+ "version": "1.9.0",
+ "results": [
+  {"test": "two_sessions", "ok": true, "detail": "a=1 b=2 (session ids 1, 2; interface version 1)", "seconds": 0.003},
+  {"test": "one_session_two_threads", "ok": true, "detail": "sums={a: 300, b: 300}", "seconds": 0.025},
+  {"test": "close_twice", "ok": true, "detail": "first close returned 0, second -1", "seconds": 0.002},
+  {"test": "use_after_close", "ok": true, "detail": "eval: SessionError: there is no open session 5; get: SessionError: there is no open session 5; set: SessionError: there is no open session 5; call: SessionError: there is no open session 5; interrupt returned -1; set_output returned -1", "seconds": 0.002},
+  {"test": "interrupt_loop", "ok": true, "detail": "result=Interrupted stop_latency=0.016s usable_after=2 (interrupt returned 0)", "seconds": 0.527},
+  {"test": "interrupt_builtin", "ok": true, "detail": "result=Interrupted stop_latency=0.045s", "seconds": 0.552},
+  {"test": "interrupt_from_thread", "ok": true, "detail": "bl_eval returned Interrupted after 0.505s (interrupt at 0.5s returned 0); usable_after=2", "seconds": 0.506},
+  {"test": "interrupt_idle", "ok": true, "detail": "interrupt returned 0; eval after it: 2", "seconds": 0.002},
+  {"test": "deep_recursion", "ok": true, "detail": "RecursionLimit: maximum recursion depth (600) exceeded - a function is probably calling itself without a base case", "seconds": 0.005},
+  {"test": "many_sessions", "ok": true, "detail": "rss before=9.9 MB after 500 open/close=11.0 MB; open failures=0", "seconds": 0.571},
+  {"test": "sessions_not_closed", "ok": true, "detail": "rss before=11.0 MB after 200 unclosed sessions=356.8 MB after closing them=15.3 MB (C has no collector)", "seconds": 0.516},
+  {"test": "invented_session", "ok": true, "detail": "eval: SessionError: there is no open session 987654321; get: SessionError: there is no open session 987654321; set: SessionError: there is no open session 987654321; call: SessionError: there is no open session 987654321; eval on session 0: SessionError: there is no open session 0; interrupt returned -1; close returned -1; set_output returned -1", "seconds": 0.000},
+  {"test": "null_and_bad_arguments", "ok": true, "detail": "eval(NULL): ArgumentError: the source is a null pointer; call(NULL, NULL): ArgumentError: the name is a null pointer; call(abs, NULL): ArgumentError: the arguments is a null pointer; call(abs, \"{}\"): ArgumentError: the arguments are a JSON array; get(NULL): ArgumentError: the name is a null pointer; set(x, NULL): ArgumentError: the value is a null pointer; set(NULL, 1): ArgumentError: the name is a null pointer; eval(invalid UTF-8): ArgumentError: the source is not UTF-8; set(\"not a name\"): ArgumentError: 'not a name' is not a variable name; set(\"\"): ArgumentError: '' is not a variable name; bl_string_free(NULL) returned; the session then gave 2", "seconds": 0.002},
+  {"test": "output_callback", "ok": true, "detail": "set_output returned 0; callback got \"one\\ntwo\" in 2 calls, on another thread; result output while set: \"\"; after unset: back\n", "seconds": 0.001},
+  {"test": "close_during_eval", "ok": false, "detail": "bl_session_close returned 0 after 0.015s, but the running bl_eval was still running 10 s later (bl_session_interrupt on the closed id returned -1; nothing can stop it now)", "seconds": 10.526}
+ ]
+}

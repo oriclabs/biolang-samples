@@ -1,0 +1,349 @@
+{
+ "sdk": "dart",
+ "area": "large",
+ "baseline_mb": 270,
+ "cap_mb": 1600,
+ "results": [
+  {
+   "test": "table_in",
+   "size": 10000,
+   "free_mb_before": 10408,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.039081,
+   "check": 10000,
+   "rss_mb": 220.9,
+   "peak_mb": 273,
+   "baseline_mb": 270,
+   "wall": 2.54
+  },
+  {
+   "test": "table_in",
+   "size": 100000,
+   "free_mb_before": 10184,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.168989,
+   "check": 100000,
+   "rss_mb": 327.8,
+   "peak_mb": 444,
+   "baseline_mb": 270,
+   "wall": 5.29
+  },
+  {
+   "test": "table_in",
+   "size": 1000000,
+   "free_mb_before": 9738,
+   "peak_mb": 1633,
+   "baseline_mb": 270,
+   "wall": 4.09,
+   "ok": false,
+   "error": "over the 1600 MB cap"
+  },
+  {
+   "test": "table_out",
+   "size": 10000,
+   "free_mb_before": 7894,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.029624,
+   "check": 10000,
+   "rss_mb": 217.1,
+   "peak_mb": 284,
+   "baseline_mb": 270,
+   "wall": 5.47
+  },
+  {
+   "test": "table_out",
+   "size": 100000,
+   "free_mb_before": 9909,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.163064,
+   "check": 100000,
+   "rss_mb": 309.4,
+   "peak_mb": 377,
+   "baseline_mb": 270,
+   "wall": 2.84
+  },
+  {
+   "test": "table_out",
+   "size": 1000000,
+   "free_mb_before": 9840,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 1.845269,
+   "check": 1000000,
+   "rss_mb": 1021.1,
+   "peak_mb": 1429,
+   "baseline_mb": 270,
+   "wall": 6.77
+  },
+  {
+   "test": "list_in",
+   "size": 1000000,
+   "free_mb_before": 9437,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.280591,
+   "check": 1000000,
+   "check_type": "Float",
+   "rss_mb": 346.7,
+   "peak_mb": 418,
+   "baseline_mb": 270,
+   "wall": 3.21
+  },
+  {
+   "test": "list_in",
+   "size": 10000000,
+   "free_mb_before": 9485,
+   "peak_mb": 1727,
+   "baseline_mb": 270,
+   "wall": 4.98,
+   "ok": false,
+   "error": "over the 1600 MB cap"
+  },
+  {
+   "test": "list_out",
+   "size": 1000000,
+   "free_mb_before": 8119,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.150798,
+   "check": 1000000,
+   "rss_mb": 306.3,
+   "peak_mb": 378,
+   "baseline_mb": 270,
+   "wall": 3.76
+  },
+  {
+   "test": "list_out",
+   "size": 10000000,
+   "free_mb_before": 9463,
+   "peak_mb": 1757,
+   "baseline_mb": 270,
+   "wall": 6.84,
+   "ok": false,
+   "error": "over the 1600 MB cap"
+  },
+  {
+   "test": "dna_in",
+   "size": 1000000,
+   "free_mb_before": 7618,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.022931,
+   "check": 1000000,
+   "rss_mb": 216.4,
+   "peak_mb": 287,
+   "baseline_mb": 270,
+   "wall": 2.69
+  },
+  {
+   "test": "dna_in",
+   "size": 10000000,
+   "free_mb_before": 9421,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.060443,
+   "check": 10000000,
+   "rss_mb": 257.2,
+   "peak_mb": 306,
+   "baseline_mb": 270,
+   "wall": 2.56
+  },
+  {
+   "test": "dna_in",
+   "size": 100000000,
+   "free_mb_before": 9433,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.47875,
+   "check": 100000000,
+   "rss_mb": 687.2,
+   "peak_mb": 1187,
+   "baseline_mb": 270,
+   "wall": 3.34
+  },
+  {
+   "test": "dna_out",
+   "size": 1000000,
+   "free_mb_before": 9433,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.00631,
+   "check": 1000000,
+   "rss_mb": 213.2,
+   "peak_mb": 269,
+   "baseline_mb": 270,
+   "wall": 2.64
+  },
+  {
+   "test": "dna_out",
+   "size": 10000000,
+   "free_mb_before": 9526,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.035563,
+   "check": 10000000,
+   "rss_mb": 238.8,
+   "peak_mb": 296,
+   "baseline_mb": 270,
+   "wall": 2.69
+  },
+  {
+   "test": "dna_out",
+   "size": 100000000,
+   "free_mb_before": 9556,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.337751,
+   "check": 100000000,
+   "rss_mb": 492.6,
+   "peak_mb": 538,
+   "baseline_mb": 270,
+   "wall": 4.57
+  },
+  {
+   "test": "calls",
+   "size": 100000,
+   "free_mb_before": 9505,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 0.51465,
+   "us_per_call": 5.1465000000000005,
+   "check": 100000,
+   "rss_mb": 210.4,
+   "peak_mb": 268,
+   "baseline_mb": 270,
+   "wall": 3.46
+  },
+  {
+   "test": "leak",
+   "size": 100000,
+   "free_mb_before": 9480,
+   "sdk": "dart",
+   "ok": true,
+   "seconds": 13.414768,
+   "rss_mb_by_iteration": [
+    350.4,
+    334.5,
+    361.1,
+    371.7,
+    345.5,
+    367.2,
+    366.4,
+    371.1,
+    343.7,
+    362.5,
+    388.7,
+    347.0,
+    367.2,
+    379.1,
+    353.4,
+    344.5,
+    363.4,
+    362.7,
+    347.4,
+    371.4,
+    383.1,
+    355.0,
+    349.0,
+    367.0,
+    376.8,
+    349.1,
+    371.4,
+    384.0,
+    355.4,
+    348.8,
+    364.9,
+    376.0,
+    352.4,
+    371.1,
+    380.0,
+    354.2,
+    348.7,
+    367.0,
+    378.8,
+    406.7,
+    373.4,
+    435.5,
+    357.9,
+    348.3,
+    377.5,
+    356.7,
+    420.2,
+    426.3,
+    436.5,
+    359.5
+   ],
+   "check": 50,
+   "rss_mb": 359.5,
+   "peak_mb": 514,
+   "baseline_mb": 270,
+   "wall": 16.02,
+   "rss_timeline": [
+    [
+     1.0,
+     76
+    ],
+    [
+     2.1,
+     63
+    ],
+    [
+     3.1,
+     405
+    ],
+    [
+     4.1,
+     400
+    ],
+    [
+     5.2,
+     421
+    ],
+    [
+     6.2,
+     426
+    ],
+    [
+     7.3,
+     412
+    ],
+    [
+     8.3,
+     416
+    ],
+    [
+     9.4,
+     403
+    ],
+    [
+     10.4,
+     467
+    ],
+    [
+     11.4,
+     472
+    ],
+    [
+     12.5,
+     451
+    ],
+    [
+     13.5,
+     437
+    ],
+    [
+     14.6,
+     421
+    ],
+    [
+     15.7,
+     493
+    ]
+   ]
+  }
+ ]
+}

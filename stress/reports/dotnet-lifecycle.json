@@ -1,0 +1,91 @@
+{
+  "sdk": "dotnet",
+  "area": "lifecycle",
+  "version": "1.9.0",
+  "results": [
+    {
+      "test": "two_sessions",
+      "ok": true,
+      "detail": "a=1 b=2",
+      "seconds": 0.221
+    },
+    {
+      "test": "one_session_two_threads",
+      "ok": true,
+      "detail": "sums={a: 300, b: 300} errors=[]",
+      "seconds": 0.034
+    },
+    {
+      "test": "close_twice",
+      "ok": true,
+      "detail": "second Dispose did nothing",
+      "seconds": 0.001
+    },
+    {
+      "test": "use_after_close",
+      "ok": true,
+      "detail": "eval: ObjectDisposedException: Cannot access a disposed object.; get: ObjectDisposedException: Cannot access a disposed object.; interrupt: ObjectDisposedException: Cannot access a disposed object.; EvalAsync: ObjectDisposedException: Cannot access a disposed object.",
+      "seconds": 0.003
+    },
+    {
+      "test": "interrupt_loop",
+      "ok": true,
+      "detail": "result=Interrupted stop_latency=0.000s usable_after=2",
+      "seconds": 0.506
+    },
+    {
+      "test": "interrupt_builtin",
+      "ok": true,
+      "detail": "result=Interrupted stop_latency=0.034s",
+      "seconds": 0.54
+    },
+    {
+      "test": "interrupt_idle",
+      "ok": true,
+      "detail": "eval after an idle interrupt: 2",
+      "seconds": 0.001
+    },
+    {
+      "test": "deep_recursion",
+      "ok": true,
+      "detail": "RecursionLimit: RecursionLimit: maximum recursion depth (600) exceeded - a function is probably calling itself without a base case",
+      "seconds": 0.004
+    },
+    {
+      "test": "many_sessions",
+      "ok": true,
+      "detail": "rss before=32.7 MB after 500 open/close=37.3 MB",
+      "seconds": 0.453
+    },
+    {
+      "test": "sessions_not_closed",
+      "ok": true,
+      "detail": "rss before=37.3 MB with 200 unclosed sessions=382.4 MB after GC and finalizers=40.2 MB",
+      "seconds": 0.457
+    },
+    {
+      "test": "eval_async_cancel",
+      "ok": true,
+      "detail": "result=Interrupted returned after 0.519s (cancelled at 0.5s) usable_after=2",
+      "seconds": 0.521
+    },
+    {
+      "test": "eval_async_cancelled_before",
+      "ok": true,
+      "detail": "result=Interrupted: the call was cancelled before it started; the program ran: False",
+      "seconds": 0.002
+    },
+    {
+      "test": "eval_async_while_other_call_runs",
+      "ok": false,
+      "detail": "long call: finished; waiting EvalAsync: finished",
+      "seconds": 0.294
+    },
+    {
+      "test": "close_during_eval",
+      "ok": false,
+      "detail": "Dispose returned after 0.000s but the running Eval was still running 10 s later",
+      "seconds": 10.516
+    }
+  ]
+}

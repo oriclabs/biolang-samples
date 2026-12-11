@@ -1,0 +1,61 @@
+{
+  "sdk": "r",
+  "area": "lifecycle",
+  "version": "1.9.0",
+  "results": [
+    {
+      "test": "two_sessions",
+      "ok": true,
+      "detail": "a=1 b=2",
+      "seconds": 0.003
+    },
+    {
+      "test": "one_session_two_threads",
+      "ok": true,
+      "detail": "not applicable: R is single-threaded",
+      "seconds": 0
+    },
+    {
+      "test": "close_twice",
+      "ok": true,
+      "detail": "second close did nothing",
+      "seconds": 0.001
+    },
+    {
+      "test": "use_after_close",
+      "ok": true,
+      "detail": "SessionError: the session is closed",
+      "seconds": 0.001
+    },
+    {
+      "test": "interrupt_loop",
+      "ok": true,
+      "detail": "result=Interrupted stopped after 0.552s (limit 0.5s) usable_after=2",
+      "seconds": 0.553
+    },
+    {
+      "test": "interrupt_builtin",
+      "ok": true,
+      "detail": "result=Interrupted stopped after 0.585s (limit 0.5s) usable_after=2",
+      "seconds": 0.586
+    },
+    {
+      "test": "deep_recursion",
+      "ok": true,
+      "detail": "RecursionLimit: RecursionLimit: maximum recursion depth (600) exceeded - a function is probably calling itself without a base case",
+      "seconds": 0.006
+    },
+    {
+      "test": "many_sessions",
+      "ok": true,
+      "detail": "rss before=73.2 MB after 500 open/close=77.6 MB",
+      "seconds": 6.689
+    },
+    {
+      "test": "sessions_not_closed",
+      "ok": true,
+      "detail": "rss before=76.3 MB after 200 unclosed sessions + gc()=255.5 MB",
+      "seconds": 5.05
+    }
+  ]
+}

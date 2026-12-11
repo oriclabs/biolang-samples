@@ -1,0 +1,91 @@
+{
+ "sdk": "dart",
+ "area": "lifecycle",
+ "version": "1.9.0",
+ "results": [
+  {
+   "test": "two_sessions",
+   "ok": true,
+   "detail": "a=1 b=2",
+   "seconds": 0.008
+  },
+  {
+   "test": "one_session_two_threads",
+   "ok": true,
+   "detail": "sums={b: 300, a: 300} errors=[] (two concurrent loops of evalAsync, 600 isolates)",
+   "seconds": 0.075
+  },
+  {
+   "test": "session_inside_isolate",
+   "ok": true,
+   "detail": "Isolate.run(() => session.eval(...)) gave 42",
+   "seconds": 0.002
+  },
+  {
+   "test": "close_twice",
+   "ok": true,
+   "detail": "second close did nothing",
+   "seconds": 0.001
+  },
+  {
+   "test": "use_after_close",
+   "ok": true,
+   "detail": "eval: SessionError: the session is closed; get: SessionError: the session is closed; interrupt: SessionError: the session is closed; evalAsync: SessionError: the session is closed",
+   "seconds": 0.002
+  },
+  {
+   "test": "interrupt_loop",
+   "ok": true,
+   "detail": "result=Interrupted stop_latency=0.001s usable_after=2 (evalAsync + interrupt)",
+   "seconds": 0.509
+  },
+  {
+   "test": "interrupt_builtin",
+   "ok": true,
+   "detail": "result=Interrupted stop_latency=0.032s",
+   "seconds": 0.542
+  },
+  {
+   "test": "interrupt_idle",
+   "ok": true,
+   "detail": "eval after an idle interrupt: 2",
+   "seconds": 0.001
+  },
+  {
+   "test": "deep_recursion",
+   "ok": true,
+   "detail": "RecursionLimit: maximum recursion depth (600) exceeded - a function is probably calling itself without a base case",
+   "seconds": 0.005
+  },
+  {
+   "test": "many_sessions",
+   "ok": true,
+   "detail": "rss before=218.8 MB after 500 open/close=220.7 MB",
+   "seconds": 0.36
+  },
+  {
+   "test": "sessions_not_closed",
+   "ok": true,
+   "detail": "rss before=220.7 MB after 200 unclosed sessions=565.2 MB (the Dart SDK has no finalizer: an unclosed session is never closed)",
+   "seconds": 0.519
+  },
+  {
+   "test": "evalasync_interrupt",
+   "ok": true,
+   "detail": "result=Interrupted after 0.514s (Timer at 0.5s); timer ticks meanwhile=36; usable_after=2",
+   "seconds": 0.515
+  },
+  {
+   "test": "sync_eval_blocks_isolate",
+   "ok": true,
+   "detail": "a 50 ms Timer fired during a 0.107 s eval: false",
+   "seconds": 0.107
+  },
+  {
+   "test": "close_during_eval",
+   "ok": false,
+   "detail": "close returned after 0.000s but the running evalAsync was still running 10 s later",
+   "seconds": 10.517
+  }
+ ]
+}
