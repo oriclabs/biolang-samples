@@ -63,7 +63,7 @@ func main() {
 	pvalues := []float64{0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205}
 	for _, method := range []string{"bonferroni", "holm", "BH"} {
 		var adjusted []string
-		for _, v := range sample.Must(s.PAdjust(pvalues, method)).([]any) {
+		for _, v := range sample.Must(s.PAdjust(pvalues, method)) {
 			adjusted = append(adjusted, p(v))
 		}
 		fmt.Printf("p_adjust %s %s\n", method, sample.List(adjusted))

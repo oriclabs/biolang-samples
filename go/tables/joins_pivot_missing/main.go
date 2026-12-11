@@ -80,7 +80,7 @@ func main() {
 
 	// Long to wide: one column per sample. EGFR has no S2 row, so it gets NA.
 	wide := sample.Must(s.Arrange(sample.Must(s.PivotWider(expr, "sample", "tpm")), "gene"))
-	fmt.Printf("pivot_wider sample/tpm: columns %s\n", sample.List(wide.(biolang.Table).Columns))
+	fmt.Printf("pivot_wider sample/tpm: columns %s\n", sample.List(wide.Columns))
 	for _, r := range rows(wide) {
 		fmt.Printf("%v %s %s\n", r["gene"], na1(r["S1"]), na1(r["S2"]))
 	}
@@ -98,7 +98,7 @@ func main() {
 
 	// Missing values: count them, drop the rows that have them, or fill them.
 	fmt.Printf("missing tpm %d of %d\n", missing, len(rows(long)))
-	fmt.Printf("mean tpm without missing %s\n", sample.Fixed(sample.Must(s.ColMean(long, "tpm")).(float64), 4))
+	fmt.Printf("mean tpm without missing %s\n", sample.Fixed(sample.Must(s.ColMean(long, "tpm")), 4))
 	fmt.Printf("drop_null rows %v\n", sample.Must(s.Nrow(sample.Must(s.DropNull(long)))))
 	filled := sample.Must(s.FillNull(long, 0.0))
 	stillMissing := 0

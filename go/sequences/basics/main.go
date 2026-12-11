@@ -28,13 +28,13 @@ func main() {
 	}
 	fmt.Printf("invalid ACGTX: %s\n", verdict)
 
-	counts := sample.Must(s.BaseCounts(seq)).(map[string]any)
+	counts := sample.Must(s.BaseCounts(seq))
 	fmt.Printf("base_counts A %v C %v G %v T %v\n", counts["A"], counts["C"], counts["G"], counts["T"])
-	gc := sample.Must(s.GcContent(seq)).(float64)
+	gc := sample.Must(s.GcContent(seq))
 	fmt.Printf("gc_content %s\n", sample.Fixed(gc, 4))
 
 	// N has no known GC state, so gc_content() leaves it out of the denominator.
-	gapped := sample.Must(s.GcContent(biolang.DNA("GATTACANNGC"))).(float64)
+	gapped := sample.Must(s.GcContent(biolang.DNA("GATTACANNGC")))
 	fmt.Printf("gc_content GATTACANNGC %s\n", sample.Fixed(gapped, 4))
 
 	fmt.Printf("complement %v\n", sample.Must(s.Complement(seq)))

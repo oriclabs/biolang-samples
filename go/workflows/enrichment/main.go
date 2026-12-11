@@ -12,7 +12,6 @@ import (
 	"strings"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
-	biolang "github.com/oriclabs/biolang/sdk/go"
 )
 
 // lines reads a file of one gene id per line.
@@ -34,7 +33,7 @@ func main() {
 	defer s.Close()
 	// read_gmt() gives a Map of term -> genes, a map[string]any in Go.
 	sets := sample.Must(s.ReadGmt(sample.Path("data", "ora_sets.gmt"))).(map[string]any)
-	results := sample.Must(s.Enrich(query, sets, len(background))).(biolang.Table).Records()
+	results := sample.Must(s.Enrich(query, sets, len(background))).Records()
 	sort.Slice(results, func(i, j int) bool {
 		a, b := results[i], results[j]
 		if a["fdr"].(float64) != b["fdr"].(float64) {

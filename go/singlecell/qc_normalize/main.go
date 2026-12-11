@@ -33,13 +33,13 @@ func main() {
 	}
 
 	genes := strs(sample.Must(s.ReadLines(sample.Path("data", "sc_genes.txt"))))
-	cells := sample.Must(s.ReadTsv(sample.Path("data", "sc_cells.tsv"))).(biolang.Table).Records()
+	cells := sample.Must(s.ReadTsv(sample.Path("data", "sc_cells.tsv"))).Records()
 	cellNames := make([]string, len(cells))
 	for i, c := range cells {
 		cellNames[i] = c["cell"].(string)
 	}
 	var entries []map[string]any
-	for _, e := range sample.Must(s.ReadTsv(sample.Path("data", "sc_counts.tsv"))).(biolang.Table).Records() {
+	for _, e := range sample.Must(s.ReadTsv(sample.Path("data", "sc_counts.tsv"))).Records() {
 		entries = append(entries, map[string]any{
 			"row": slices.Index(cellNames, e["cell"].(string)),
 			"col": slices.Index(genes, e["gene"].(string)),

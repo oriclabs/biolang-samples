@@ -54,6 +54,9 @@ public static class Common
         }).ToList();
     }
 
+    /// <summary>A boolean as BioLang and the references print it: true or false.</summary>
+    public static string Bool(bool b) => b ? "true" : "false";
+
     /// <summary>A list as the samples print it: [a, b, c].</summary>
     public static string ListText<T>(IEnumerable<T> items) => "[" + string.Join(", ", items) + "]";
 }

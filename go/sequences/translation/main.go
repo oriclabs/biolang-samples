@@ -41,13 +41,13 @@ func main() {
 
 	// Frames +1..+3 on the sequence and -1..-3 on its reverse complement,
 	// each translated up to its first stop codon.
-	for _, f := range sample.Must(s.SixFrameTranslate(seq)).([]any) {
+	for _, f := range sample.Must(s.SixFrameTranslate(seq)) {
 		frame := f.(map[string]any)
 		fmt.Printf("frame %v %v\n", frame["frame"], frame["protein"])
 	}
 
 	// codon_usage() counts the codons of frame +1, stop codons included.
-	usage := sample.Must(s.CodonUsage(seq)).(map[string]any)
+	usage := sample.Must(s.CodonUsage(seq))
 	codons := make([]string, 0, len(usage))
 	for codon := range usage {
 		codons = append(codons, codon)

@@ -19,11 +19,11 @@ func main() {
 	prot := biolang.Protein("MQIFVKTLTGKTITLEVEPSDTIENVKAKI")
 	fmt.Printf("protein %s\n", prot)
 	fmt.Printf("is_protein %v\n", sample.Must(s.IsProtein(prot)))
-	n := sample.Must(s.SeqLen(prot)).(int64)
+	n := sample.Must(s.SeqLen(prot))
 	fmt.Printf("length %d\n", n)
 
 	// Composition: residues present, alphabetically, with count and fraction.
-	composition := sample.Must(s.Frequencies(sample.Must(s.Chars(string(prot))))).(map[string]any)
+	composition := sample.Must(s.Frequencies(sample.Must(s.Chars(string(prot)))))
 	residues := make([]string, 0, len(composition))
 	for aa := range composition {
 		residues = append(residues, aa)
@@ -35,7 +35,7 @@ func main() {
 	}
 
 	// The 18 distinct integer residue masses (I/L share 113, K/Q share 128).
-	fmt.Printf("amino_acid_masses %s\n", sample.List(sample.Must(s.AminoAcidMasses()).([]any)))
+	fmt.Printf("amino_acid_masses %s\n", sample.List(sample.Must(s.AminoAcidMasses())))
 
 	fmt.Printf("peptide_mass %s %v\n", prot, sample.Must(s.PeptideMass(prot)))
 	fmt.Printf("peptide_mass SKADYEK %v\n", sample.Must(s.PeptideMass(biolang.Protein("SKADYEK"))))
@@ -43,6 +43,6 @@ func main() {
 	// Masses of every contiguous piece of a peptide; the cyclic spectrum adds
 	// the pieces that wrap around the end.
 	nqel := biolang.Protein("NQEL")
-	fmt.Printf("linear_spectrum NQEL %s\n", sample.List(sample.Must(s.LinearSpectrum(nqel)).([]any)))
-	fmt.Printf("cyclic_spectrum NQEL %s\n", sample.List(sample.Must(s.CyclicSpectrum(nqel)).([]any)))
+	fmt.Printf("linear_spectrum NQEL %s\n", sample.List(sample.Must(s.LinearSpectrum(nqel))))
+	fmt.Printf("cyclic_spectrum NQEL %s\n", sample.List(sample.Must(s.CyclicSpectrum(nqel))))
 }

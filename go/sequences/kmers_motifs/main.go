@@ -48,11 +48,11 @@ func main() {
 	defer s.Close()
 
 	seq := biolang.DNA("CCATGGCTGGATCCAAACTGGAATTCCGTACCTAAGTATGAAATAGACGAATTCATTCAACCTTCGCACTGCAAAGGTTGATCGCTCATTTGGTCCAGG")
-	n := sample.Must(s.SeqLen(seq)).(int64)
+	n := sample.Must(s.SeqLen(seq))
 	fmt.Printf("length %d\n", n)
 
 	// Every overlapping 3-mer of this strand, counted; top 5 by count, then k-mer.
-	counts := sample.Must(s.Frequencies(sample.Must(s.Kmers(seq, 3)))).(map[string]any)
+	counts := sample.Must(s.Frequencies(sample.Must(s.Kmers(seq, 3))))
 	var strand []kmerCount
 	for k, c := range counts {
 		strand = append(strand, kmerCount{k, c.(int64)})
@@ -76,16 +76,16 @@ func main() {
 	}
 
 	// Overlapping matches on this strand only; motif_find() reads IUPAC codes.
-	fmt.Printf("motif GATC %s\n", sample.List(sample.Must(s.FindMotif(seq, "GATC")).([]any)))
+	fmt.Printf("motif GATC %s\n", sample.List(sample.Must(s.FindMotif(seq, "GATC"))))
 	var starts []any
-	for _, m := range sample.Must(s.MotifFind(seq, "CTGNAA")).([]any) {
+	for _, m := range sample.Must(s.MotifFind(seq, "CTGNAA")) {
 		starts = append(starts, m.(map[string]any)["start"])
 	}
 	fmt.Printf("motif CTGNAA %s\n", sample.List(starts))
 
 	// Where each recognition site starts.
 	for _, enzyme := range []string{"EcoRI", "BamHI"} {
-		sites := sample.Must(s.RestrictionSites(seq, enzyme)).([]any)
+		sites := sample.Must(s.RestrictionSites(seq, enzyme))
 		var pos []any
 		for _, site := range sites {
 			pos = append(pos, site.(map[string]any)["pos"])

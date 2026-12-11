@@ -59,8 +59,8 @@ func main() {
 	b := matrix([][]float64{{1.0, 2.0}, {0.0, 1.0}, {3.0, -1.0}})
 	printMatrix("transpose(b)", sample.Must(s.Transpose(b)))
 	printMatrix("product(a, b)", sample.Must(s.MatMul(a, b)))
-	fmt.Printf("det(a) %s\n", sample.Fixed(sample.Must(s.Determinant(a)).(float64), 4))
-	fmt.Printf("trace(a) %s\n", sample.Fixed(sample.Must(s.Trace(a)).(float64), 4))
+	fmt.Printf("det(a) %s\n", sample.Fixed(sample.Must(s.Determinant(a)), 4))
+	fmt.Printf("trace(a) %s\n", sample.Fixed(sample.Must(s.Trace(a)), 4))
 	printMatrix("inverse(a)", sample.Must(s.Inverse(a)))
 	fmt.Printf("solve(a, [1, 2, 3]) %s\n", row(floats(sample.Must(s.Solve(a, []float64{1.0, 2.0, 3.0})))))
 
@@ -73,7 +73,7 @@ func main() {
 		{3.1, 3.0, 0.4},
 		{2.3, 2.7, 1.1},
 	})
-	pc := sample.Must(s.Pca(expr, 2)).(map[string]any)
+	pc := sample.Must(s.Pca(expr, 2))
 	fmt.Printf("pca explained_variance_ratio %s\n", row(floats(pc["explained_variance_ratio"])))
 	// components: one row of loadings per component; transformed: sample scores.
 	components := pc["components"].(biolang.Matrix)
@@ -104,7 +104,7 @@ func main() {
 	}
 
 	points := [][]float64{{1.0, 1.2}, {0.8, 1.5}, {1.3, 0.9}, {1.1, 1.1}, {5.0, 5.2}, {5.4, 4.8}, {4.7, 5.1}, {5.2, 5.5}}
-	km := sample.Must(s.Kmeans(points, 2)).(map[string]any)
+	km := sample.Must(s.Kmeans(points, 2))
 	centroids := km["centroids"].(biolang.Table).Records()
 	var clusters []int
 	for _, c := range km["clusters"].([]any) {

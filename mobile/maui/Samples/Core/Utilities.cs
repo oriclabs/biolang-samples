@@ -32,7 +32,7 @@ public static class Utilities
 
         // Regular expressions
         var region = "^chr[0-9XY]+:[0-9]+-[0-9]+$";
-        printed.WriteLine($"regex match {bl.RegexMatch("chr12:1500-2600", region)} {bl.RegexMatch("chr12:1500", region)}");
+        printed.WriteLine($"regex match {Bool(bl.RegexMatch("chr12:1500-2600", region))} {Bool(bl.RegexMatch("chr12:1500", region))}");
         printed.WriteLine($"regex find_all {Show(bl.RegexFindAll("rs123 and rs4567, rs89", "rs[0-9]+"))}");
         printed.WriteLine($"regex replace {bl.RegexReplace("a1b22c333", "[0-9]+", "#")}");
         var parts = bl.RegexCaptures("chr12:1500-2600", "^(chr[0-9XY]+):([0-9]+)-([0-9]+)$")!;
@@ -61,7 +61,7 @@ public static class Utilities
         var gene = new JsonObject { ["gene"] = "TP53", ["chrom"] = "chr17" };
         var placed = bl.Merge(gene, new JsonObject { ["chrom"] = "17", ["start"] = 7668402 })!;
         printed.WriteLine($"record merge {Show(bl.Sort(bl.Keys(placed)))} chrom {placed["chrom"]} start {placed["start"]}");
-        printed.WriteLine($"record has_key gene {bl.HasKey(gene, "gene")} start {bl.HasKey(gene, "start")}");
+        printed.WriteLine($"record has_key gene {Bool(bl.HasKey(gene, "gene"))} start {Bool(bl.HasKey(gene, "start"))}");
 
         // Type checks
         JsonNode?[] values = [42, 4.2, "x", true, null, new JsonArray(1), new JsonObject { ["a"] = 1 }];
@@ -117,11 +117,11 @@ public static class Utilities
     };
 
     static string Kind(Session bl, JsonNode? v) =>
-        (bool)bl.IsBool(v)! ? "bool" :
-        (bool)bl.IsInt(v)! ? "int" :
-        (bool)bl.IsFloat(v)! ? "float" :
-        (bool)bl.IsStr(v)! ? "str" :
-        (bool)bl.IsNil(v)! ? "nil" :
-        (bool)bl.IsList(v)! ? "list" :
-        (bool)bl.IsRecord(v)! ? "record" : "other";
+        bl.IsBool(v) ? "bool" :
+        bl.IsInt(v) ? "int" :
+        bl.IsFloat(v) ? "float" :
+        bl.IsStr(v) ? "str" :
+        bl.IsNil(v) ? "nil" :
+        bl.IsList(v) ? "list" :
+        bl.IsRecord(v) ? "record" : "other";
 }

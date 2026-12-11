@@ -35,7 +35,9 @@ public static class Sam
         var path = Repo("data", "small_alignments.sam");
         JsonNode? Eval(string code) => bl.Eval(code).ValueOrThrow();
 
-        var sq = bl.SamHeader(path)!.AsArray()
+        // sam_header gives a list of records, though its metadata says Table, so
+        // the typed SamHeader method refuses the result; Call returns it as it is.
+        var sq = bl.Call("sam_header", path).ValueOrThrow()!.AsArray()
             .Where(h => (string)h!["tag"]! == "SQ")
             .Select(h => $"{h!["fields"]!["SN"]} {h["fields"]!["LN"]}");
         printed.WriteLine($"reference sequences: {string.Join(", ", sq)}");

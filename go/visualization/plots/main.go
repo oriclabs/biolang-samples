@@ -51,7 +51,7 @@ func main() {
 	for b := 60; b <= 100; b += 5 {
 		breaks = append(breaks, b)
 	}
-	hist := sample.Must(s.HistogramData(lengths, opts{"breaks": breaks, "closed": "left"})).(map[string]any)
+	hist := sample.Must(s.HistogramData(lengths, opts{"breaks": breaks, "closed": "left"}))
 	fmt.Printf("histogram read length n %v\n", hist["n_included"])
 	for _, b := range rows(hist["bins"]) {
 		fmt.Printf("bin %d %d %v\n", int(b["left"].(float64)), int(b["right"].(float64)), b["count"])
@@ -78,7 +78,7 @@ func main() {
 				values = append(values, p.response)
 			}
 		}
-		box := sample.Must(s.BoxplotData(values, opts{"method": "type7", "coef": 1.5})).(map[string]any)
+		box := sample.Must(s.BoxplotData(values, opts{"method": "type7", "coef": 1.5}))
 		st := rows(box["groups"])[0]
 		var outliers []string
 		for _, o := range rows(box["outliers"]) {
@@ -96,7 +96,7 @@ func main() {
 	for i, p := range points {
 		dose[i], response[i] = p.dose, p.response
 	}
-	fit := sample.Must(s.Lm(dose, response)).(map[string]any)
+	fit := sample.Must(s.Lm(dose, response))
 	fmt.Printf("fit response ~ dose slope %s intercept %s r_squared %s\n", f(fit["slope"]), f(fit["intercept"]), f(fit["r_squared"]))
 	scatter := sample.Must(s.StatsRelationshipPlot(dose, response,
 		opts{"fit": true, "title": "Response by dose", "x_label": "dose", "y_label": "response", "note": false}))
@@ -104,7 +104,7 @@ func main() {
 
 	// Heatmap of row z-scores of log2(CPM + 1). The CPM step is a reduce with
 	// lambdas, run as BioLang code with Eval.
-	counts := sample.Must(s.ReadTsv(sample.Path("data", "de_counts.tsv"))).(biolang.Table)
+	counts := sample.Must(s.ReadTsv(sample.Path("data", "de_counts.tsv")))
 	var samples []string
 	for _, c := range counts.Columns {
 		if c != "gene" {
@@ -128,10 +128,10 @@ func main() {
 		genes = append(genes, r["gene"].(string))
 		var logged []float64
 		for _, name := range samples {
-			logged = append(logged, sample.Must(s.Log2(r[name].(float64)+1.0)).(float64))
+			logged = append(logged, sample.Must(s.Log2(r[name].(float64)+1.0)))
 		}
 		var zs []float64
-		for _, v := range sample.Must(s.Normalize(logged, "zscore")).([]any) {
+		for _, v := range sample.Must(s.Normalize(logged, "zscore")) {
 			zs = append(zs, v.(float64))
 		}
 		z = append(z, zs)

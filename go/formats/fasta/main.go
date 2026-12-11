@@ -54,12 +54,12 @@ func main() {
 	fmt.Printf("records: %d\n", len(all))
 	for i := range all {
 		c := &all[i]
-		c.gc = sample.Must(s.GcContent(c.seq)).(float64)
-		n := sample.Must(s.BaseCounts(c.seq)).(map[string]any)["N"]
+		c.gc = sample.Must(s.GcContent(c.seq))
+		n := sample.Must(s.BaseCounts(c.seq))["N"]
 		fmt.Printf("%s length=%d gc=%s n=%v\n", c.id, c.length, sample.Fixed(c.gc, 4), n)
 	}
 
-	stats := sample.Must(s.FastaStats(path)).(map[string]any)
+	stats := sample.Must(s.FastaStats(path))
 	fmt.Printf("total_bp: %v\n", stats["total_bp"])
 	fmt.Printf("min_length: %v\n", stats["min_length"])
 	fmt.Printf("max_length: %v\n", stats["max_length"])

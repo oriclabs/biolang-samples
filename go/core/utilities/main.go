@@ -34,13 +34,13 @@ func show(v any) string {
 func kind(s *biolang.Session, v any) string {
 	checks := []struct {
 		name  string
-		check func(any) (any, error)
+		check func(any) (bool, error)
 	}{
 		{"bool", s.IsBool}, {"int", s.IsInt}, {"float", s.IsFloat}, {"str", s.IsStr},
 		{"nil", s.IsNil}, {"list", s.IsList}, {"record", s.IsRecord},
 	}
 	for _, c := range checks {
-		if sample.Must(c.check(v)).(bool) {
+		if sample.Must(c.check(v)) {
 			return c.name
 		}
 	}

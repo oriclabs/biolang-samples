@@ -23,7 +23,7 @@ public static class Basics
         var seq = Wire.Dna("ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG");
         printed.WriteLine($"sequence {Letters(seq)}");
         printed.WriteLine($"length {bl.SeqLen(seq)}");
-        printed.WriteLine($"valid {bl.ValidateSeq(seq)}");
+        printed.WriteLine($"valid {Bool(bl.ValidateSeq(seq))}");
 
         // dna() checks every letter against the IUPAC DNA codes; a failed
         // call throws a BioLangException.

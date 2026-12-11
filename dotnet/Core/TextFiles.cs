@@ -60,12 +60,12 @@ public static class TextFiles
         // Paths: path_join uses the platform's separator; printed with "/".
         static string Slash(JsonNode? p) => ((string)p!).Replace('\\', '/');
         var joined = bl.PathJoin("data", "run_log.tsv");
-        Console.WriteLine($"path_join {Slash(joined)} exists {bl.FileExists(joined)}");
+        Console.WriteLine($"path_join {Slash(joined)} exists {Bool(bl.FileExists(joined))}");
         Console.WriteLine($"path_join three {Slash(bl.PathJoin("out", "core", "notes.txt"))}");
         Console.WriteLine($"basename {bl.Basename("data/sc_cells.tsv")} {bl.Basename("a/b/reads.fastq.gz")}");
         string[] paths = ["a/b/reads.fastq.gz", "out/report", "notes/.hidden", "data/run_log.tsv"];
         Console.WriteLine("extension " + string.Join(" ", paths.Select(p => $"\"{bl.Extension(p)}\"")));
-        Console.WriteLine($"file_exists missing {bl.FileExists("data/no_such_file.txt")}");
+        Console.WriteLine($"file_exists missing {Bool(bl.FileExists("data/no_such_file.txt"))}");
 
         // Files: write the passing samples, append one line, read them back.
         var outDir = "out/dotnet/core";
@@ -73,7 +73,7 @@ public static class TextFiles
         var path = bl.PathJoin(outDir, "pass_samples.txt");
         var passing = pairs.Where(p => p[1] == "PASS").Select(p => p[0]);
         bl.WriteLines(path, Wire.From(passing));
-        Console.WriteLine($"file written {bl.Basename(path)} exists {bl.FileExists(path)}");
+        Console.WriteLine($"file written {bl.Basename(path)} exists {Bool(bl.FileExists(path))}");
         bl.AppendText(path, "S99\n");
         var back = Strings(bl.ReadLines(path));
         Console.WriteLine($"file read back {back.Count} {ListText(back)}");

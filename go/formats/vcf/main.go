@@ -74,7 +74,7 @@ func main() {
 	// to_table() turns the variants into a plain table, which can leave the
 	// session and go back in as an argument.
 	table := eval("to_table(kept)").(biolang.Table)
-	stats := sample.Must(s.VariantStats(table)).(map[string]any)
+	stats := sample.Must(s.VariantStats(table))
 	fmt.Printf("kept transitions: %v\n", stats["transitions"])
 	fmt.Printf("kept transversions: %v\n", stats["transversions"])
 	fmt.Printf("kept ti/tv: %s\n", sample.Fixed(eval("tstv_ratio(kept)").(float64), 4))

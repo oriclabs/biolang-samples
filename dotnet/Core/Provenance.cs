@@ -37,7 +37,7 @@ public static class Provenance
         var metaKeys = SortedKeys(meta).Where(k => k != "parent");
         Console.WriteLine($"provenance keys {ListText(metaKeys)} operation {meta["operation"]}");
         var rfc3339 = @"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$";
-        Console.WriteLine($"provenance timestamp is RFC 3339 {bl.RegexMatch(meta["timestamp"], rfc3339)}");
+        Console.WriteLine($"provenance timestamp is RFC 3339 {Bool(bl.RegexMatch(meta["timestamp"], rfc3339))}");
         Console.WriteLine($"provenance filter rule {bl.Provenance(kept)!["rule"]} source {bl.Provenance(loaded)!["source"]}");
 
         // The chain runs from the last step back to the first.

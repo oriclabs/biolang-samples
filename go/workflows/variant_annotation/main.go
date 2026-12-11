@@ -12,7 +12,6 @@ import (
 	"sort"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
-	biolang "github.com/oriclabs/biolang/sdk/go"
 )
 
 type annotated struct {
@@ -34,9 +33,9 @@ func main() {
 		}`))
 
 	var all []annotated
-	for _, r := range sample.Must(s.ReadTsv(sample.Path("data", "va_variants.tsv"))).(biolang.Table).Records() {
+	for _, r := range sample.Must(s.ReadTsv(sample.Path("data", "va_variants.tsv"))).Records() {
 		a := annotated{chrom: r["chrom"].(string), pos: r["pos"].(int64), ref: r["ref"].(string), alt: r["alt"].(string), gene: "intergenic"}
-		hits := sample.Must(s.QueryOverlaps(tree, a.chrom, a.pos-1, a.pos)).(biolang.Table)
+		hits := sample.Must(s.QueryOverlaps(tree, a.chrom, a.pos-1, a.pos))
 		if len(hits.Rows) > 0 {
 			names, _ := hits.Column("name")
 			a.gene = names[0].(string)

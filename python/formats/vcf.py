@@ -37,7 +37,9 @@ for row in multi:
     af = ", ".join(f"{x:.2f}" for x in row["info"]["AF"])
     print(f"{row['chrom']}:{row['pos']} {row['ref']}>{row['alt']} AF=[{af}]")
 
-kept = [(v, row) for v, row in pairs if row["qual"] >= 30 and row["info"]["DP"] >= 10]
+# A missing QUAL is None, which the QUAL filter leaves out.
+kept = [(v, row) for v, row in pairs
+        if row["qual"] is not None and row["qual"] >= 30 and row["info"]["DP"] >= 10]
 print(f"QUAL >= 30 and DP >= 10: {len(kept)}")
 print("kept: " + " ".join(f"{row['chrom']}:{row['pos']}" for _, row in kept))
 per_chrom = Counter(row["chrom"] for _, row in kept)

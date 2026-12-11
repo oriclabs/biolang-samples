@@ -25,19 +25,19 @@ func main() {
 	p := func(v any) string { return sample.Sci(v.(float64)) }
 
 	// cor gives the coefficient; its test statistic is r * sqrt((n - 2) / (1 - r^2)).
-	r := sample.Must(s.Cor(dose, response)).(float64)
+	r := sample.Must(s.Cor(dose, response))
 	t := r * math.Sqrt(float64(n-2)/(1-r*r))
-	pPearson := 2 * sample.Must(s.Pt(-math.Abs(t), n-2)).(float64)
+	pPearson := 2 * sample.Must(s.Pt(-math.Abs(t), n-2))
 	fmt.Printf("pearson r=%s t=%s p=%s\n", f(r), f(t), p(pPearson))
 
-	rho := sample.Must(s.Spearman(dose, response)).(map[string]any)
+	rho := sample.Must(s.Spearman(dose, response))
 	fmt.Printf("spearman rho=%s p=%s\n", f(rho["coefficient"]), p(rho["p_value"]))
-	tau := sample.Must(s.Kendall(dose, response)).(map[string]any)
+	tau := sample.Must(s.Kendall(dose, response))
 	fmt.Printf("kendall tau=%s p=%s\n", f(tau["coefficient"]), p(tau["p_value"]))
 	fmt.Printf("pearson age r=%s\n", f(sample.Must(s.Cor(age, response))))
 
 	// Simple linear regression: lm(x, y).
-	fit := sample.Must(s.Lm(dose, response)).(map[string]any)
+	fit := sample.Must(s.Lm(dose, response))
 	fmt.Printf("lm response ~ dose slope=%s intercept=%s r2=%s se_slope=%s p_slope=%s\n",
 		f(fit["slope"]), f(fit["intercept"]), f(fit["r_squared"]), f(fit["std_error"]), p(fit["p_value"]))
 
@@ -46,7 +46,7 @@ func main() {
 	for i := range dose {
 		samples.Rows = append(samples.Rows, []any{dose[i], age[i], response[i]})
 	}
-	multi := sample.Must(s.Lm("response ~ dose + age", samples)).(map[string]any)
+	multi := sample.Must(s.Lm("response ~ dose + age", samples))
 	coefficients := multi["coefficients"].([]any)
 	stdErrors := multi["std_errors"].([]any)
 	pValues := multi["p_values"].([]any)

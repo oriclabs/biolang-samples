@@ -25,22 +25,22 @@ func main() {
 
 	path := sample.Path("data", "reads.fastq")
 	var reads []read
-	for _, r := range sample.Must(s.ReadFastq(path)).(biolang.Table).Records() {
+	for _, r := range sample.Must(s.ReadFastq(path)).Records() {
 		reads = append(reads, read{r["id"].(string), r["quality"].(string), r["seq"].(biolang.DNA), r["length"].(int64)})
 	}
 	fmt.Printf("reads: %d\n", len(reads))
 
 	first := reads[0]
-	scores := sample.Must(s.ParseQual(first.quality)).([]any)
+	scores := sample.Must(s.ParseQual(first.quality))
 	fmt.Printf("%s length: %d\n", first.id, first.length)
 	fmt.Printf("%s first 10 phred: %s\n", first.id, sample.List(scores[:10]))
-	mean := sample.Must(s.MeanPhred(first.quality)).(float64)
+	mean := sample.Must(s.MeanPhred(first.quality))
 	fmt.Printf("%s mean=%s min=%v max=%v\n", first.id, sample.Fixed(mean, 4),
 		sample.Must(s.MinPhred(first.quality)), sample.Must(s.MaxPhred(first.quality)))
 
 	means := make([]float64, len(reads))
 	for i, r := range reads {
-		means[i] = sample.Must(s.MeanPhred(r.quality)).(float64)
+		means[i] = sample.Must(s.MeanPhred(r.quality))
 	}
 	fmt.Println("mean phred, first 5 reads:")
 	for i := 0; i < 5; i++ {
@@ -77,9 +77,9 @@ func main() {
 
 	// fastq_stats() takes the FASTQ text, not a path.
 	text := sample.Must(os.ReadFile(path))
-	stats := sample.Must(s.FastqStats(string(text))).(map[string]any)
+	stats := sample.Must(s.FastqStats(string(text)))
 	fmt.Printf("total_bases: %v\n", stats["total_bases"])
 	fmt.Printf("mean_length: %s\n", sample.Fixed(stats["mean_length"].(float64), 4))
 	fmt.Printf("mean phred over all bases: %s\n", sample.Fixed(stats["mean_quality"].(float64), 4))
-	fmt.Printf("mean of per-read means: %s\n", sample.Fixed(sample.Must(s.Mean(means)).(float64), 4))
+	fmt.Printf("mean of per-read means: %s\n", sample.Fixed(sample.Must(s.Mean(means)), 4))
 }

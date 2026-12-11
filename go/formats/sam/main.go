@@ -17,7 +17,6 @@ import (
 	"strings"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
-	biolang "github.com/oriclabs/biolang/sdk/go"
 )
 
 var flagNames = []string{
@@ -32,7 +31,9 @@ func main() {
 	path := sample.Path("data", "small_alignments.sam")
 
 	var sq []string
-	for _, item := range sample.Must(s.SamHeader(path)).([]any) {
+	// sam_header gives a list of records, though its metadata says Table, so
+	// the typed SamHeader method refuses the result; Call returns it as it is.
+	for _, item := range sample.Must(s.Call("sam_header", path)).([]any) {
 		h := item.(map[string]any)
 		if h["tag"] == "SQ" {
 			fields := h["fields"].(map[string]any)
@@ -41,7 +42,7 @@ func main() {
 	}
 	fmt.Printf("reference sequences: %s\n", strings.Join(sq, ", "))
 
-	records := sample.Must(s.ReadSam(path)).(biolang.Table)
+	records := sample.Must(s.ReadSam(path))
 	if err := s.Set("records", records); err != nil {
 		log.Fatal(err)
 	}

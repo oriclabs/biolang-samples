@@ -12,7 +12,6 @@ import (
 	"strings"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
-	biolang "github.com/oriclabs/biolang/sdk/go"
 )
 
 type result struct {
@@ -24,7 +23,7 @@ func main() {
 	_, s := sample.Open()
 	defer s.Close()
 
-	counts := sample.Must(s.ReadTsv(sample.Path("data", "de_counts.tsv"))).(biolang.Table)
+	counts := sample.Must(s.ReadTsv(sample.Path("data", "de_counts.tsv")))
 	var samples []string
 	for _, c := range counts.Columns {
 		if c != "gene" {
@@ -53,7 +52,7 @@ func main() {
 		}
 	}
 	var results []result
-	for _, r := range sample.Must(s.DiffExpr(cpm, groups)).(biolang.Table).Records() {
+	for _, r := range sample.Must(s.DiffExpr(cpm, groups)).Records() {
 		results = append(results, result{r["gene"].(string), r["log2fc"].(float64), r["pvalue"].(float64), r["padj"].(float64)})
 	}
 	sort.Slice(results, func(i, j int) bool {

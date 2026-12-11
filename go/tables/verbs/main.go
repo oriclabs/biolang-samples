@@ -41,7 +41,7 @@ func main() {
 	_, s := sample.Open()
 	defer s.Close()
 	table := toTable(genes)
-	fmt.Printf("rows %v columns %s\n", sample.Must(s.Nrow(table)), sample.List(sample.Must(s.Colnames(table)).([]any)))
+	fmt.Printf("rows %v columns %s\n", sample.Must(s.Nrow(table)), sample.List(sample.Must(s.Colnames(table))))
 	if err := s.Set("genes", table); err != nil {
 		log.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func main() {
 	// sort_by sorts by a key computed from each row; select keeps columns.
 	sorted := sample.Must(s.Eval("genes |> sort_by(|r| r.length_kb)"))
 	shortest := sample.Must(s.Select(sorted, "gene", "length_kb"))
-	fmt.Printf("sort_by length_kb, select gene and length_kb: columns %s\n", sample.List(sample.Must(s.Colnames(shortest)).([]any)))
+	fmt.Printf("sort_by length_kb, select gene and length_kb: columns %s\n", sample.List(sample.Must(s.Colnames(shortest))))
 	for _, r := range rows(shortest) {
 		fmt.Printf("%v %s\n", r["gene"], sample.Fixed(r["length_kb"].(float64), 1))
 	}

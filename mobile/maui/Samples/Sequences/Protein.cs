@@ -22,7 +22,7 @@ public static class Protein
         using var bl = new Session();
         var prot = Wire.Protein("MQIFVKTLTGKTITLEVEPSDTIENVKAKI");
         printed.WriteLine($"protein {Letters(prot)}");
-        printed.WriteLine($"is_protein {bl.IsProtein(prot)}");
+        printed.WriteLine($"is_protein {Bool(bl.IsProtein(prot))}");
         var n = (long)bl.SeqLen(prot)!;
         printed.WriteLine($"length {n}");
 
