@@ -80,7 +80,5 @@
     "Hashes and base64 are of the UTF-8 bytes; R uses openssl::md5/sha256 and jsonlite::base64_enc/base64_dec."
   ],
   "not_applicable": {},
-  "failing": {
-    "bl": "coord_convert(coord_vcf({chrom: \"chr1\", pos: 1001}), \"bed\") returns start -1, end 0 where both references give 1000-1001: coord_convert reads only start/end, ignores the VCF pos field, and treats the missing start/end as 0 instead of raising an error (bl-runtime/src/builtins.rs builtin_coord_convert). Only the 'coord vcf pos 1001 to bed' line differs."
-  }
+  "failing": {}
 }

@@ -20,8 +20,8 @@
   "notes": [
     "Provenance records and named checkpoints are BioLang's own; neither Biopython nor Bioconductor has an equivalent, so there is no external reference and no expected file. run-all compares the BioLang implementations with each other.",
     "with_provenance(value, meta) returns {__value, __provenance}; the provenance record is meta plus a timestamp (the current time, RFC 3339). A string as meta becomes {operation: string}. provenance_chain follows each record's parent field. The timestamp is never printed; the sample checks its form with a regular expression.",
-    "checkpoint(name, value) writes ~/.biolang/checkpoints/<name>.json (in the user's home directory, not under out/) and returns the value. resume_checkpoint(name) returns the saved file's contents, or nil for a name never saved.",
-    "resume_checkpoint returns the saved text as a Str (the value's printed form, which is not JSON for records or strings), not the value: resume_checkpoint(name).genes fails. The sample compares str(resumed) with str(saved), which holds either way."
+    "checkpoint(name, value) writes the value as JSON to ~/.biolang/checkpoints/<name>.json (in the user's home directory, not under out/) and returns it. resume_checkpoint(name) returns the saved value, or nil for a name never saved. A name is letters, digits, -, _ and . and does not start with a dot: \"../x\" is refused rather than written outside the folder.",
+    "resume_checkpoint returns the value itself (resume_checkpoint(name).genes works). The sample compares str(resumed) with str(saved)."
   ],
   "reference": "none",
   "not_applicable": {},

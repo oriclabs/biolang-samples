@@ -24,12 +24,10 @@
     "SNP and indel counts are over biallelic sites. BioLang's is_snp() and is_indel() look at the first ALT allele only, so the BioLang version leaves out is_multiallelic() sites first; VariantAnnotation's isSNV() and isIndel() are biallelic-only by default (singleAltOnly = TRUE); the Python version checks len(ALT list) == 1.",
     "Ti/Tv counts every single-base ALT allele once, so the A>C,G site adds one transversion (A>C) and one transition (A>G). BioLang's tstv_ratio() and variant_stats() do this; the R version expand()s the VCF to one row per ALT allele before isSNV() and isTransition(); the Python version loops over the ALT alleles.",
     "Biopython has no VCF reader, so the Python version splits the eight fixed columns, which is how most Python scripts without pysam or cyvcf2 read VCF.",
-    "The QUAL filter leaves out the site with no QUAL in every version (None or NA in the references, 0.0 in BioLang)."
+    "The QUAL filter leaves out the site with no QUAL in every version (None, NA or nil: read_vcf() gives nil for a missing QUAL, so v.qual == nil finds it)."
   ],
   "not_applicable": {},
-  "failing": {
-    "bl": "read_vcf() reads a missing QUAL ('.') as 0.0 (VariantValue.quality is an f64), so 'missing QUAL' is 0 in BioLang and 1 in both references; v.qual == nil is never true. Missing and zero cannot be told apart, and variant_summary()'s mean_qual counts the missing QUAL as 0."
-  },
+  "failing": {},
   "partial": {
     "javascript": {
       "reason": "variant_stats is not in the WebAssembly build, so the transition and transversion counts of the kept calls are left out",

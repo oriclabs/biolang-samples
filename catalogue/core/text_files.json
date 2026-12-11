@@ -53,7 +53,5 @@
       ]
     }
   },
-  "failing": {
-    "bl": "write_lines(path, lines) joins the lines with \"\\n\" and writes no final newline, so append_text(path, \"S99\\n\") continues the last line: the file reads back as 7 lines ending \"S10S99\" (31 bytes) where both references give 8 lines ending \"S10\", \"S99\" (32 bytes) (bl-runtime/src/fs.rs builtin_write_lines: content.join(\"\\n\")). Only the two lines 'file read back' and 'file count_lines' differ."
-  }
+  "failing": {}
 }
