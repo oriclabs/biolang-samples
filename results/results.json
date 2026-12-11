@@ -791,24 +791,19 @@
      "status": "match"
     },
     "javascript": {
-     "status": "mismatch",
-     "finding": "catalogue/visualization/plots.json"
+     "status": "match"
     },
     "dotnet": {
-     "status": "mismatch",
-     "finding": "catalogue/visualization/plots.json"
+     "status": "match"
     },
     "go": {
-     "status": "mismatch",
-     "finding": "catalogue/visualization/plots.json"
+     "status": "match"
     },
     "dart": {
-     "status": "mismatch",
-     "finding": "catalogue/visualization/plots.json"
+     "status": "match"
     },
     "c": {
-     "status": "mismatch",
-     "finding": "catalogue/visualization/plots.json"
+     "status": "match"
     }
    }
   },

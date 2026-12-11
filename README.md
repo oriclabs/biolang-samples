@@ -91,24 +91,22 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the ope
 | stats/tests | yes | match | match | match | match | match | match | match | match |
 | tables/joins_pivot_missing | yes | match | match | match | match | match | match | match | match |
 | tables/verbs | yes | match | match | match | match | match | match | match | match |
-| visualization/plots | yes | match | match | match | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| visualization/plots | yes | match | match | match | match | match | match | match | match |
 | workflows/diff_expr | yes | match | match | match | match | match | match | match | match |
 | workflows/enrichment | yes | match | match | match | n/a | match | match | match | match |
 | workflows/variant_annotation | yes | match | match | match | match | match | match | match | match |
-| **matches** (26 samples) | 25 agree | 26 | 26 | 26 | 24 | 25 | 25 | 25 | 25 |
+| **matches** (26 samples) | 25 agree | 26 | 26 | 26 | 25 | 26 | 26 | 26 | 26 |
 <!-- runall:end -->
 
-A known mismatch is a BioLang bug that the sample reproduces. Each one is
-described in the sample's catalogue entry:
-
-- `layered_plot` warns "unknown option" for its own `x`, `y` and `layers`
-  options; the SDKs built on the C interface or WebAssembly (JavaScript,
-  .NET, Go, Dart, C) print those warnings with the output (visualization/plots).
-
-Five bugs listed here before (`trim_quality` on a read with no passing window,
-a missing VCF QUAL read as 0.0, the BED interval of an aligned read,
-`coord_convert` with `pos`, `write_lines` without the final newline) are fixed
-in the engine pull requests, and those samples now match everywhere.
+Every BioLang implementation now matches the references on every sample it
+runs. A known mismatch is a BioLang bug that the sample reproduces, listed in
+the sample's catalogue entry; none are left. The last one, `layered_plot`
+warning "unknown option" for its own `x`, `y` and `layers` options (printed with
+the output by the SDKs built on the C interface or WebAssembly), is fixed in
+the engine pull request, as are the five before it (`trim_quality` on a read
+with no passing window, a missing VCF QUAL read as 0.0, the BED interval of an
+aligned read, `coord_convert` with `pos`, `write_lines` without the final
+newline).
 
 
 The catalogue entry linked from each sample lists:
