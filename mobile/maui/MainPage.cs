@@ -205,7 +205,8 @@ public sealed class DetailPage : ContentPage
     static Label Mono(string text) => new()
     {
         Text = text,
-        FontFamily = DeviceInfo.Platform == DevicePlatform.WinUI ? "Consolas" : "monospace",
+        FontFamily = DeviceInfo.Platform == DevicePlatform.WinUI ? "Consolas"
+            : DeviceInfo.Platform == DevicePlatform.iOS ? "Menlo" : "monospace",
         FontSize = 12,
     };
 }

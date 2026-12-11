@@ -209,7 +209,7 @@ public static class DeviceCheck
 }
 
 /// <summary>Where the auto-run writes its results: logcat on Android (tag BioLangSamples),
-/// the console and a file on Windows.</summary>
+/// a file in the app's cache folder on iOS, the console and a file on Windows.</summary>
 public static class ResultLog
 {
     public static readonly List<string> Lines = [];
@@ -219,6 +219,10 @@ public static class ResultLog
         lock (Lines) Lines.Add(line);
 #if ANDROID
         Android.Util.Log.Info("BioLangSamples", line);
+#elif IOS
+        // Written as each line comes, so a run that stops part way shows where.
+        lock (Lines) File.AppendAllText(Path.Combine(FileSystem.CacheDirectory, "biolang-samples.txt"), line + "\n");
+        Console.WriteLine(line);
 #else
         Console.WriteLine(line);
         Debug.WriteLine(line);

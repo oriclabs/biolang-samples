@@ -1,7 +1,7 @@
 # BioLang samples in a .NET MAUI app
 
 The .NET samples of this repository (`dotnet/`) in a .NET MAUI app for
-Android and Windows. "Run all" runs each bundled sample and compares its
+Android, iOS and Windows. "Run all" runs each bundled sample and compares its
 output with `expected/<area>/<sample>.txt` (see [../README.md](../README.md));
 tap a sample for its output and the expected output. "Check device" reports
 the engine, the architecture, how long a 1,000,000-element list and a
@@ -32,9 +32,9 @@ mobile/tools/build-android-libs.sh ../biolang          # see ../README.md
 mobile/tools/pack-dotnet-sdk.sh ../biolang             # -> maui/local-packages/BioLang.1.9.0-local.nupkg
 ```
 
-`NuGet.config` takes `BioLang` from `local-packages/` only. With a release
-that has them: `dotnet build -p:BioLangVersion=<version>` (and drop the
-package source mapping).
+`NuGet.config` takes `BioLang` from `local-packages/` or nuget.org, whichever
+has the version asked for. With a released package:
+`dotnet build -p:BioLangVersion=<version>`.
 
 The package is used as it is on both platforms. .NET for Android puts
 `runtimes/android-x64/native/libbiolang.so` and
@@ -63,6 +63,23 @@ dotnet build -f net9.0-windows10.0.19041.0
 bin/Debug/net9.0-windows10.0.19041.0/win10-x64/BioLangMauiSamples.exe
 ```
 
+### iOS
+
+On a Mac the project has one target, `net10.0-ios`, for .NET 10 and Xcode 26.
+`global.json` asks for a .NET 9 SDK, so change it first. The package links
+the engine into the app as a static library. An Apple silicon simulator:
+
+```sh
+echo '{ "sdk": { "version": "10.0.400", "rollForward": "latestPatch" } }' > global.json
+dotnet workload install maui-ios --version 10.0.400
+dotnet build -c Release -f net10.0-ios -r iossimulator-arm64 \
+  -p:ValidateXcodeVersion=false -p:BioLangVersion=<version>
+xcrun simctl install booted bin/Release/net10.0-ios/iossimulator-arm64/BioLangMauiSamples.app
+```
+
+The iOS app has not been run yet; its C# compiles. The workflow in
+[../README.md](../README.md#on-an-ios-simulator-in-ci) runs it.
+
 ## The test path
 
 Started with the auto-run argument, the app checks the device, runs every
@@ -74,6 +91,10 @@ sample and writes a `RESULT` line for each, then `RESULT done`:
 dotnet build -t:Install -f net9.0-android -p:RuntimeIdentifier=android-x64
 adb shell am start -n dev.biolang.mauisamples/dev.biolang.mauisamples.MainActivity --ez autorun true
 adb logcat -s BioLangSamples:I
+
+# iOS simulator: the app writes the lines to a file in its cache folder
+xcrun simctl launch booted dev.biolang.mauisamples --autorun
+cat "$(xcrun simctl get_app_container booted dev.biolang.mauisamples data)/Library/Caches/biolang-samples.txt"
 
 # Windows: the app writes the lines to the file and closes
 BioLangMauiSamples.exe --autorun --results results.txt

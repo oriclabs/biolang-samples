@@ -53,6 +53,32 @@ flutter test integration_test -d emulator-5554
 flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/samples_test.dart -d emulator-5554
 ```
 
+### iOS
+
+On a Mac, with Xcode. The engine goes into the app as a dynamic library,
+which Flutter wraps in a framework. With the released package, remove the
+`hooks:` section from `pubspec.yaml` and write a `pubspec_overrides.yaml`:
+
+```yaml
+dependency_overrides:
+  biolang: 1.9.0
+```
+
+The package's build hook then downloads the library for the simulator or the
+phone and checks its SHA-256. To use libraries you have (the `dylib` folder
+of BioLang's `biolang-c-ios` archive), name them instead:
+
+```yaml
+hooks:
+  user_defines:
+    biolang:
+      prebuilt: ../native/ios/libbiolang-{target}.dylib
+```
+
+Then `flutter test integration_test -d <simulator>`. The iOS app has not been
+run yet. The workflow in [../README.md](../README.md#on-an-ios-simulator-in-ci)
+runs it.
+
 ## Results
 
 On the emulator `biolang_sdk_test` (Android 14, API 34, x86_64, ABI

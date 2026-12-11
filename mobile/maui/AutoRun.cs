@@ -7,6 +7,8 @@ namespace BioLangMauiSamples;
 ///
 /// Android: adb shell am start -n dev.biolang.mauisamples/dev.biolang.mauisamples.MainActivity --ez autorun true
 ///          then adb logcat -s BioLangSamples
+/// iOS:     xcrun simctl launch booted dev.biolang.mauisamples --autorun
+///          then read Library/Caches/biolang-samples.txt in the app's data container
 /// Windows: BioLangMauiSamples.exe --autorun [--results results.txt] (the app closes when done)
 /// </summary>
 public static class AutoRun
