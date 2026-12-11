@@ -1,0 +1,6 @@
+bin/
+obj/
+# Written by ../tools/port_samples.py and ../tools/pack-dotnet-sdk.sh
+Resources/Raw/samples/
+local-packages/*
+!local-packages/.gitkeep

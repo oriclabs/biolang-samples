@@ -1,0 +1,54 @@
+# BioLang samples in a Flutter app
+
+The Dart samples of this repository (`dart/`) in a Flutter app. "Run all"
+runs each bundled sample on a background isolate and compares its output
+with `expected/<area>/<sample>.txt` (see [../README.md](../README.md)); tap
+a sample for its output and the expected output. "Check device" reports the
+engine version, the ABI, how long a 1,000,000-element list and a
+100,000-row table take to go into a session and back, and whether a running
+`evalAsync` stops when `interrupt()` is called.
+
+- `lib/samples/<area>_<sample>.dart`: the desktop samples, ported by
+  `../tools/port_samples.py` (`String run()` returns what was printed);
+  `lib/support.dart` is `dart/lib/samples.dart` with a settable data folder.
+- `lib/compare.dart`: the comparison of `tools/run_samples.py`.
+- `lib/runner.dart`: copies the data from the assets to the app's
+  temporary folder, runs and judges a sample; the device check.
+- `lib/main.dart`: the screen.
+- `integration_test/samples_test.dart`: runs every sample and fails on a
+  mismatch or an error (a known mismatch is allowed), then the device check,
+  then the app's own "Run all" button. Each result is printed as a line
+  starting with `RESULT`.
+
+## The BioLang package
+
+`pubspec.yaml` depends on the Dart package by path, as
+`sdk/dart/flutter_example` does, with a BioLang checkout next to this
+repository (`../biolang`); a `pubspec_overrides.yaml` can point it at
+another. Its build hook bundles the engine library into the app. Here the
+hook is given the library built by `../tools/build-android-libs.sh`
+(`hooks: user_defines: biolang: prebuilt:` in `pubspec.yaml`), the x86_64
+one for the emulator; for a phone, point it at
+`../native/android/arm64-v8a/libbiolang.so`. Without `prebuilt`, the hook
+runs cargo in the checkout itself for the device's ABI (it needs Rust with
+the Android target; a release build takes a quarter of an hour).
+
+`prebuilt` is one path for every ABI, so a build for several ABIs at once
+(`flutter build apk` makes arm64-v8a, armeabi-v7a and x86_64) would bundle
+the same library for all of them; build one ABI at a time
+(`flutter build apk --target-platform android-arm64`) with the matching
+library.
+
+## Build and run
+
+Flutter 3.41 or later, the Android SDK and NDK.
+
+```sh
+python mobile/tools/port_samples.py           # once: the samples' data and expected outputs
+mobile/tools/build-android-libs.sh ../biolang x86_64
+cd mobile/flutter
+flutter run -d emulator-5554
+flutter test integration_test -d emulator-5554
+# compiled (AOT) instead of debug:
+flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/samples_test.dart -d emulator-5554
+```

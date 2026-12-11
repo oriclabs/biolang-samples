@@ -1,0 +1,48 @@
+name: biolang_mobile_samples
+description: "The BioLang samples on a phone: runs the Dart samples and checks them against expected/."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The Dart SDK from a BioLang checkout next to this repository
+  # (../biolang beside ../biolang-samples), the way sdk/dart/flutter_example
+  # uses it. A pubspec_overrides.yaml can point it elsewhere.
+  biolang:
+    path: ../../../biolang/sdk/dart
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # Written by mobile/tools/port_samples.py (not committed).
+  assets:
+    - assets/
+    - assets/data/
+    - assets/expected/core/
+    - assets/expected/formats/
+    - assets/expected/sequences/
+    - assets/expected/singlecell/
+    - assets/expected/stats/
+    - assets/expected/tables/
+    - assets/expected/visualization/
+    - assets/expected/workflows/
+
+# The engine library the biolang package's build hook bundles. Built with
+# mobile/tools/build-android-libs.sh; the x86_64 one is for the emulator.
+# For a phone, point it at ../native/android/arm64-v8a/libbiolang.so. Without
+# `prebuilt`, the hook builds the library with cargo in the BioLang checkout
+# (see the README).
+hooks:
+  user_defines:
+    biolang:
+      prebuilt: ../native/android/x86_64/libbiolang.so
