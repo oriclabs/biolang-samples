@@ -36,21 +36,15 @@ mobile/tools/pack-dotnet-sdk.sh ../biolang             # -> maui/local-packages/
 that has them: `dotnet build -p:BioLangVersion=<version>` (and drop the
 package source mapping).
 
-On Android the package is used as it is: .NET for Android puts
+The package is used as it is on both platforms. .NET for Android puts
 `runtimes/android-x64/native/libbiolang.so` and
 `runtimes/android-arm64/native/libbiolang.so` into the APK's
 `lib/x86_64/` and `lib/arm64-v8a/`, and the SDK's `LibraryImport("biolang")`
-finds it there.
-
-On Windows it is not, yet: a build for one runtime identifier (every WinUI
-app is one; so is `dotnet run -r win-x64` or `dotnet publish -r win-x64` of
-a console app) copies the native `biolang.dll` into the same folder as the
-managed `BioLang.dll`. Windows file names ignore case, so the native library
-replaces the assembly and the app stops with "Could not load file or
-assembly 'BioLang'". The project works around it: for the Windows target it
-references the package with `ExcludeAssets="native"`, copies the library to
-`native\biolang.dll`, and `Platforms/Windows/App.xaml.cs` loads it from there
-with `NativeLibrary.SetDllImportResolver`.
+finds it there. On Windows the package carries the engine as
+`runtimes/win-x64/native/biolang_native.dll`, which a WinUI build copies next
+to the managed `BioLang.dll` and the SDK loads first. (Packages before that
+rename carried a native `biolang.dll`, which, Windows file names ignoring
+case, replaced `BioLang.dll` in an app built for a runtime identifier.)
 
 ## Build and run
 
@@ -97,6 +91,10 @@ above. All 25 samples pass and the device check is good in every run:
   libraries load. The Release builds are trimmed, and the SDK works trimmed.
 - Windows 11 x64: Debug and Release, started as
   `BioLangMauiSamples.exe --autorun --results results.txt`.
+
+2026-12-12: engine and .NET SDK from all the open pull requests merged
+together, packed with `biolang_native.dll` and used without any workaround.
+Windows 11 x64, Debug: all 25 samples pass and the device check is good.
 
 The times are in [../README.md](../README.md#results). On Android a Debug
 build is slow at sending large values: 9.9 s to set a 1,000,000-element list

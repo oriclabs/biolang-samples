@@ -41,22 +41,12 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
   </ItemGroup>
 
-  <!-- Android: the package as it is; .NET for Android puts
-       runtimes/android-*/native/libbiolang.so into the app. -->
-  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'windows'">
+  <!-- The package as it is, on every platform: .NET for Android puts
+       runtimes/android-*/native/libbiolang.so into the app, and a Windows
+       build copies runtimes/win-x64/native/biolang_native.dll next to
+       BioLang.dll, where the SDK finds it. -->
+  <ItemGroup>
     <PackageReference Include="BioLang" Version="$(BioLangVersion)" />
-  </ItemGroup>
-
-  <!-- Windows: a build for one runtime (as every WinUI app is) copies the
-       package's native biolang.dll into the same folder as its managed
-       BioLang.dll, and on Windows the two names are the same file, so the
-       native library replaces the assembly and the app cannot start
-       ("Could not load file or assembly 'BioLang'"). Until the package
-       renames one of them, leave the native asset out, copy it to native\,
-       and load it from there (Platforms/Windows/App.xaml.cs). -->
-  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-    <PackageReference Include="BioLang" Version="$(BioLangVersion)" ExcludeAssets="native" GeneratePathProperty="true" />
-    <None Include="$(PkgBioLang)\runtimes\win-x64\native\biolang.dll" Link="native\biolang.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
 </Project>

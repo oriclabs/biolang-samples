@@ -6,7 +6,8 @@
 #
 #   runtimes/android-arm64/native/libbiolang.so   (mobile/native/android/arm64-v8a)
 #   runtimes/android-x64/native/libbiolang.so     (mobile/native/android/x86_64)
-#   runtimes/win-x64/native/biolang.dll           (the windows dll given)
+#   runtimes/win-x64/native/biolang_native.dll    (the windows biolang.dll given, renamed:
+#                                                  next to BioLang.dll it would replace it)
 #
 #   mobile/tools/pack-dotnet-sdk.sh <biolang checkout> [biolang.dll]
 set -euo pipefail
@@ -30,7 +31,7 @@ for pair in arm64-v8a:android-arm64 x86_64:android-x64; do
 done
 if [ -f "$dll" ]; then
   mkdir -p "$work/BioLang/runtimes/win-x64/native"
-  cp "$dll" "$work/BioLang/runtimes/win-x64/native/"
+  cp "$dll" "$work/BioLang/runtimes/win-x64/native/biolang_native.dll"
 else
   echo "no $dll; the Windows library is left out" >&2
 fi
