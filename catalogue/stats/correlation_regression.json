@@ -1,0 +1,25 @@
+{
+  "title": "Pearson, Spearman and Kendall correlation; simple and multiple linear regression",
+  "builtins": [
+    "abs",
+    "cor",
+    "each",
+    "kendall",
+    "len",
+    "lm",
+    "println",
+    "pt",
+    "range",
+    "spearman",
+    "sqrt",
+    "table"
+  ],
+  "inputs": [],
+  "notes": [
+    "BioLang's cor returns only the coefficient, with no test; the sample computes Pearson's p-value from t = r sqrt((n - 2) / (1 - r^2)) with pt on n - 2 df, which is what R cor.test and scipy pearsonr report.",
+    "Spearman and Kendall p-values are the large-sample approximations: BioLang's defaults, scipy's spearmanr default and kendalltau(method=\"asymptotic\"), R cor.test(exact = FALSE). R's own default for small untied samples would be an exact (Kendall) or Edgeworth (Spearman) p-value.",
+    "lm(x, y) is the simple regression (scipy linregress, R lm(y ~ x)); lm(\"response ~ dose + age\", table) is the multiple regression with an intercept (statsmodels OLS with add_constant, R lm). Coefficients come back in formula order, intercept first."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

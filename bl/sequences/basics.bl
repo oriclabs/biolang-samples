@@ -1,0 +1,31 @@
+# Sequence basics: a DNA literal, validation, length, base counts, GC content,
+# complement, reverse complement, transcription and translation.
+# translate() stops at the first stop codon and leaves the stop out.
+
+let seq = dna"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG"
+println(f"sequence {str(seq)}")
+println(f"length {seq_len(seq)}")
+println(f"valid {validate_seq(seq)}")
+
+# dna() checks every letter against the IUPAC DNA codes and raises an error
+# for anything else; the literal dna"..." is checked the same way.
+let verdict = try {
+    dna("ACGTX")
+    "accepted"
+} catch e {
+    "rejected"
+}
+println(f"invalid ACGTX: {verdict}")
+
+let counts = base_counts(seq)
+println(f"base_counts A {counts.A} C {counts.C} G {counts.G} T {counts.T}")
+println(f"gc_content {gc_content(seq):.4f}")
+
+# N has no known GC state, so gc_content() leaves it out of the denominator.
+let gapped = dna"GATTACANNGC"
+println(f"gc_content GATTACANNGC {gc_content(gapped):.4f}")
+
+println(f"complement {str(complement(seq))}")
+println(f"reverse_complement {str(reverse_complement(seq))}")
+println(f"transcription {str(transcribe(seq))}")
+println(f"translation {str(translate(seq))}")

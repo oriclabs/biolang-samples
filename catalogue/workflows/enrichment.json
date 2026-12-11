@@ -1,0 +1,29 @@
+{
+  "title": "Over-representation analysis: hypergeometric upper tail and Benjamini-Hochberg",
+  "builtins": [
+    "read_lines",
+    "read_gmt",
+    "enrich",
+    "len",
+    "sort_by",
+    "println",
+    "keys",
+    "each"
+  ],
+  "inputs": [
+    "data/ora_background.txt",
+    "data/ora_query.txt",
+    "data/ora_sets.gmt"
+  ],
+  "notes": [
+    "The inputs are written by data/make_ora_sets.py: a background of 200 gene ids, 25 query genes and six GMT gene sets; every set and query gene is in the background.",
+    "p = P(X >= overlap), X hypergeometric with N = background size, K = set size, n = query size: the upper tail including the observed overlap. scipy: hypergeom.sf(overlap - 1, N, K, n); R: phyper(overlap - 1, K, N - K, n, lower.tail = FALSE); BioLang's enrich() sums the probabilities from overlap up. A set with no overlap gets p = 1.",
+    "BH runs over all six sets, the no-overlap set included, in all three.",
+    "enrich() counts every gene in a set toward K, whether or not it is in the background, and n is the length of the query list as given (duplicates included); the inputs here have neither problem. Its genes column (the overlapping genes) is not printed.",
+    "Rows are sorted by adjusted p, then term; two sets tie at padj 1."
+  ],
+  "not_applicable": {
+    "javascript": "enrich, read_gmt and read_lines are not in the WebAssembly build the npm package uses"
+  },
+  "failing": {}
+}

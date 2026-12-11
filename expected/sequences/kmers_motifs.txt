@@ -1,0 +1,19 @@
+length 99
+kmers_distinct 52
+kmer ATT 4
+kmer TGG 4
+kmer TTC 4
+kmer AAA 3
+kmer AAT 3
+canonical_distinct 30
+canonical AAT 7
+canonical CCA 7
+canonical GAA 7
+canonical ATG 5
+canonical CAA 5
+motif GATC [9, 79]
+motif CTGNAA [17, 68]
+restriction EcoRI GAATTC [20, 48]
+restriction BamHI GGATCC [8]
+orf + 2 35 MAGSKLEFRT
+orf - 56 89 MSDQPLQCEG

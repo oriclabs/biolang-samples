@@ -1,0 +1,36 @@
+{
+  "title": "Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene",
+  "builtins": [
+    "read_bed",
+    "interval_tree",
+    "read_tsv",
+    "map",
+    "variant",
+    "query_overlaps",
+    "nrow",
+    "col",
+    "lower",
+    "variant_type",
+    "is_transition",
+    "println",
+    "each",
+    "group_by",
+    "summarize",
+    "len",
+    "filter",
+    "sort_by"
+  ],
+  "inputs": [
+    "data/va_variants.tsv",
+    "data/va_genes.bed"
+  ],
+  "notes": [
+    "data/va_variants.tsv (chrom, pos, ref, alt) and data/va_genes.bed are written by data/make_variant_tables.py. Variants sit on the first and last base of GENE_A and one base outside each end, so an off-by-one in the coordinate conversion changes the output.",
+    "Coordinates: variant POS is 1-based (VCF); BED intervals are 0-based, half-open. BioLang queries the interval tree with [POS - 1, POS) (query_overlaps keeps start < query_end and end > query_start); pandas tests start < POS <= end; GenomicRanges builds the genes as start + 1 .. end (1-based, closed) and the variants as width-1 ranges at POS.",
+    "Only the POS base is looked up, also for indels; a deletion that starts just before a gene would not be counted in it.",
+    "Type: snp when REF and ALT are both one base, indel when their lengths differ, mnp when they are equal and longer (BioLang's variant_type() names Snp, Indel, Mnp, lower-cased here). Transitions are A<->G and C<->T; only SNPs are classed.",
+    "Genes are printed in byte order, so intergenic (lower case) comes after the GENE_ names; R sorts with method = 'radix' for that."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

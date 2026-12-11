@@ -1,0 +1,38 @@
+{
+  "title": "t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment and distribution functions",
+  "builtins": [
+    "chi_square",
+    "chi_square_contingency",
+    "dbinom",
+    "fisher_exact",
+    "join",
+    "map",
+    "p_adjust",
+    "pbinom",
+    "pchisq",
+    "pf",
+    "pnorm",
+    "ppois",
+    "println",
+    "pt",
+    "qchisq",
+    "qnorm",
+    "qt",
+    "ttest",
+    "ttest_paired",
+    "wilcoxon",
+    "wilcoxon_paired"
+  ],
+  "inputs": [],
+  "notes": [
+    "ttest is Welch by default, as R t.test and scipy ttest_ind(equal_var=False); {variance: \"pooled\"} is the Student test (var.equal = TRUE, equal_var=True).",
+    "Mann-Whitney on tied data: {method: \"normal\", continuity: true} is R wilcox.test(exact = FALSE, correct = TRUE) and scipy mannwhitneyu(method=\"asymptotic\", use_continuity=True); all three correct the variance for ties. On untied data {method: \"exact\"} matches exact = TRUE and method=\"exact\". U is the first group's statistic (R's W, scipy's U1).",
+    "Signed-rank: wilcoxon_paired(before, after, {method: \"exact\"}) is R wilcox.test(paired = TRUE, exact = TRUE); scipy wilcoxon reports the smaller rank sum, so the Python version computes V (sum of positive ranks) itself; the p-value is scipy's.",
+    "chi_square(observed, expected) takes expected counts; R chisq.test takes proportions (p = expected / total). chi_square_contingency applies Yates' correction to 2x2 tables by default, as R does; scipy chi2_contingency(correction=True) too. {correct: false} turns it off. No correction is applied to larger tables.",
+    "fisher_exact(a, b, c, d) is the two-sided test on [[a, b], [c, d]]. odds_ratio is the sample cross-product ad/bc (scipy fisher_exact's statistic); conditional_odds_ratio is the conditional MLE that R fisher.test reports (scipy odds_ratio(kind=\"conditional\")).",
+    "p_adjust methods: \"bonferroni\", \"holm\", \"BH\" = R p.adjust and statsmodels multipletests bonferroni / holm / fdr_bh.",
+    "Distribution functions are lower-tail; the Python names are scipy.stats cdf / ppf / pmf."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

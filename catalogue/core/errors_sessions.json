@@ -1,0 +1,24 @@
+{
+  "title": "Errors caught, names kept apart in sessions, functions loaded from a script file",
+  "builtins": [
+    "println",
+    "gc_content",
+    "filter",
+    "each",
+    "dna",
+    "round"
+  ],
+  "inputs": [
+    "data/gc_tools.bl"
+  ],
+  "notes": [
+    "A .bl script runs as one session, so the BioLang version shows the idea with scopes: session a and session b are two functions, and threshold made inside session_a is not visible in session_b. The functions of data/gc_tools.bl come in with import \"data/gc_tools.bl\" as gc (resolved against the script's folder, then the working directory). round() is called inside gc_tools.bl.",
+    "Python keeps each session in a dict used as exec() globals and runs biopython/core/gc_tools.py in session a; R uses new.env(), evalq() and sys.source(\"bioconductor/core/gc_tools.R\", envir = a).",
+    "Wrong type: BioLang gc_content(42); Python gc_fraction(Seq(42)) (Seq raises TypeError; gc_fraction(42) alone raises AttributeError); R letterFrequency(42, 'GC') (no method for numeric).",
+    "Index out of range: a plain R vector index past the end gives NA, not an error, so R indexes a list with [[10]].",
+    "GC percent is round(GC fraction * 100, 1) and printed with one decimal; 80.0, 20.0 and 50.0 are not rounding ties.",
+    "BioLang prints check-time warnings for the deliberately undefined names to standard error; they are not part of the output."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

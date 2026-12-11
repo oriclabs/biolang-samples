@@ -1,0 +1,33 @@
+# Correlation and linear regression on ten samples: response against dose,
+# with patient age as a second predictor. Pearson's p-value is the usual t
+# test on n - 2 degrees of freedom; Spearman's and Kendall's p-values are the
+# large-sample approximations (R cor.test exact = FALSE, scipy's defaults /
+# method="asymptotic"), so all three versions use the same ones.
+
+let dose = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
+let age = [34.0, 51.0, 29.0, 62.0, 45.0, 38.0, 57.0, 41.0, 66.0, 49.0]
+let response = [2.3, 3.1, 3.0, 4.6, 4.4, 4.9, 6.2, 5.8, 7.4, 6.9]
+let n = len(dose)
+
+# cor gives the coefficient; its test statistic is r * sqrt((n - 2) / (1 - r^2)).
+let r = cor(dose, response)
+let t = r * sqrt((n - 2) / (1 - r * r))
+let p_pearson = 2 * pt(-abs(t), n - 2)
+println(f"pearson r={r:.4f} t={t:.4f} p={p_pearson:.3e}")
+
+let rho = spearman(dose, response)
+println(f"spearman rho={rho.coefficient:.4f} p={rho.p_value:.3e}")
+let tau = kendall(dose, response)
+println(f"kendall tau={tau.coefficient:.4f} p={tau.p_value:.3e}")
+println(f"pearson age r={cor(age, response):.4f}")
+
+# Simple linear regression: lm(x, y).
+let fit = lm(dose, response)
+println(f"lm response ~ dose slope={fit.slope:.4f} intercept={fit.intercept:.4f} r2={fit.r_squared:.4f} se_slope={fit.std_error:.4f} p_slope={fit.p_value:.3e}")
+
+# Multiple regression: a formula over a table, coefficients in formula order.
+let samples = table({dose: dose, age: age, response: response})
+let multi = lm("response ~ dose + age", samples)
+let terms = ["(Intercept)", "dose", "age"]
+range(0, 3) |> each(|i| println(f"lm response ~ dose + age {terms[i]} estimate={multi.coefficients[i]:.4f} se={multi.std_errors[i]:.4f} p={multi.p_values[i]:.3e}"))
+println(f"lm response ~ dose + age r2={multi.r_squared:.4f} adj_r2={multi.adj_r_squared:.4f} F={multi.f_statistic:.4f} p={multi.f_p_value:.3e}")

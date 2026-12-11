@@ -1,0 +1,19 @@
+welch_t t=-4.9307 df=9.0965 p=7.874e-04
+student_t t=-5.0550 df=11.0000 p=3.691e-04
+paired_t t=3.4236 df=7.0000 p=1.108e-02
+mann_whitney normal+continuity U=0.5 p=4.222e-03
+mann_whitney exact U=2.0 p=1.732e-02
+signed_rank exact V=34.0 p=2.344e-02
+chi_square_gof chi2=2.6200 df=2 p=2.698e-01
+chi_square_2x2 yates chi2=4.3221 df=1 p=3.762e-02
+chi_square_2x2 no_correction chi2=5.7696 df=1 p=1.631e-02
+chi_square_2x3 chi2=8.2389 df=2 p=1.625e-02
+fisher_exact p=2.484e-02 sample_or=5.1429 conditional_or=4.9082
+p_adjust bonferroni [8.000e-03, 6.400e-02, 3.120e-01, 3.280e-01, 3.360e-01, 4.800e-01, 5.920e-01, 1.000e+00]
+p_adjust holm [8.000e-03, 5.600e-02, 2.340e-01, 2.340e-01, 2.340e-01, 2.340e-01, 2.340e-01, 2.340e-01]
+p_adjust BH [8.000e-03, 3.200e-02, 6.720e-02, 6.720e-02, 6.720e-02, 8.000e-02, 8.457e-02, 2.050e-01]
+pnorm(1.5) 0.9332 qnorm(0.975) 1.9600
+pt(2.1, 9) 0.9674 qt(0.975, 9) 2.2622
+pchisq(5.2, 2) 0.9257 qchisq(0.95, 3) 7.8147
+pbinom(3, 10, 0.2) 0.8791 dbinom(3, 10, 0.2) 0.2013
+ppois(2, 4.5) 0.1736 pf(3.1, 2, 12) 0.9178

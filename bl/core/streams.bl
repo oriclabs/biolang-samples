@@ -1,0 +1,40 @@
+# Streams: read a FASTQ file record by record instead of loading it.
+# fastq() returns a lazy stream; each step pulls only the records it needs.
+# Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
+# Means over many reads are means of the per-read values.
+
+let path = "data/many_reads.fastq"
+
+# Take a few records; the stream remembers where it stopped.
+let reads = fastq(path)
+println(f"first 3 {stream_take(reads, 3) |> map(|r| r.id)}")
+println(f"next 2 {stream_take(reads, 2) |> map(|r| r.id)}")
+
+# The last two reads: skip past the rest without keeping them.
+println(f"last 2 {fastq(path) |> stream_skip(19998) |> stream_take(2) |> map(|r| r.id)}")
+
+# Batches of 5000 reads, one batch in memory at a time.
+let batches = stream_batch(fastq(path), 5000, |batch| {
+    reads: len(batch),
+    quality: batch |> map(|r| mean_phred(r.quality)) |> mean(),
+    gc: batch |> map(|r| gc_content(r.seq)) |> mean()
+})
+enumerate(batches) |> each(|p| {
+    let b = p[1]
+    println(f"batch {p[0] + 1} reads {b.reads} mean_quality {b.quality:.4f} mean_gc {b.gc:.4f}")
+})
+
+# One pass over the whole file, keeping running totals only.
+let totals = fastq(path) |> reduce({reads: 0, bases: 0, quality: 0.0, gc: 0.0, good: 0}, |t, r| {
+    let q = mean_phred(r.quality)
+    {
+        reads: t.reads + 1,
+        bases: t.bases + r.length,
+        quality: t.quality + q,
+        gc: t.gc + gc_content(r.seq),
+        good: t.good + if q >= 32.0 { 1 } else { 0 }
+    }
+})
+println(f"total reads {totals.reads} bases {totals.bases}")
+println(f"mean_quality {totals.quality / totals.reads:.4f} mean_gc {totals.gc / totals.reads:.4f}")
+println(f"reads with mean quality >= 32: {totals.good}")

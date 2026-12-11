@@ -1,0 +1,20 @@
+rows 5 columns [gene, tissue, count, length_kb]
+filter count > 50, mutate per_kb = count / length_kb
+TP53 tumor 120 48.0000
+EGFR tumor 300 75.0000
+KRAS normal 80 66.6667
+group_by tissue, summarize
+normal 2 125 1.3500
+tumor 3 435 4.5333
+arrange by tissue, then count descending
+normal KRAS 80
+normal MYC 45
+tumor EGFR 300
+tumor TP53 120
+tumor BRCA1 15
+sort_by length_kb, select gene and length_kb: columns [gene, length_kb]
+KRAS 1.2
+MYC 1.5
+TP53 2.5
+EGFR 4.0
+BRCA1 7.1

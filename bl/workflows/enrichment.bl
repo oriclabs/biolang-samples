@@ -1,0 +1,14 @@
+# Over-representation analysis: is each gene set over-represented in the
+# query genes, against a background of every gene that could have been picked?
+# p = P(X >= overlap) for X hypergeometric (upper tail, overlap included),
+# then Benjamini-Hochberg across all sets, those with no overlap included.
+
+let background = read_lines("data/ora_background.txt")
+let query = read_lines("data/ora_query.txt")
+let sets = read_gmt("data/ora_sets.gmt")
+
+let results = enrich(query, sets, len(background)) |> sort_by(|r| [r.fdr, r.term])
+
+println(f"background {len(background)} query {len(query)} sets {len(keys(sets))}")
+println("term size overlap pvalue padj")
+results |> each(|r| println(f"{r.term} {len(sets[r.term])} {r.overlap} {r.p_value:.3e} {r.fdr:.3e}"))

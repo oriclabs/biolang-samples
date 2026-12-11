@@ -1,0 +1,39 @@
+# FASTQ quality: decode one read's Phred+33 scores, mean quality per read,
+# 3' quality trimming, a mean-quality filter and a file summary.
+#
+# Trimming keeps a read up to the end of the rightmost 5-base window whose
+# mean quality is at least 20; a read with no such window is trimmed to
+# nothing. trim_quality takes the quality string and returns the part kept.
+
+let reads = read_fastq("data/reads.fastq")
+println(f"reads: {len(reads)}")
+
+let first_read = reads[0]
+let scores = parse_qual(first_read.quality)
+println(f"{first_read.id} length: {first_read.length}")
+println(f"{first_read.id} first 10 phred: [{join(take(scores, 10), ", ")}]")
+println(f"{first_read.id} mean={mean_phred(first_read.quality):.4f} min={min_phred(first_read.quality)} max={max_phred(first_read.quality)}")
+
+println("mean phred, first 5 reads:")
+for r in take(reads, 5) {
+    println(f"{r.id} {mean_phred(r.quality):.4f}")
+}
+
+let kept_lengths = reads |> map(|r| len(trim_quality(r.quality, 20)))
+let lengths = col(reads, "length")
+let removed = zip(lengths, kept_lengths) |> map(|p| p[0] - p[1])
+println("trim: 5-base window mean >= 20, from the 3' end")
+println(f"read005 length {reads[4].length} -> {kept_lengths[4]}")
+println(f"reads trimmed: {removed |> filter(|n| n > 0) |> len()}")
+println(f"reads trimmed to nothing: {kept_lengths |> filter(|n| n == 0) |> len()}")
+println(f"bases removed: {sum(removed)}")
+
+let passing = reads |> filter(|r| mean_phred(r.quality) >= 25)
+println(f"filter mean phred >= 25: {len(passing)} of {len(reads)}")
+println(f"passing bases: {sum(col(passing, "length"))}")
+
+let stats = fastq_stats(read_text("data/reads.fastq"))
+println(f"total_bases: {stats.total_bases}")
+println(f"mean_length: {stats.mean_length:.4f}")
+println(f"mean phred over all bases: {stats.mean_quality:.4f}")
+println(f"mean of per-read means: {mean(reads |> map(|r| mean_phred(r.quality))):.4f}")

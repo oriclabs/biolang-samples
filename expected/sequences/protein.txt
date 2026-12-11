@@ -1,0 +1,23 @@
+protein MQIFVKTLTGKTITLEVEPSDTIENVKAKI
+is_protein true
+length 30
+composition A 1 0.0333
+composition D 1 0.0333
+composition E 3 0.1000
+composition F 1 0.0333
+composition G 1 0.0333
+composition I 4 0.1333
+composition K 4 0.1333
+composition L 2 0.0667
+composition M 1 0.0333
+composition N 1 0.0333
+composition P 1 0.0333
+composition Q 1 0.0333
+composition S 1 0.0333
+composition T 5 0.1667
+composition V 3 0.1000
+amino_acid_masses [57, 71, 87, 97, 99, 101, 103, 113, 114, 115, 128, 129, 131, 137, 147, 156, 163, 186]
+peptide_mass MQIFVKTLTGKTITLEVEPSDTIENVKAKI 3326
+peptide_mass SKADYEK 821
+linear_spectrum NQEL [0, 113, 114, 128, 129, 242, 242, 257, 370, 371, 484]
+cyclic_spectrum NQEL [0, 113, 114, 128, 129, 227, 242, 242, 257, 355, 356, 370, 371, 484]

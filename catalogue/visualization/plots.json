@@ -1,0 +1,48 @@
+{
+  "title": "Plots: histogram, box plots, scatter with a fitted line, heatmap; the plotted data printed",
+  "builtins": [
+    "mkdir",
+    "join",
+    "map",
+    "read_fastq",
+    "col",
+    "range",
+    "histogram_data",
+    "println",
+    "each",
+    "int",
+    "save_svg",
+    "histogram",
+    "read_tsv",
+    "unique",
+    "sort",
+    "filter",
+    "boxplot_data",
+    "layered_plot",
+    "lm",
+    "stats_relationship_plot",
+    "columns",
+    "reduce",
+    "sum",
+    "mutate",
+    "normalize",
+    "log2",
+    "zip",
+    "heatmap"
+  ],
+  "inputs": [
+    "data/reads.fastq",
+    "data/plot_points.tsv",
+    "data/de_counts.tsv"
+  ],
+  "notes": [
+    "Pictures cannot match byte for byte, so each implementation prints the data its pictures show and writes the images to out/<implementation>/visualization/ (BioLang SVG via save_svg; matplotlib PNG; ggplot2 PNG via ggsave). Nothing about the image files is printed.",
+    "data/plot_points.tsv is written by data/make_plot_points.py (36 rows: group, dose, response, two planted outliers).",
+    "Histogram: explicit breaks 60, 65, ..., 100; bins are [left, right) and the last bin is [95, 100], so lengths on an interior edge go to the bin on their right. This is numpy.histogram's rule and BioLang's histogram_data(closed: 'left', include_lowest default true); R's hist() closes bins on the right by default, so the R version passes right = FALSE, include.lowest = TRUE.",
+    "Box plots: type 7 quartiles (BioLang boxplot_data method 'type7', numpy's default linear percentile, ggplot2's stat_boxplot), whiskers at the most extreme data values within 1.5 IQR of the box, outliers beyond. The Python version prints matplotlib's cbook.boxplot_stats, the R version reads ggplot2's layer_data(); R's boxplot.stats() uses Tukey's hinges instead and would print different quartiles.",
+    "Scatter: ordinary least squares response ~ dose over all 36 points (BioLang lm(x, y), scipy linregress, R lm). The BioLang picture is stats_relationship_plot with its fitted line; its default note line ('36 complete pairs...') overlaps the x-axis tick labels, so note: false is passed.",
+    "Heatmap: log2(CPM + 1) of data/de_counts.tsv, then each gene's row z-scored with the sample SD (n - 1): BioLang normalize(values, 'zscore'), pandas std(ddof=1), R scale(). Rows stay in file order (no clustering)."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

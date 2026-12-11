@@ -1,0 +1,33 @@
+inner_join on gene
+MYC S1 30.1 chr8
+MYC S2 28.4 chr8
+TP53 S1 12.5 chr17
+TP53 S2 NA chr17
+left_join on gene
+EGFR S1 7.2 NA
+MYC S1 30.1 chr8
+MYC S2 28.4 chr8
+TP53 S1 12.5 chr17
+TP53 S2 NA chr17
+anti_join: annotated genes with no expression rows
+KRAS chr12
+pivot_wider sample/tpm: columns [gene, S1, S2]
+EGFR 7.2 NA
+MYC 30.1 28.4
+TP53 12.5 NA
+pivot_longer S1, S2: rows 6
+EGFR S1 7.2
+EGFR S2 NA
+MYC S1 30.1
+MYC S2 28.4
+TP53 S1 12.5
+TP53 S2 NA
+missing tpm 2 of 6
+mean tpm without missing 19.5500
+drop_null rows 4
+fill_null 0: sum tpm 78.2000 missing 0
+distinct genes 3
+rows per gene
+EGFR 1
+MYC 2
+TP53 2

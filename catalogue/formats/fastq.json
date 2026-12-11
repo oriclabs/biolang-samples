@@ -1,0 +1,36 @@
+{
+  "title": "FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary",
+  "builtins": [
+    "read_fastq",
+    "println",
+    "len",
+    "parse_qual",
+    "join",
+    "take",
+    "mean_phred",
+    "min_phred",
+    "max_phred",
+    "map",
+    "trim_quality",
+    "col",
+    "zip",
+    "filter",
+    "sum",
+    "fastq_stats",
+    "read_text",
+    "mean"
+  ],
+  "inputs": [
+    "data/reads.fastq"
+  ],
+  "notes": [
+    "Trimming is BioLang's trim_quality(quality_string, threshold) rule: keep the read up to the end of the rightmost 5-base window whose mean Phred score is at least the threshold (20 here). Biopython has no trimmer and ShortRead's trimTailw() counts low bases in a window instead, so both references write the rule out. When no window passes, the references trim the read to nothing.",
+    "fastq_stats() takes FASTQ text, not a path, so the BioLang version passes read_text(path). Given a path it returns all zeros without an error.",
+    "'mean phred over all bases' pools every base of every read; 'mean of per-read means' averages the 200 read means. They differ because reads differ in length.",
+    "Biostrings reads the qualities with readQualityScaledDNAStringSet() and as(quality(x), 'IntegerList'); Biopython's letter_annotations['phred_quality'] holds the same integers."
+  ],
+  "not_applicable": {},
+  "failing": {
+    "bl": "trim_quality() keeps 4 bases of a read in which no 5-base window reaches the threshold, instead of trimming it to nothing (bio-core QualityOps::trim_quality falls back to window - 1). 10 of the 200 reads have no passing window at Q20, so BioLang prints 'reads trimmed to nothing: 0' and 'bases removed: 3005' where both references print 10 and 3045. Repro: trim_quality(\"#####\", 20) returns \"####\"."
+  }
+}

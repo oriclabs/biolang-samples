@@ -1,0 +1,41 @@
+upper BRCA1 EXON 11
+pad 000042 ab...
+replace chr1_100_200
+split [chr1, 100-200]
+substr GCG
+regex match true false
+regex find_all [rs123, rs4567, rs89]
+regex replace a#b#c#
+regex captures chr12 1500 2600
+md5 cc0af3a4fedb18378b4b57b98068e69f
+sha256 b28b7e7e6b70661dfee15d5290c4bca097ca145f721c4fbc4de73ad1d1660b8b
+base64 QmlvTGFuZw== BioLang
+date 2026-03-11 plus 30 days 2026-04-10
+date days to 2026-12-25 289
+date weekday Wednesday format 11 March 2026
+json keys [chrom, exons, gene, ok, score]
+json gene TP53 exons [1, 2, 3] score 0.5000 ok true
+{
+  "chrom": "chr17",
+  "gene": "TP53",
+  "start": 7668402
+}
+record merge [chrom, gene, start] chrom 17 start 7668402
+record has_key gene true start false
+types [int, float, str, bool, nil, list, record]
+math floor 2 ceil 3 floor -3 ceil -2
+math log 2.3026 log10 3.0000 log2 3.0000 exp 2.7183 sqrt 1.4142
+math round 3.14 -2.7 1234.57
+list map [10, 6, 16, 2, 18, 4] filter [5, 3, 1, 9] reduce 28
+list zip [[a, 1], [b, 2], [c, 3]] enumerate [[0, a], [1, b], [2, c]]
+list flatten [1, 2, 3, 4, 5] unique [3, 1, 2]
+list sort [1, 2, 3, 5, 8, 9] sort_by length [fig, kiwi, banana]
+set union [BRCA1, EGFR, MYC, TP53] intersection [EGFR, TP53] difference [BRCA1]
+coord gff 1001-2000 to bed 1000-2000
+coord bed 1000-2000 to gff 1001-2000
+coord vcf pos 1001 to bed 1000-1001
+icd E11.9 chapter 4 IV
+icd I21.0 chapter 9 IX
+icd J45.9 chapter 10 X
+icd Z00.0 chapter 21 XXI
+icd normalize e119 E11.9

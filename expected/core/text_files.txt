@@ -1,0 +1,20 @@
+lines 12
+wc lines 12 words 82 chars 489 bytes 493
+grep -v ^# 10
+grep_count PASS 7
+grep -i fail 3 [S03, S06, S08]
+grep -n TP53 [3, 5, 7, 11]
+cut field 2 [TP53, BRCA1, TP53, EGFR, TP53, KRAS, BRCA1, EGFR, TP53, MYC]
+cut fields 1,3 first S01 PASS last S10 PASS
+uniq_count gene TP53=4 BRCA1=2 EGFR=2 KRAS=1 MYC=1
+uniq_count status PASS=7 FAIL=2 fail=1
+paste [S01:PASS, S02:PASS, S03:FAIL]
+paste unequal [a-x, b-, c-]
+path_join data/run_log.tsv exists true
+path_join three out/core/notes.txt
+basename sc_cells.tsv reads.fastq.gz
+extension "gz" "" "" "tsv"
+file_exists missing false
+file written pass_samples.txt exists true
+file read back 8 [S01, S02, S04, S05, S07, S09, S10, S99]
+file count_lines 8 bytes 32

@@ -1,0 +1,44 @@
+# K-mer counts, motif positions, restriction sites and open reading frames.
+# Positions are 0-based; an end is exclusive (Python slice convention).
+
+let seq = dna"CCATGGCTGGATCCAAACTGGAATTCCGTACCTAAGTATGAAATAGACGAATTCATTCAACCTTCGCACTGCAAAGGTTGATCGCTCATTTGGTCCAGG"
+println(f"length {seq_len(seq)}")
+
+# Every overlapping 3-mer read off this strand, counted; top 5 by count, then k-mer.
+let counts = kmers(seq, 3) |> frequencies()
+let ranked = keys(counts)
+    |> map(|k| {kmer: k, count: counts[k]})
+    |> sort_by(|r| [-r.count, r.kmer])
+println(f"kmers_distinct {len(ranked)}")
+ranked |> take(5) |> each(|r| println(f"kmer {r.kmer} {r.count}"))
+
+# kmer_count() counts canonical k-mers: a k-mer and its reverse complement are
+# one k-mer, named by whichever sorts first.
+let canonical = kmer_count(seq, 3) |> sort_by(|r| [-r.count, r.kmer])
+println(f"canonical_distinct {len(canonical)}")
+canonical |> take(5) |> each(|r| println(f"canonical {r.kmer} {r.count}"))
+
+# Overlapping matches on this strand only.
+println(f"motif GATC {find_motif(seq, \"GATC\")}")
+let iupac = motif_find(seq, "CTGNAA") |> map(|m| m.start)
+println(f"motif CTGNAA {iupac}")
+
+# Where each recognition site starts. Both sites are palindromes, so the
+# reverse strand gives the same positions.
+["EcoRI", "BamHI"] |> each(|enzyme| {
+    let sites = restriction_sites(seq, enzyme)
+    let starts = sites |> map(|s| s.pos)
+    println(f"restriction {enzyme} {sites[0].site} {starts}")
+})
+
+# ORFs: ATG to the first in-frame stop (TAA, TAG, TGA), stop included, at least
+# 30 nt. find_orfs() reads the three frames of the strand it is given, so the
+# reverse strand is its reverse complement, mapped back to forward coordinates.
+let n = seq_len(seq)
+let forward = find_orfs(seq, 30)
+    |> map(|o| {start: o.start, end: o.end, strand: "+", protein: str(o.protein)})
+let reverse = find_orfs(reverse_complement(seq), 30)
+    |> map(|o| {start: n - o.end, end: n - o.start, strand: "-", protein: str(o.protein)})
+(forward ++ reverse)
+    |> sort_by(|o| [o.start, o.strand])
+    |> each(|o| println(f"orf {o.strand} {o.start} {o.end} {o.protein}"))

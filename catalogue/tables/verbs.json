@@ -1,0 +1,29 @@
+{
+  "title": "Table verbs: filter, mutate, group_by + summarize, arrange, sort_by, select",
+  "builtins": [
+    "arrange",
+    "col",
+    "colnames",
+    "each",
+    "filter",
+    "group_by",
+    "mean",
+    "mutate",
+    "nrow",
+    "println",
+    "select",
+    "sort_by",
+    "sum",
+    "summarize",
+    "table"
+  ],
+  "inputs": [],
+  "notes": [
+    "The gene table is defined inline in every version.",
+    "group_by returns a map of tissue to sub-table; summarize gets each key and its rows. The summary is sorted by tissue before printing (pandas groupby and dplyr summarise already sort their keys).",
+    "arrange(table, \"tissue\", \"-count\") is pandas sort_values([...], ascending=[True, False]) and dplyr arrange(tissue, desc(count)). sort_by is a stable sort on a computed key; pandas uses kind=\"stable\".",
+    "count / length_kb divides an integer by a float and gives a float in all three."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

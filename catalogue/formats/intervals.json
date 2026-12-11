@@ -1,0 +1,40 @@
+{
+  "title": "BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths",
+  "builtins": [
+    "read_bed",
+    "println",
+    "len",
+    "bed_intersect",
+    "unique",
+    "col",
+    "bed_merge",
+    "map",
+    "join",
+    "sum",
+    "coverage",
+    "interval_tree",
+    "max",
+    "filter",
+    "bed_closest",
+    "read_gff",
+    "count_by",
+    "sort_by",
+    "parse_attr",
+    "table"
+  ],
+  "inputs": [
+    "data/chip_peaks.bed",
+    "data/target_regions.bed",
+    "data/gene_models.gff3"
+  ],
+  "notes": [
+    "Coordinates: BED is 0-based and half-open, GFF 1-based with both ends included. BioLang and the Python version keep BED coordinates as written and turn a GFF feature into the BED interval [start - 1, end). rtracklayer's import() turns BED into 1-based GRanges (start + 1), so the R version prints start(x) - 1 to show BED coordinates; width() is end - start in BED terms and end - start + 1 in GFF terms.",
+    "peak1 (BED 100-301) overlaps target tA (BED 300-600) by exactly one base, and gene ALPHA (GFF 301-700) by one base: the off-by-one case. peak2 (200-400) and peak3 (400-450) only touch, so they do not overlap each other, but merging joins them: bed_merge(), GenomicRanges reduce() (min.gapwidth = 1) and bedtools merge all join touching intervals, and the Python version merges when start <= previous end.",
+    "Distance to the nearest target is the number of bases between the two intervals, 0 when they overlap: bed_closest()'s distance and GenomicRanges distance() agree on this (touching intervals are 0 apart in both). No peak has two equally near targets, so tie-breaking (BioLang by midpoint distance, GenomicRanges nearest() arbitrary) does not show. peak9 is on chr3, which has no targets: nil in BioLang, NA in R, printed NA.",
+    "'bases at depth >= 2' comes from per-base coverage of the peaks: BioLang's coverage(interval_tree(...)) and GenomicRanges coverage() give runs of equal depth; the Python version sweeps the interval edges.",
+    "bed_intersect() returns A's columns plus overlap_start, overlap_end and overlap_length but none of B's columns, so the overlap lines name the peak and the overlap, not the target.",
+    "Biopython has no BED, GFF or interval code; the Python version is plain Python."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

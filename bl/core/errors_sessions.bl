@@ -1,0 +1,50 @@
+# Errors caught with try/catch, names that stay inside one scope, and
+# functions loaded from another .bl file.
+# A .bl script runs as one session, so the two "sessions" here are two
+# functions: names made inside one are not seen by the other or at the top.
+# The SDK versions of this sample use real sessions instead.
+
+import "data/gc_tools.bl" as gc
+
+fn outcome(action) {
+    try {
+        action()
+        "not caught"
+    } catch e {
+        "caught"
+    }
+}
+
+# 1. Errors: an undefined name, a wrong argument type, an index out of range.
+println(f"error undefined name: {outcome(|| undefined_name + 1)}")
+println(f"error wrong type: {outcome(|| gc_content(42))}")
+println(f"error index out of range: {outcome(|| [1, 2, 3][10])}")
+
+# 2. Session a keeps threshold and a function that reads it.
+fn session_a() {
+    let threshold = 30
+    let above = |xs| xs |> filter(|x| x > threshold)
+    println(f"session a above: {above([10, 35, 50])}")
+    threshold = 40
+    println(f"session a above after change: {above([10, 35, 50])}")
+}
+
+# Session b has a namespace of its own.
+fn session_b() {
+    let seen = try {
+        let t = threshold
+        "yes"
+    } catch e {
+        "no"
+    }
+    println(f"session b sees threshold: {seen}")
+}
+
+session_a()
+session_b()
+
+# 3. Functions from data/gc_tools.bl, imported as the namespace gc.
+["GCGCGGCCAT", "ATATTAAGCA", "ATGCAGCATC"] |> each(|s| {
+    let seq = dna(s)
+    println(f"classify {s} {gc.gc_percent(seq):.1f} {gc.classify(seq)}")
+})

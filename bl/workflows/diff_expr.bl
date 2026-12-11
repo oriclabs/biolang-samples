@@ -1,0 +1,21 @@
+# Differential expression, gene by gene: counts per million, then a Welch
+# t-test per gene with Benjamini-Hochberg adjustment (diff_expr).
+# log2 fold change = log2((mean treated CPM + 1) / (mean control CPM + 1)).
+
+let counts = read_tsv("data/de_counts.tsv")
+let samples = columns(counts) |> filter(|c| c != "gene")
+
+# Counts per million: each count over its sample's total, times one million.
+let cpm = samples |> reduce(counts, |t, s| {
+    let total = sum(col(t, s))
+    t |> mutate(s, |r| r[s] / total * 1000000.0)
+})
+
+# Groups: 0 = control, 1 = treated, one label per sample column.
+let groups = samples |> map(|s| if starts_with(s, "treat") { 1 } else { 0 })
+let results = diff_expr(cpm, groups) |> sort_by(|r| [r.padj, r.gene])
+
+println("gene log2fc pvalue padj")
+results |> each(|r| println(f"{r.gene} {r.log2fc:.4f} {r.pvalue:.3e} {r.padj:.3e}"))
+let hits = results |> filter(|r| r.padj < 0.05) |> map(|r| r.gene)
+println(f"significant at padj < 0.05: {len(hits)} {hits}")

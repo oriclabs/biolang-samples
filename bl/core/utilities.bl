@@ -1,0 +1,85 @@
+# The small builtins, one or two lines each: strings, regular expressions,
+# hashes, base64, dates, JSON, records, type checks, maths, lists, sets,
+# genomic coordinate systems and ICD-10 codes.
+# Dates are fixed (never "now"). Rounding avoids ties: BioLang rounds halves
+# away from zero, Python and R to even. substr and enumerate count from 0.
+
+# Strings
+println("upper " + upper(trim("  brca1 exon 11  ")))
+println("pad " + pad_left("42", 6, "0") + " " + pad_right("ab", 5, "."))
+println("replace " + str_replace("chr1:100:200", ":", "_"))
+println("split " + str(split("chr1:100-200", ":")))
+println("substr " + substr("ATGCGTAC", 2, 3))
+
+# Regular expressions
+let region = "^chr[0-9XY]+:[0-9]+-[0-9]+$"
+println(f"regex match {regex_match(\"chr12:1500-2600\", region)} {regex_match(\"chr12:1500\", region)}")
+println("regex find_all " + str(regex_find_all("rs123 and rs4567, rs89", "rs[0-9]+")))
+println("regex replace " + regex_replace("a1b22c333", "[0-9]+", "#"))
+let parts = regex_captures("chr12:1500-2600", "^(chr[0-9XY]+):([0-9]+)-([0-9]+)$")
+println(f"regex captures {parts[1]} {parts[2]} {parts[3]}")
+
+# Hashes and base64 of the UTF-8 bytes of a string
+println("md5 " + md5("ACGTACGT"))
+println("sha256 " + sha256("ACGTACGT"))
+println("base64 " + base64_encode("BioLang") + " " + base64_decode("QmlvTGFuZw=="))
+
+# Dates
+let day = date_parse("11/03/2026", "%d/%m/%Y")
+let later = date_add(day, 30, "days")
+println("date " + date_format(day, "%Y-%m-%d") + " plus 30 days " + date_format(later, "%Y-%m-%d"))
+println("date days to 2026-12-25 " + str(date_diff("2026-12-25", day, "days")))
+println("date weekday " + weekday(day) + " format " + date_format(day, "%d %B %Y"))
+
+# JSON
+let text = "{\"gene\": \"TP53\", \"chrom\": \"chr17\", \"exons\": [1, 2, 3], \"score\": 0.5, \"ok\": true}"
+let record = json_parse(text)
+println("json keys " + str(sort(keys(record))))
+println(f"json gene {record.gene} exons {record.exons} score {record.score:.4f} ok {record.ok}")
+println(json_stringify({chrom: "chr17", gene: "TP53", start: 7668402}))
+
+# Records
+let gene = {gene: "TP53", chrom: "chr17"}
+let placed = merge(gene, {chrom: "17", start: 7668402})
+println(f"record merge {sort(keys(placed))} chrom {placed.chrom} start {placed.start}")
+println(f"record has_key gene {has_key(gene, \"gene\")} start {has_key(gene, \"start\")}")
+
+# Type checks
+let kind = |v| if is_bool(v) { "bool" } else if is_int(v) { "int" } else if is_float(v) { "float" } else if is_str(v) { "str" } else if is_nil(v) { "nil" } else if is_list(v) { "list" } else if is_record(v) { "record" } else { "other" }
+println("types " + str([42, 4.2, "x", true, nil, [1], {a: 1}] |> map(kind)))
+
+# Maths
+println(f"math floor {floor(2.7)} ceil {ceil(2.1)} floor {floor(-2.5)} ceil {ceil(-2.5)}")
+println(f"math log {log(10.0):.4f} log10 {log10(1000.0):.4f} log2 {log2(8.0):.4f} exp {exp(1.0):.4f} sqrt {sqrt(2.0):.4f}")
+println(f"math round {round(3.14159, 2):.2f} {round(-2.71828, 1):.1f} {round(1234.5678, 2):.2f}")
+
+# Lists and higher-order functions
+let xs = [5, 3, 8, 1, 9, 2]
+let odd = xs |> filter(|x| x % 2 == 1)
+println(f"list map {xs |> map(|x| x * 2)} filter {odd} reduce {xs |> reduce(0, |a, b| a + b)}")
+let letters = ["a", "b", "c"]
+println(f"list zip {zip(letters, [1, 2, 3])} enumerate {enumerate(letters)}")
+println(f"list flatten {flatten([[1, 2], [3], [], [4, 5]])} unique {unique([3, 1, 3, 2, 1])}")
+let fruit = ["kiwi", "fig", "banana"]
+println(f"list sort {sort(xs)} sort_by length {fruit |> sort_by(|s| len(s))}")
+
+# Sets, printed sorted: a set has no order. collect() makes a set a list.
+let a = set(["TP53", "BRCA1", "EGFR"])
+let b = set(["EGFR", "MYC", "TP53"])
+let sorted = |s| sort(collect(s))
+println(f"set union {sorted(union(a, b))} intersection {sorted(intersection(a, b))} difference {sorted(difference(a, b))}")
+
+# Coordinates: BED is 0-based, half-open; GFF and VCF are 1-based, closed.
+let bed = coord_convert(coord_gff({chrom: "chr1", start: 1001, end: 2000}), "bed")
+let gff = coord_convert(coord_bed({chrom: "chr1", start: 1000, end: 2000}), "gff")
+let site = coord_convert(coord_vcf({chrom: "chr1", pos: 1001}), "bed")
+println(f"coord gff 1001-2000 to bed {bed.start}-{bed.end}")
+println(f"coord bed 1000-2000 to gff {gff.start}-{gff.end}")
+println(f"coord vcf pos 1001 to bed {site.start}-{site.end}")
+
+# ICD-10 codes: the chapter a code falls in, and a cleaned-up code.
+["E11.9", "I21.0", "J45.9", "Z00.0"] |> each(|code| {
+    let chapter = icd_chapter(code)
+    println(f"icd {code} chapter {chapter.chapter} {chapter.roman}")
+})
+println("icd normalize e119 " + icd_normalize("e119"))

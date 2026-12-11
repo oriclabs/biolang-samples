@@ -1,0 +1,54 @@
+# A histogram, box plots, a scatter plot with a fitted line, and a heatmap.
+# The pictures go to out/bl/visualization/; what is printed is the data each
+# picture shows, so it can be compared with other languages.
+#   histogram: explicit breaks 60, 65, ..., 100; bins are [left, right),
+#              except the last, which also holds 100.
+#   box plot:  type 7 quartiles (R's default quantile), whiskers at the most
+#              extreme values within 1.5 IQR of the box, outliers beyond.
+#   scatter:   least-squares line, response ~ dose.
+#   heatmap:   row z-scores (sample SD) of log2(CPM + 1), genes in file order.
+
+let out = "out/bl/visualization"
+mkdir(out)
+
+fn fmt_list(xs) { "[" + join(xs |> map(|x| f"{x:.4f}"), ", ") + "]" }
+
+# Histogram of read lengths.
+let lengths = read_fastq("data/reads.fastq") |> col("length")
+let breaks = range(60, 105, 5)
+let hist = histogram_data(lengths, {breaks: breaks, closed: "left"})
+println(f"histogram read length n {hist.n_included}")
+hist.bins |> each(|b| println(f"bin {int(b.left)} {int(b.right)} {b.count}"))
+save_svg(histogram(lengths, {breaks: breaks, title: "Read length"}), f"{out}/histogram.svg")
+
+# Box plots of response by group.
+let points = read_tsv("data/plot_points.tsv")
+let groups = col(points, "group") |> unique() |> sort()
+groups |> each(|g| {
+    let values = points |> filter(|r| r.group == g) |> col("response")
+    let box = boxplot_data(values, {method: "type7", coef: 1.5})
+    let s = box.groups[0]
+    let outliers = box.outliers |> map(|r| r.value)
+    println(f"box {g} n {s.n} q1 {s.q1:.4f} median {s.median:.4f} q3 {s.q3:.4f} whiskers {s.whisker_low:.4f} {s.whisker_high:.4f} outliers {fmt_list(outliers)}")
+})
+save_svg(layered_plot(points, {x: "group", y: "response", layers: [{geom: "boxplot"}]}), f"{out}/boxplot.svg")
+
+# Scatter plot with a least-squares line.
+let dose = col(points, "dose")
+let response = col(points, "response")
+let fit = lm(dose, response)
+println(f"fit response ~ dose slope {fit.slope:.4f} intercept {fit.intercept:.4f} r_squared {fit.r_squared:.4f}")
+save_svg(stats_relationship_plot(dose, response, {fit: true, title: "Response by dose", x_label: "dose", y_label: "response", note: false}), f"{out}/scatter.svg")
+
+# Heatmap of row z-scores of log2(CPM + 1).
+let counts = read_tsv("data/de_counts.tsv")
+let samples = columns(counts) |> filter(|c| c != "gene")
+let cpm = samples |> reduce(counts, |t, s| {
+    let total = sum(col(t, s))
+    t |> mutate(s, |r| r[s] / total * 1000000.0)
+})
+let genes = col(cpm, "gene")
+let z = cpm |> map(|r| normalize(samples |> map(|s| log2(r[s] + 1.0)), "zscore"))
+println("heatmap " + join(samples, " "))
+zip(genes, z) |> each(|p| println(p[0] + " " + join(p[1] |> map(|x| f"{x:.4f}"), " ")))
+save_svg(heatmap(z, {row_labels: genes, col_labels: samples, title: "log2(CPM + 1), row z-scores"}), f"{out}/heatmap.svg")

@@ -1,0 +1,18 @@
+# Functions the "errors and sessions" samples load from this file.
+# Each sample reads the file and runs it in a session, then calls the
+# functions it defined with values from the host language.
+
+fn gc_percent(seq) {
+    round(gc_content(seq) * 100.0, 1)
+}
+
+fn classify(seq) {
+    let gc = gc_percent(seq)
+    if gc >= 60.0 {
+        "GC-rich"
+    } else if gc <= 40.0 {
+        "AT-rich"
+    } else {
+        "balanced"
+    }
+}

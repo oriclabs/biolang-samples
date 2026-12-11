@@ -1,0 +1,53 @@
+# Joins, reshaping and missing values on two small tables: expression in
+# long form (one row per gene and sample, one value missing as nil, one row
+# absent) and a gene annotation. Missing values print as NA.
+
+let expr = table([
+    {gene: "TP53", sample: "S1", tpm: 12.5},
+    {gene: "TP53", sample: "S2", tpm: nil},
+    {gene: "MYC", sample: "S1", tpm: 30.1},
+    {gene: "MYC", sample: "S2", tpm: 28.4},
+    {gene: "EGFR", sample: "S1", tpm: 7.2},
+])
+let annotation = table([
+    {gene: "TP53", chrom: "chr17"},
+    {gene: "MYC", chrom: "chr8"},
+    {gene: "KRAS", chrom: "chr12"},
+])
+
+fn na(x) { if is_nil(x) { "NA" } else { f"{x}" } }
+fn na1(x) { if is_nil(x) { "NA" } else { f"{x:.1f}" } }
+
+# Joins match rows on the key column; sort the result to print it.
+println("inner_join on gene")
+inner_join(expr, annotation, "gene") |> arrange("gene", "sample")
+    |> each(|r| println(f"{r.gene} {r.sample} {na1(r.tpm)} {r.chrom}"))
+println("left_join on gene")
+left_join(expr, annotation, "gene") |> arrange("gene", "sample")
+    |> each(|r| println(f"{r.gene} {r.sample} {na1(r.tpm)} {na(r.chrom)}"))
+println("anti_join: annotated genes with no expression rows")
+anti_join(annotation, expr, "gene") |> each(|r| println(f"{r.gene} {r.chrom}"))
+
+# Long to wide: one column per sample. EGFR has no S2 row, so it gets NA.
+let wide = pivot_wider(expr, "sample", "tpm") |> arrange("gene")
+println(f"pivot_wider sample/tpm: columns {colnames(wide)}")
+wide |> each(|r| println(f"{r.gene} {na1(r.S1)} {na1(r.S2)}"))
+
+# Wide back to long: every gene now has a row for every sample.
+let long = pivot_longer(wide, ["S1", "S2"], "sample", "tpm") |> arrange("gene", "sample")
+println(f"pivot_longer S1, S2: rows {nrow(long)}")
+long |> each(|r| println(f"{r.gene} {r.sample} {na1(r.tpm)}"))
+
+# Missing values: count them, drop the rows that have them, or fill them.
+let n_missing = col(long, "tpm") |> filter(|x| is_nil(x)) |> len()
+println(f"missing tpm {n_missing} of {nrow(long)}")
+println(f"mean tpm without missing {col_mean(long, "tpm"):.4f}")
+println(f"drop_null rows {nrow(drop_null(long))}")
+let filled = fill_null(long, 0.0)
+println(f"fill_null 0: sum tpm {sum(col(filled, "tpm")):.4f} missing {len(filter(col(filled, "tpm"), |x| is_nil(x)))}")
+
+# distinct keeps the first row of each gene; count_by counts rows per gene
+# as a list of {key, count} records, most frequent first.
+println(f"distinct genes {nrow(distinct(expr, "gene"))}")
+println("rows per gene")
+count_by(expr, "gene") |> sort_by(|r| r.key) |> each(|r| println(f"{r.key} {r.count}"))

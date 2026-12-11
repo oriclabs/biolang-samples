@@ -1,0 +1,31 @@
+{
+  "title": "Differential expression gene by gene: CPM, Welch t-test, log2 fold change, Benjamini-Hochberg",
+  "builtins": [
+    "read_tsv",
+    "columns",
+    "filter",
+    "reduce",
+    "sum",
+    "col",
+    "mutate",
+    "map",
+    "starts_with",
+    "diff_expr",
+    "sort_by",
+    "println",
+    "each",
+    "len"
+  ],
+  "inputs": [
+    "data/de_counts.tsv"
+  ],
+  "notes": [
+    "data/de_counts.tsv is written by data/make_de_counts.py: 12 genes x 6 samples (ctrl_1..3, treat_1..3) with different library sizes; four genes go up, two go down.",
+    "Normalisation is counts per million: each count over its sample's column total, times 1e6. All three normalise before testing; diff_expr() itself works on whatever values it is given.",
+    "diff_expr(table, groups) runs a two-sided Welch t-test per gene (Welch-Satterthwaite df, Student t distribution), log2fc = log2((mean group 1 + 1) / (mean group 0 + 1)) with a pseudocount of 1 on the group means, and Benjamini-Hochberg over all genes. The references write the same: scipy.stats.ttest_ind(equal_var=False) + false_discovery_control(method='bh'), and R apply() + t.test() (Welch by default) + p.adjust('BH').",
+    "This is the plain per-gene test, not edgeR/DESeq2/limma modelling; those give different p-values and are not the comparison here.",
+    "Rows are sorted by padj, then gene name; BH makes ties in padj (BAX and EGFR here), which the name breaks."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

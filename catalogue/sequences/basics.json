@@ -1,0 +1,26 @@
+{
+  "title": "DNA literal, validation, base counts, GC content, complements, transcription and translation",
+  "builtins": [
+    "println",
+    "str",
+    "seq_len",
+    "validate_seq",
+    "dna",
+    "base_counts",
+    "gc_content",
+    "complement",
+    "reverse_complement",
+    "transcribe",
+    "translate"
+  ],
+  "inputs": [],
+  "notes": [
+    "BioLang's translate() ends at the first stop codon and leaves it out. Biopython uses translate(to_stop=True); Biostrings' translate() goes on past stop codons, so the R version cuts at the first '*'.",
+    "GC content leaves N out of the denominator in BioLang's gc_content() and in Biopython's gc_fraction() (ambiguous='remove', the default). Biostrings' letterFrequency(x, 'GC', as.prob = TRUE) divides by the full length, N included, so the R version divides by the A/C/G/T count instead (the GATTACANNGC line).",
+    "BioLang has two validity checks that answer different questions: dna() and dna\"...\" accept every IUPAC DNA code (R, Y, N, ...) and raise an error otherwise; validate_seq() returns true only for A, C, G, T, N (or U) and accepts only a sequence value, not a string. The references check the same two things: Bio.Seq does not validate, so the Python version checks against IUPACData.ambiguous_dna_letters; DNAString() rejects non-IUPAC letters itself.",
+    "The R version translates with no.init.codon = TRUE: the standard genetic code lists TTG and CTG as alternative starts, and by default Biostrings would translate a leading TTG or CTG as M.",
+    "An f-string shows a sequence as DNA(...), RNA(...) or Protein(...), while println() shows the bare letters, so the BioLang version wraps sequences in str()."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

@@ -1,0 +1,32 @@
+{
+  "title": "K-mer counts, motif positions, restriction sites and open reading frames",
+  "builtins": [
+    "println",
+    "str",
+    "seq_len",
+    "kmers",
+    "frequencies",
+    "keys",
+    "map",
+    "sort_by",
+    "len",
+    "take",
+    "each",
+    "kmer_count",
+    "find_motif",
+    "motif_find",
+    "restriction_sites",
+    "find_orfs",
+    "reverse_complement"
+  ],
+  "inputs": [],
+  "notes": [
+    "All positions are 0-based with exclusive ends. Biostrings reports 1-based starts, so the R version subtracts 1; Biopython's nt_search() is already 0-based.",
+    "kmers() lists the overlapping k-mers of one strand; kmer_count() counts canonical k-mers (a k-mer and its reverse complement count together under whichever sorts first). The references build the canonical counts from the strand counts. Ties are ordered by k-mer.",
+    "restriction_sites() reports where the recognition site starts (pos), not where the enzyme cuts. Bio.Restriction's search() returns 1-based cut positions, converted with the enzyme's fst5 (site start = cut - fst5 - 1); the R version matches the site with matchPattern().",
+    "motif_find() and Biostrings' matchPattern(fixed = 'subject') read IUPAC codes in the pattern; nt_search() does the same. All three report overlapping matches on the given strand only.",
+    "ORF definition, which is find_orfs()': ATG to the first in-frame TAA, TAG or TGA, stop included in end and length; minimum length in nucleotides including the stop (30 here; find_orfs() defaults to 100); after an ORF the frame is read on from its stop, so an ATG inside an ORF does not start another; an ATG with no stop after it is not reported. find_orfs() reads only the three frames of the strand it is given, so the BioLang version also runs it on the reverse complement and maps the coordinates back (start = n - end). Neither Biopython nor Biostrings has an ORF finder; the references translate each frame, split it at '*' and take the first M of each stretch that a stop closes, which is the same definition."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

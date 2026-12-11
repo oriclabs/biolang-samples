@@ -1,0 +1,19 @@
+sequence ATGGCCAAAGCCTGAGGTTGCAAATAGCCCAAAGGTTAAGC
+translation_to_stop MAKA
+translation_through_stops MAKA*GCK*PKG*
+frame +1 MAKA
+frame +2 WPKPEVANSPKVK
+frame +3 GQSLRLQIAQRLS
+frame -1 A
+frame -2 LNLWAICNLRLWP
+frame -3 LTFGLFATSGFGH
+codon AAA 3
+codon ATG 1
+codon CCC 1
+codon GCC 2
+codon GGT 2
+codon TAA 1
+codon TAG 1
+codon TGA 1
+codon TGC 1
+ttg_start LKL

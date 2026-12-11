@@ -1,0 +1,15 @@
+##gff-version 3
+chr1	demo	gene	301	700	.	+	.	ID=gene1;Name=ALPHA
+chr1	demo	mRNA	301	700	.	+	.	ID=tx1;Parent=gene1
+chr1	demo	exon	301	420	.	+	.	ID=exon1;Parent=tx1
+chr1	demo	exon	551	700	.	+	.	ID=exon2;Parent=tx1
+chr1	demo	CDS	331	420	.	+	0	ID=cds1;Parent=tx1
+chr1	demo	CDS	551	640	.	+	0	ID=cds1;Parent=tx1
+chr1	demo	gene	4801	5600	.	-	.	ID=gene2;Name=BETA
+chr1	demo	mRNA	4801	5600	.	-	.	ID=tx2;Parent=gene2
+chr1	demo	exon	4801	5000	.	-	.	ID=exon3;Parent=tx2
+chr1	demo	exon	5401	5600	.	-	.	ID=exon4;Parent=tx2
+chr2	demo	gene	1901	2950	.	+	.	ID=gene3;Name=GAMMA
+chr2	demo	mRNA	1901	2950	.	+	.	ID=tx3;Parent=gene3
+chr2	demo	exon	1901	2150	.	+	.	ID=exon5;Parent=tx3
+chr2	demo	exon	2701	2950	.	+	.	ID=exon6;Parent=tx3

@@ -1,0 +1,14 @@
+records: 13
+filter values: . 1, LowQual 1, PASS 11
+missing QUAL: 1
+snps: 9
+indels: 3
+multi-allelic: 1
+chr1:15002 A>C,G AF=[0.30, 0.15]
+QUAL >= 30 and DP >= 10: 9
+kept: chr1:10120 chr1:10345 chr1:12500 chr1:13880 chr1:15002 chr2:20450 chr2:23999 chrX:30500 chrX:31250
+kept per chromosome: chr1 5, chr2 2, chrX 2
+kept transitions: 5
+kept transversions: 2
+kept ti/tv: 2.5000
+all records ti/tv: 1.7500

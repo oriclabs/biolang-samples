@@ -1,0 +1,28 @@
+# Protein sequences: length, amino acid composition, and peptide masses on the
+# integer residue-mass table used in cyclopeptide sequencing (G 57, A 71, ...
+# W 186). peptide_mass() sums that table; it is not a monoisotopic or average
+# molecular weight, and BioLang has no builtin for those or for pI.
+
+let prot = protein"MQIFVKTLTGKTITLEVEPSDTIENVKAKI"
+println(f"protein {str(prot)}")
+println(f"is_protein {is_protein(prot)}")
+println(f"length {seq_len(prot)}")
+
+# Composition: residues present, alphabetically, with count and fraction.
+let n = seq_len(prot)
+let composition = chars(str(prot)) |> frequencies()
+keys(composition) |> sort() |> each(|aa| {
+    let count = composition[aa]
+    println(f"composition {aa} {count} {float(count) / n:.4f}")
+})
+
+# The 18 distinct integer residue masses (I/L share 113, K/Q share 128).
+println(f"amino_acid_masses {amino_acid_masses()}")
+
+println(f"peptide_mass {str(prot)} {peptide_mass(prot)}")
+println(f"peptide_mass SKADYEK {peptide_mass(protein\"SKADYEK\")}")
+
+# Masses of every contiguous piece of a peptide (sorted, with 0 for the empty
+# piece); the cyclic spectrum adds the pieces that wrap around the end.
+println(f"linear_spectrum NQEL {linear_spectrum(protein\"NQEL\")}")
+println(f"cyclic_spectrum NQEL {cyclic_spectrum(protein\"NQEL\")}")

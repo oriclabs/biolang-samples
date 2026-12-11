@@ -1,0 +1,30 @@
+peaks: 9
+targets: 6
+overlapping pairs: 4
+peak1 chr1:300-301 1bp
+peak2 chr1:300-400 100bp
+peak3 chr1:400-450 50bp
+peak4 chr1:950-1000 50bp
+peaks overlapping a target: 4
+merged peaks: 6
+chr1:100-450 chr1:900-1000 chr1:5000-5200 chr2:300-520 chr2:2000-2100 chr3:10-60
+peak bases: 1141
+peak bases after merge: 1020
+max depth: 2
+bases at depth >= 2: 121
+peak bases inside targets: 200
+nearest target:
+peak1 tA 0
+peak2 tA 0
+peak3 tA 0
+peak4 tB 0
+peak5 tD 800
+peak6 tE 10
+peak7 tE 190
+peak8 tF 200
+peak9 NA NA
+features by type: CDS 2, exon 6, gene 3, mRNA 3
+genes (GFF 1-based closed -> BED 0-based half-open):
+ALPHA gff=chr1:301-700 bed=chr1:300-700 length=400 peaks=3
+BETA gff=chr1:4801-5600 bed=chr1:4800-5600 length=800 peaks=1
+GAMMA gff=chr2:1901-2950 bed=chr2:1900-2950 length=1050 peaks=1

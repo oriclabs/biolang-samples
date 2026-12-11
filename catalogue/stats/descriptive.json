@@ -1,0 +1,31 @@
+{
+  "title": "Descriptive statistics: mean, median, sd, variance, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis, summary",
+  "builtins": [
+    "each",
+    "iqr",
+    "kurtosis",
+    "len",
+    "mad",
+    "max",
+    "mean",
+    "median",
+    "min",
+    "println",
+    "quantile",
+    "skewness",
+    "stdev",
+    "summary",
+    "trimmed_mean",
+    "variance"
+  ],
+  "inputs": [],
+  "notes": [
+    "Variance and sd divide by n - 1 everywhere (numpy ddof=1).",
+    "quantile and iqr are R type 7, numpy method=\"linear\" (both defaults); BioLang's quantile is type 7.",
+    "mad is scaled by 1.4826 (R's constant); scipy's scale=\"normal\" uses 1/qnorm(0.75) = 1.482602..., so the Python version passes scale=1/1.4826.",
+    "trimmed_mean(x, 0.1) drops floor(0.1 n) values from each end, as R mean(trim = 0.1) and scipy trim_mean do.",
+    "skewness and kurtosis are BioLang's default type 2 (bias-adjusted; SAS, SPSS, e1071 type = 2), scipy skew/kurtosis with bias=False; kurtosis is excess kurtosis. Base R has neither, so the R version writes the type 2 formulas out."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

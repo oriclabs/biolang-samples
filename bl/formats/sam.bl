@@ -1,0 +1,50 @@
+# SAM: read a small alignment file, count mapped and unmapped records,
+# decode the FLAG bits, filter on MAPQ, and count alignments per chromosome.
+#
+# Every line is a record: secondary (flag 256) and supplementary (2048)
+# alignments are extra records for a read already counted. As samtools
+# flagstat does, the pair counts are over primary records only. An unmapped
+# read can still carry its mate's RNAME and POS, so per-chromosome counts
+# use mapped records only. SAM POS is 1-based; the BED interval of an
+# alignment is [POS - 1, POS - 1 + aligned length).
+
+let header = sam_header("data/small_alignments.sam")
+let sq = header |> filter(|h| h.tag == "SQ") |> map(|h| f"{h.fields.SN} {h.fields.LN}")
+println(f"reference sequences: {join(sq, ", ")}")
+
+let reads = read_sam("data/small_alignments.sam") |> map(|r| aligned_read(r))
+let all = flagstat(reads)
+let primary = reads |> filter(|r| r.is_primary)
+let pairs = flagstat(primary)
+println(f"records: {all.total}")
+println(f"mapped: {all.mapped}")
+println(f"unmapped: {all.total - all.mapped}")
+println(f"primary: {len(primary)}")
+println(f"secondary: {all.secondary}")
+println(f"supplementary: {all.supplementary}")
+println(f"duplicates: {all.duplicates}")
+println(f"qc fail: {reads |> filter(|r| (r.flag & 512) != 0) |> len()}")
+println(f"paired (primary): {pairs.paired}")
+println(f"properly paired (primary): {pairs.proper_pair}")
+println(f"read1 (primary): {pairs.read1}")
+println(f"read2 (primary): {pairs.read2}")
+
+let mapped = reads |> filter(|r| r.is_mapped)
+let per_chrom = mapped |> map(|r| {chrom: r.rname}) |> table() |> count_by("chrom")
+    |> sort_by(|r| r.key) |> map(|r| f"{r.key} {r.count}")
+println(f"mapped per chromosome: {join(per_chrom, ", ")}")
+let good = primary |> filter(|r| r.is_mapped && r.mapq >= 30)
+println(f"primary mapped, MAPQ >= 30: {len(good)}")
+println(f"primary mapped, MAPQ >= 30, not duplicate: {good |> filter(|r| !r.is_duplicate) |> len()}")
+
+let first_read = reads[0]
+let iv = first_read.interval
+println(f"{first_read.qname} SAM POS {first_read.pos} CIGAR {first_read.cigar} -> BED {iv.chrom}:{iv.start}-{iv.end}")
+
+let names = ["PAIRED", "PROPER_PAIR", "UNMAP", "MUNMAP", "REVERSE", "MREVERSE",
+             "READ1", "READ2", "SECONDARY", "QCFAIL", "DUP", "SUPPLEMENTARY"]
+println("flags:")
+for flag in reads |> map(|r| r.flag) |> unique() |> sort() {
+    let set = range(0, 12) |> filter(|bit| (flag & (1 << bit)) != 0) |> map(|bit| names[bit])
+    println(f"{flag} {join(set, ",")}")
+}

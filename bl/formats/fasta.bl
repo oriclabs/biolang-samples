@@ -1,0 +1,31 @@
+# FASTA: read a multi-record file, report length, GC and N bases per record,
+# file totals and N50, keep the long GC-rich records, write them out and read
+# the written file back.
+#
+# GC is G+C over the bases whose GC state is known, so the N run in contig05
+# is left out of its denominator. read_fasta uppercases soft-masked
+# (lowercase) bases as it reads.
+
+let contigs = read_fasta("data/assembly_contigs.fa")
+println(f"records: {len(contigs)}")
+for c in contigs {
+    let n = base_counts(c.seq).N
+    println(f"{c.id} length={c.length} gc={gc_content(c.seq):.4f} n={n}")
+}
+
+let stats = fasta_stats("data/assembly_contigs.fa")
+println(f"total_bp: {stats.total_bp}")
+println(f"min_length: {stats.min_length}")
+println(f"max_length: {stats.max_length}")
+println(f"mean_length: {stats.mean_length:.4f}")
+println(f"median_length: {stats.median_length:.4f}")
+println(f"n50: {n50(col(contigs, "length"))}")
+println(f"mean_gc: {stats.mean_gc:.4f}")
+
+let kept = contigs |> filter(|c| c.length >= 300 && gc_content(c.seq) >= 0.45)
+println("filter: length >= 300 and gc >= 0.45")
+println(f"kept: {len(kept)} [{join(col(kept, "id"), ", ")}]")
+
+mkdir("out/bl/formats")
+write_fasta(kept, "out/bl/formats/filtered.fa")
+println(f"read back: {len(read_fasta("out/bl/formats/filtered.fa"))}")

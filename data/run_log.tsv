@@ -1,0 +1,12 @@
+# sequencing run log, plate 7
+# date	sample	gene	status	note
+2026-03-02	S01	TP53	PASS	library prep ok
+2026-03-02	S02	BRCA1	PASS	5′ UTR covered
+2026-03-02	S03	TP53	FAIL	low yield, 12 µl left
+2026-03-03	S04	EGFR	PASS	re-run of S03
+2026-03-03	S05	TP53	PASS	β-actin control ok
+2026-03-03	S06	KRAS	fail	adapter dimers
+2026-03-04	S07	BRCA1	PASS	library prep ok
+2026-03-04	S08	EGFR	FAIL	contamination suspected
+2026-03-04	S09	TP53	PASS	library prep ok
+2026-03-05	S10	MYC	PASS	depth  above target

@@ -1,0 +1,62 @@
+# Hypothesis tests on small samples, with the variant of each stated:
+# - t tests: Welch (unequal variances, the default) and Student (pooled);
+#   paired t on before/after pairs.
+# - Mann-Whitney rank-sum: normal approximation with tie correction and
+#   continuity correction on tied data, and the exact test on untied data.
+#   U is the statistic of the first group (R's W).
+# - Wilcoxon signed-rank on the pairs: exact (no ties, no zero differences).
+# - Chi-square: goodness of fit, and independence on a 2x2 table with and
+#   without Yates' continuity correction, and on a 2x3 table (no correction).
+# - Fisher's exact test, two-sided, with the sample odds ratio ad/bc and the
+#   conditional maximum-likelihood one (R's estimate).
+# - p-value adjustment (Bonferroni, Holm, Benjamini-Hochberg) and some
+#   distribution functions (lower tail).
+
+let control = [5.1, 4.9, 5.6, 5.8, 6.0, 5.4, 5.2]
+let treated = [6.2, 6.8, 7.1, 6.9, 7.4, 6.0]
+let before = [12.1, 10.4, 11.8, 13.0, 9.9, 12.6, 11.1, 10.7]
+let after = [11.2, 10.0, 10.6, 12.3, 10.2, 11.5, 10.9, 10.1]
+let low = [1.8, 2.4, 3.1, 2.9, 2.2]
+let high = [3.5, 2.7, 4.2, 3.9, 4.8, 3.3]
+
+let welch = ttest(control, treated)
+println(f"welch_t t={welch.statistic:.4f} df={welch.df:.4f} p={welch.p_value:.3e}")
+let student = ttest(control, treated, {variance: "pooled"})
+println(f"student_t t={student.statistic:.4f} df={student.df:.4f} p={student.p_value:.3e}")
+let paired = ttest_paired(before, after)
+println(f"paired_t t={paired.statistic:.4f} df={paired.df:.4f} p={paired.p_value:.3e}")
+
+let mw_normal = wilcoxon(control, treated, {method: "normal", continuity: true})
+println(f"mann_whitney normal+continuity U={mw_normal.u_statistic:.1f} p={mw_normal.p_value:.3e}")
+let mw_exact = wilcoxon(low, high, {method: "exact"})
+println(f"mann_whitney exact U={mw_exact.u_statistic:.1f} p={mw_exact.p_value:.3e}")
+let signed_rank = wilcoxon_paired(before, after, {method: "exact"})
+println(f"signed_rank exact V={signed_rank.v_statistic:.1f} p={signed_rank.p_value:.3e}")
+
+# Goodness of fit: observed counts against expected counts with the same total.
+let gof = chi_square([18, 55, 27], [25, 50, 25])
+println(f"chi_square_gof chi2={gof.chi2:.4f} df={gof.df} p={gof.p_value:.3e}")
+# Rows: mutation yes / no; columns: responder yes / no.
+let table2 = [[12, 5], [7, 15]]
+let yates = chi_square_contingency(table2)
+println(f"chi_square_2x2 yates chi2={yates.chi2:.4f} df={yates.df} p={yates.p_value:.3e}")
+let plain = chi_square_contingency(table2, {correct: false})
+println(f"chi_square_2x2 no_correction chi2={plain.chi2:.4f} df={plain.df} p={plain.p_value:.3e}")
+let wide = chi_square_contingency([[12, 5, 9], [7, 15, 4]])
+println(f"chi_square_2x3 chi2={wide.chi2:.4f} df={wide.df} p={wide.p_value:.3e}")
+
+let fisher = fisher_exact(12, 5, 7, 15)
+println(f"fisher_exact p={fisher.p_value:.3e} sample_or={fisher.odds_ratio:.4f} conditional_or={fisher.conditional_odds_ratio:.4f}")
+
+# Adjusted p-values keep the input order.
+let pvalues = [0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205]
+fn fmt_list(xs) { "[" + join(map(xs, |p| f"{p:.3e}"), ", ") + "]" }
+println(f"p_adjust bonferroni {fmt_list(p_adjust(pvalues, "bonferroni"))}")
+println(f"p_adjust holm {fmt_list(p_adjust(pvalues, "holm"))}")
+println(f"p_adjust BH {fmt_list(p_adjust(pvalues, "BH"))}")
+
+println(f"pnorm(1.5) {pnorm(1.5):.4f} qnorm(0.975) {qnorm(0.975):.4f}")
+println(f"pt(2.1, 9) {pt(2.1, 9):.4f} qt(0.975, 9) {qt(0.975, 9):.4f}")
+println(f"pchisq(5.2, 2) {pchisq(5.2, 2):.4f} qchisq(0.95, 3) {qchisq(0.95, 3):.4f}")
+println(f"pbinom(3, 10, 0.2) {pbinom(3, 10, 0.2):.4f} dbinom(3, 10, 0.2) {dbinom(3, 10, 0.2):.4f}")
+println(f"ppois(2, 4.5) {ppois(2, 4.5):.4f} pf(3.1, 2, 12) {pf(3.1, 2, 12):.4f}")

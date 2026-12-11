@@ -1,0 +1,23 @@
+##fileformat=VCFv4.2
+##source=biolang-samples hand-written example
+##contig=<ID=chr1,length=248956422>
+##contig=<ID=chr2,length=242193529>
+##contig=<ID=chrX,length=156040895>
+##FILTER=<ID=PASS,Description="All filters passed">
+##FILTER=<ID=LowQual,Description="Low quality call">
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Total read depth">
+##INFO=<ID=AF,Number=A,Type=Float,Description="Allele frequency of each ALT allele">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+chr1	10120	rs1001	A	G	50	PASS	DP=32;AF=0.50
+chr1	10345	.	C	T	42	PASS	DP=28;AF=0.48
+chr1	11012	.	G	T	18	LowQual	DP=6;AF=0.20
+chr1	12500	.	AT	A	61	PASS	DP=40;AF=0.45
+chr1	13880	.	G	GCA	35	PASS	DP=22;AF=0.30
+chr1	15002	rs1002	A	C,G	55	PASS	DP=45;AF=0.30,0.15
+chr2	20450	.	T	C	70	PASS	DP=51;AF=1.00
+chr2	21007	.	C	A	29	PASS	DP=19;AF=0.25
+chr2	22310	.	G	A	88	PASS	DP=8;AF=0.50
+chr2	23999	.	CTTG	C	47	PASS	DP=33;AF=0.40
+chrX	30500	rs1003	A	G	66	PASS	DP=27;AF=1.00
+chrX	31250	.	G	C	39	PASS	DP=15;AF=0.50
+chrX	34000	.	T	C	.	.	DP=12;AF=0.50

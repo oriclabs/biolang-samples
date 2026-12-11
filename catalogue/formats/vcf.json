@@ -1,0 +1,42 @@
+{
+  "title": "VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv",
+  "builtins": [
+    "read_vcf",
+    "println",
+    "len",
+    "count_by",
+    "sort_by",
+    "map",
+    "join",
+    "filter",
+    "is_multiallelic",
+    "is_snp",
+    "is_indel",
+    "variant_stats",
+    "to_table",
+    "tstv_ratio"
+  ],
+  "inputs": [
+    "data/sample_calls.vcf"
+  ],
+  "notes": [
+    "data/sample_calls.vcf is hand-written: 13 sites on chr1, chr2 and chrX with SNPs, a deletion, an insertion, a multi-allelic site (A>C,G), a LowQual FILTER, a site with QUAL and FILTER '.', and INFO DP and AF (Number=A, so the multi-allelic site has two AF values).",
+    "SNP and indel counts are over biallelic sites. BioLang's is_snp() and is_indel() look at the first ALT allele only, so the BioLang version leaves out is_multiallelic() sites first; VariantAnnotation's isSNV() and isIndel() are biallelic-only by default (singleAltOnly = TRUE); the Python version checks len(ALT list) == 1.",
+    "Ti/Tv counts every single-base ALT allele once, so the A>C,G site adds one transversion (A>C) and one transition (A>G). BioLang's tstv_ratio() and variant_stats() do this; the R version expand()s the VCF to one row per ALT allele before isSNV() and isTransition(); the Python version loops over the ALT alleles.",
+    "Biopython has no VCF reader, so the Python version splits the eight fixed columns, which is how most Python scripts without pysam or cyvcf2 read VCF.",
+    "The QUAL filter leaves out the site with no QUAL in every version (None or NA in the references, 0.0 in BioLang)."
+  ],
+  "not_applicable": {},
+  "failing": {
+    "bl": "read_vcf() reads a missing QUAL ('.') as 0.0 (VariantValue.quality is an f64), so 'missing QUAL' is 0 in BioLang and 1 in both references; v.qual == nil is never true. Missing and zero cannot be told apart, and variant_summary()'s mean_qual counts the missing QUAL as 0."
+  },
+  "partial": {
+    "javascript": {
+      "reason": "variant_stats is not in the WebAssembly build, so the transition and transversion counts of the kept calls are left out",
+      "omit": [
+        "kept transitions:",
+        "kept transversions:"
+      ]
+    }
+  }
+}

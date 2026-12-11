@@ -1,0 +1,35 @@
+{
+  "title": "SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates",
+  "builtins": [
+    "sam_header",
+    "filter",
+    "map",
+    "println",
+    "join",
+    "read_sam",
+    "aligned_read",
+    "flagstat",
+    "len",
+    "table",
+    "count_by",
+    "sort_by",
+    "unique",
+    "sort",
+    "range"
+  ],
+  "inputs": [
+    "data/small_alignments.sam"
+  ],
+  "notes": [
+    "data/small_alignments.sam is hand-written: 9 read pairs (20 records) on chr1, chr2 and chrM, with a pair on two chromosomes, a read whose mate is unmapped (and placed at the read's position), an unmapped pair, a duplicate pair, a QC-failed pair, one secondary and one supplementary alignment.",
+    "read_sam() returns a table of plain values, and flagstat() and the is_mapped / is_primary / interval fields need AlignedRead values, so the BioLang version converts each row with aligned_read(). flagstat() of the records sam() streams, or of read_sam()'s rows, is all zeros or a type error.",
+    "samtools flagstat counts paired, properly paired, read1 and read2 over primary records only. BioLang's flagstat() counts them over every record (20 / 14 / 11 / 9 here instead of 18 / 12 / 9 / 9), so the BioLang version calls flagstat() on the primary records for those four lines. The references count flag bits directly.",
+    "Flag names are samtools' (samtools flags). Rsamtools' bamFlagAsBitMatrix() gives the same 12 bits in the same order under its own names.",
+    "Rsamtools reads only BAM, so the R version converts the SAM with asBam() into out/bioconductor/formats/ (which also sorts it) and reads it with scanBam(); pysam does not install on Windows, so the Python version splits the columns.",
+    "The BED interval of an alignment starts at POS - 1 and spans the CIGAR's reference length (M, D, N, = and X): cigarillo's cigar_extent_along_ref() in R, a regular expression in Python, the interval field in BioLang."
+  ],
+  "not_applicable": {},
+  "failing": {
+    "bl": "AlignedRead's interval field is [POS, POS + aligned length) with SAM's 1-based POS, one base to the right of the 0-based half-open interval BioLang uses everywhere else (bio-core AlignedRead::to_interval uses pos unchanged). BioLang prints BED chr1:100-120 for r001 (POS 100, 20M); both references print chr1:99-119."
+  }
+}

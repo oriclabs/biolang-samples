@@ -1,0 +1,66 @@
+# Matrices and multivariate methods: transpose, product, determinant,
+# inverse and a linear solve; PCA; k-means; a sparse matrix.
+# PCA centres each column and does not scale it (R prcomp(scale. = FALSE));
+# a component's sign is arbitrary, so each is flipped to make its largest
+# absolute loading positive. k-means runs on two well-separated groups, where
+# every start finds the same clusters; clusters are numbered by centroid.
+
+fn fmt_row(xs) { join(map(xs, |v| f"{v:.4f}"), " ") }
+fn print_matrix(label, m) {
+    let d = dim(m)
+    println(f"{label} {d[0]}x{d[1]}")
+    range(0, d[0]) |> each(|i| println(fmt_row(row(m, i))))
+}
+
+let a = matrix([[2.0, 1.0, 0.5], [1.0, 3.0, 1.0], [0.5, 1.0, 4.0]])
+let b = matrix([[1.0, 2.0], [0.0, 1.0], [3.0, -1.0]])
+print_matrix("transpose(b)", transpose(b))
+print_matrix("product(a, b)", mat_mul(a, b))
+println(f"det(a) {determinant(a):.4f}")
+println(f"trace(a) {trace(a):.4f}")
+print_matrix("inverse(a)", inverse(a))
+println(f"solve(a, [1, 2, 3]) {fmt_row(solve(a, [1.0, 2.0, 3.0]))}")
+
+# Six samples (rows) by three genes (columns).
+let expr = matrix([
+    [2.5, 2.4, 1.0],
+    [0.5, 0.7, 2.1],
+    [2.2, 2.9, 0.8],
+    [1.9, 2.2, 1.5],
+    [3.1, 3.0, 0.4],
+    [2.3, 2.7, 1.1],
+])
+let pc = pca(expr, 2)
+println(f"pca explained_variance_ratio {fmt_row(pc.explained_variance_ratio)}")
+# components: one row of loadings per component; transformed: sample scores.
+let signs = range(0, 2) |> map(|k| {
+    let loadings = row(pc.components, k)
+    if loadings[argmax(map(loadings, |v| abs(v)))] < 0 { -1.0 } else { 1.0 }
+})
+range(0, 2) |> each(|k| println(f"PC{k + 1} loadings {fmt_row(map(row(pc.components, k), |v| v * signs[k]))}"))
+range(0, dim(pc.transformed)[0]) |> each(|i| {
+    let scores = row(pc.transformed, i)
+    println(f"sample {i + 1} scores {fmt_row([scores[0] * signs[0], scores[1] * signs[1]])}")
+})
+
+let points = [[1.0, 1.2], [0.8, 1.5], [1.3, 0.9], [1.1, 1.1], [5.0, 5.2], [5.4, 4.8], [4.7, 5.1], [5.2, 5.5]]
+let km = kmeans(points, 2)
+let centroids = to_records(km.centroids)
+# Number the clusters 1, 2 in order of the centroid's first coordinate.
+let order = range(0, 2) |> sort_by(|c| centroids[c].dim_1)
+order |> each(|c| {
+    let size = len(filter(km.clusters, |x| x == c))
+    println(f"kmeans cluster {index_of(order, c) + 1} size {size} centroid {fmt_row([centroids[c].dim_1, centroids[c].dim_2])}")
+})
+println(f"kmeans assignments {join(map(km.clusters, |c| str(index_of(order, c) + 1)), " ")}")
+println(f"kmeans within_ss {km.inertia:.4f}")
+
+# A 3x4 sparse matrix from (row, col, value) entries, counted from 0.
+let s = sparse_matrix(3, 4, [
+    {row: 0, col: 1, val: 5.0},
+    {row: 1, col: 0, val: 1.5},
+    {row: 2, col: 0, val: 4.0},
+    {row: 2, col: 3, val: 2.0},
+])
+println(f"sparse nnz {nnz(s)} row_sums {fmt_row(sparse_row_sums(s))} col_sums {fmt_row(sparse_col_sums(s))}")
+print_matrix("sparse as dense", to_dense(s))

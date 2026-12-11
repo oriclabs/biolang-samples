@@ -1,0 +1,20 @@
+{
+  "title": "Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance",
+  "builtins": [
+    "println",
+    "align",
+    "edit_distance",
+    "hamming_distance"
+  ],
+  "inputs": [],
+  "notes": [
+    "Gap costs: BioLang's align(a, b, mode, match, mismatch, gap, gap_open, matrix) scores a gap of length L as gap_open + L * gap (gap_open = 0 is linear). Biopython's open_gap_score is the score of a gap's first position, so open = gap_open + gap and extend = gap; pwalign's gapOpening and gapExtension are positive penalties, gapOpening = -gap_open and gapExtension = -gap.",
+    "With a substitution matrix (BioLang's eighth argument, 'blosum62') the match and mismatch arguments are only used for residues the table lacks.",
+    "For local alignments all three return only the aligned region.",
+    "Each pair has a single optimal alignment so traceback tie-breaking cannot differ. A first choice of local scoring (gap -2) allowed a zero-scoring extension (A/A then a gap) that pwalign included and Biopython and BioLang did not; gap -3 removes it.",
+    "Edit distance: Biopython has no Levenshtein function, so the Python version negates the score of a global alignment scoring match 0, mismatch -1, gap -1; the R version uses pwalign's stringDist(method = 'levenshtein'). Hamming distance is a plain count in Python and stringDist(method = 'hamming') in R.",
+    "BioLang's affine-gap traceback can return aligned strings whose score is lower than the reported (correct) score, e.g. align(\"GGT\", \"G\", \"global\", 1, -1, -1, -4) gives score -5 but aligned_b '-G-' (two gaps, -9). The pairs here are not affected; linear gaps (gap_open 0) are not affected."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

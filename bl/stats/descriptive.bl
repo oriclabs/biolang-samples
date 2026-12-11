@@ -1,0 +1,25 @@
+# Descriptive statistics of one sample of log2 expression values.
+# Definitions shared by all three versions: variance and sd divide by n - 1;
+# quantiles interpolate linearly between order statistics (R type 7, numpy
+# "linear"); mad is scaled by 1.4826; the trimmed mean drops 10% from each
+# end; skewness and excess kurtosis are the bias-adjusted type 2 estimators
+# (SAS / SPSS, scipy bias=False).
+
+let x = [7.21, 8.05, 6.43, 9.87, 7.66, 8.92, 5.98, 7.34, 10.41, 8.17, 6.89, 7.95]
+
+println(f"n {len(x)}")
+println(f"mean {mean(x):.4f}")
+println(f"median {median(x):.4f}")
+println(f"sd {stdev(x):.4f}")
+println(f"variance {variance(x):.4f}")
+println(f"min {min(x):.4f} max {max(x):.4f}")
+[0.1, 0.25, 0.75, 0.9] |> each(|q| println(f"quantile {q:.2f} {quantile(x, q):.4f}"))
+println(f"iqr {iqr(x):.4f}")
+println(f"mad {mad(x):.4f}")
+println(f"trimmed_mean 0.1 {trimmed_mean(x, 0.1):.4f}")
+println(f"skewness {skewness(x):.4f}")
+println(f"kurtosis {kurtosis(x):.4f}")
+
+# summary collects the usual numbers in one record.
+let s = summary(x)
+println(f"summary count {s.count} min {s.min:.4f} median {s.median:.4f} mean {s.mean:.4f} max {s.max:.4f} sd {s.sd:.4f}")

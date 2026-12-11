@@ -1,0 +1,29 @@
+{
+  "title": "Protein length, composition, integer peptide mass and mass spectra",
+  "builtins": [
+    "println",
+    "str",
+    "is_protein",
+    "seq_len",
+    "chars",
+    "frequencies",
+    "keys",
+    "sort",
+    "each",
+    "float",
+    "amino_acid_masses",
+    "peptide_mass",
+    "linear_spectrum",
+    "cyclic_spectrum"
+  ],
+  "inputs": [],
+  "notes": [
+    "peptide_mass() sums the integer residue masses of cyclopeptide sequencing (G 57, A 71, ... W 186), not monoisotopic or average masses: this protein is 3326 on that table, while Biopython's ProteinAnalysis.molecular_weight() gives 3347.9153 (average masses plus water). The references write out the same integer table rather than calling molecular_weight().",
+    "BioLang has no builtin for molecular weight, isoelectric point, GRAVY, instability index or other ProtParam properties, so the sample compares only what BioLang computes.",
+    "BioLang has no amino acid composition builtin (base_counts() refuses proteins), so the BioLang version counts chars() with frequencies(). Biopython uses ProteinAnalysis.count_amino_acids(), Biostrings alphabetFrequency().",
+    "is_protein() is a type check. The Python version checks that every letter is one of the 20 amino acid codes and the R version that the object is an AAString: different questions with the same answer here.",
+    "linear_spectrum() and cyclic_spectrum() have no Biopython or Bioconductor counterpart; the references compute them directly."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

@@ -1,0 +1,42 @@
+# The table verbs on a small gene table: filter, mutate, group_by +
+# summarize, arrange / sort_by and select. Each verb takes a table and
+# returns a new one, so they chain with |>.
+
+let genes = table([
+    {gene: "TP53", tissue: "tumor", count: 120, length_kb: 2.5},
+    {gene: "MYC", tissue: "normal", count: 45, length_kb: 1.5},
+    {gene: "EGFR", tissue: "tumor", count: 300, length_kb: 4.0},
+    {gene: "KRAS", tissue: "normal", count: 80, length_kb: 1.2},
+    {gene: "BRCA1", tissue: "tumor", count: 15, length_kb: 7.1},
+])
+println(f"rows {nrow(genes)} columns {colnames(genes)}")
+
+# filter keeps the rows the lambda accepts; mutate adds a computed column.
+let expressed = genes
+    |> filter(|r| r.count > 50)
+    |> mutate("per_kb", |r| r.count / r.length_kb)
+println("filter count > 50, mutate per_kb = count / length_kb")
+expressed |> each(|r| println(f"{r.gene} {r.tissue} {r.count} {r.per_kb:.4f}"))
+
+# group_by makes one group per tissue; summarize turns each into one row.
+# Groups come back keyed by tissue, so sort them before printing.
+let by_tissue = genes
+    |> group_by("tissue")
+    |> summarize(|tissue, rows| {
+        tissue: tissue,
+        n_genes: nrow(rows),
+        total_count: sum(col(rows, "count")),
+        mean_length_kb: mean(col(rows, "length_kb")),
+    })
+    |> arrange("tissue")
+println("group_by tissue, summarize")
+by_tissue |> each(|r| println(f"{r.tissue} {r.n_genes} {r.total_count} {r.mean_length_kb:.4f}"))
+
+# arrange sorts by columns; a leading - sorts that column descending.
+println("arrange by tissue, then count descending")
+arrange(genes, "tissue", "-count") |> each(|r| println(f"{r.tissue} {r.gene} {r.count}"))
+
+# sort_by sorts by a key computed from each row; select keeps columns.
+let shortest = genes |> sort_by(|r| r.length_kb) |> select("gene", "length_kb")
+println(f"sort_by length_kb, select gene and length_kb: columns {colnames(shortest)}")
+shortest |> each(|r| println(f"{r.gene} {r.length_kb:.1f}"))

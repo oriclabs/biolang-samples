@@ -1,0 +1,14 @@
+global_linear score 4
+global_linear a ACACGTCA-GCACGA
+global_linear b A-ACGTCATGC-CTA
+global_affine score 0
+global_affine a ACACGTCAGCACGA
+global_affine b A-ACGTCATGCCTA
+local_linear score 13
+local_linear a ACGTCA-GC
+local_linear b ACGTCATGC
+local_blosum62 score 18
+local_blosum62 a AWGHE
+local_blosum62 b AW-HE
+edit_distance 4
+hamming_distance GATTACA GACTATA 2

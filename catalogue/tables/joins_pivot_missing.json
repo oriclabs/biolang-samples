@@ -1,0 +1,38 @@
+{
+  "title": "Joins, pivot wider and longer, missing values, distinct and counts",
+  "builtins": [
+    "anti_join",
+    "arrange",
+    "col",
+    "col_mean",
+    "colnames",
+    "count_by",
+    "distinct",
+    "drop_null",
+    "each",
+    "fill_null",
+    "filter",
+    "inner_join",
+    "is_nil",
+    "left_join",
+    "len",
+    "nrow",
+    "pivot_longer",
+    "pivot_wider",
+    "println",
+    "sort_by",
+    "sum",
+    "table"
+  ],
+  "inputs": [],
+  "notes": [
+    "Missing values are nil in BioLang, NaN/None in pandas and NA in R; all print as NA.",
+    "Join and pivot results are sorted by gene and sample before printing, since row order after a join or reshape differs (pivot_longer in BioLang goes row by row, pandas melt column by column).",
+    "R has no tidyr here, so the R version reshapes with base reshape(); tidyr::pivot_wider / pivot_longer are the tidyverse equivalents. pandas has no anti join; it uses ~isin().",
+    "pivot_longer keeps the missing cells as NA rows in all three (tidyr's values_drop_na = FALSE, pandas melt's default).",
+    "col_mean skips nil, as pandas mean() does by default and R mean(na.rm = TRUE) does when asked.",
+    "count_by returns a list of {key, count} records, most frequent first, not a table; the sample sorts it by key with sort_by."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

@@ -1,0 +1,21 @@
+reads: 200
+read001 length: 94
+read001 first 10 phred: [33, 33, 35, 38, 35, 33, 36, 37, 33, 32]
+read001 mean=29.8723 min=22 max=38
+mean phred, first 5 reads:
+read001 29.8723
+read002 30.0746
+read003 29.9091
+read004 29.9324
+read005 13.8333
+trim: 5-base window mean >= 20, from the 3' end
+read005 length 84 -> 7
+reads trimmed: 40
+reads trimmed to nothing: 10
+bases removed: 3045
+filter mean phred >= 25: 160 of 200
+passing bases: 12852
+total_bases: 16167
+mean_length: 80.8350
+mean phred over all bases: 26.7658
+mean of per-read means: 26.8482

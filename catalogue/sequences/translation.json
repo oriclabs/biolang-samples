@@ -1,0 +1,28 @@
+{
+  "title": "Translation to and through stop codons, six frames, codon usage and a TTG start",
+  "builtins": [
+    "println",
+    "str",
+    "translate",
+    "chunk",
+    "filter",
+    "seq_len",
+    "map",
+    "join",
+    "six_frame_translate",
+    "each",
+    "codon_usage",
+    "keys",
+    "sort"
+  ],
+  "inputs": [],
+  "notes": [
+    "translate() takes no options: standard genetic code, ends at the first stop codon. To translate through stops the BioLang version translates codon by codon and writes '*' where translate() returns an empty protein. Biopython's translate() and Biostrings' translate() read through stops by default.",
+    "six_frame_translate() translates each of the six frames only up to its first stop codon (frame -1 here is just 'A'). The references do the same with translate(to_stop=True) and by cutting at the first '*'. Frame -n is the reverse complement read from offset n-1 in all three.",
+    "Incomplete trailing codons are dropped explicitly in the references; Biopython and Biostrings warn about them otherwise.",
+    "codon_usage() counts the codons of frame +1, stop codons included. Biopython has no codon counter for one sequence (CodonAdaptationIndex answers another question), so the Python version uses collections.Counter; the R version uses trinucleotideFrequency(step = 3).",
+    "Alternative start codons: BioLang has no genetic-code table or start-codon option, so TTG is always leucine. Biopython's translate(table=11, cds=True) and Biostrings' translate() with its default no.init.codon = FALSE read a leading TTG as M. The sample prints the standard-table reading (LKL) everywhere; the R version passes no.init.codon = TRUE."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

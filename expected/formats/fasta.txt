@@ -1,0 +1,19 @@
+records: 8
+contig01 length=612 gc=0.4918 n=0
+contig02 length=348 gc=0.3822 n=0
+contig03 length=455 gc=0.5934 n=0
+contig04 length=189 gc=0.4392 n=0
+contig05 length=530 gc=0.4634 n=25
+contig06 length=274 gc=0.6569 n=0
+contig07 length=701 gc=0.4237 n=0
+contig08 length=396 gc=0.5379 n=0
+total_bp: 3505
+min_length: 189
+max_length: 701
+mean_length: 438.1250
+median_length: 425.5000
+n50: 530
+mean_gc: 0.4986
+filter: length >= 300 and gc >= 0.45
+kept: 4 [contig01, contig03, contig05, contig08]
+read back: 4

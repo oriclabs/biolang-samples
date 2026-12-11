@@ -1,0 +1,29 @@
+{
+  "title": "Streams: take, skip, batches and running totals over a 20,000-read FASTQ",
+  "builtins": [
+    "fastq",
+    "println",
+    "stream_take",
+    "map",
+    "stream_skip",
+    "stream_batch",
+    "len",
+    "mean_phred",
+    "mean",
+    "gc_content",
+    "enumerate",
+    "each",
+    "reduce"
+  ],
+  "inputs": [
+    "data/many_reads.fastq"
+  ],
+  "notes": [
+    "data/many_reads.fastq (20,000 reads, about 3 MB) is written by data/make_many_reads.py; GC drifts along the file so the batch means differ.",
+    "BioLang fastq(path) is a lazy stream (read_fastq loads a table); stream_take continues where the previous take stopped, stream_skip discards without keeping, stream_batch holds one batch at a time, reduce keeps only running totals. Python uses the SeqIO.parse iterator with itertools.islice and itertools.batched; R uses a file connection read with readLines(con, n) for take/skip and ShortRead's FastqStreamer for the batches.",
+    "Per-read mean quality is the arithmetic mean of the Phred scores (mean_phred; Biopython letter_annotations; ShortRead alphabetScore / width). GC is (G + C) / length of each read; the file has no N. Batch and file means are means of the per-read values, not pooled over bases.",
+    "The batches are of 5000 reads, so the file gives four full batches."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

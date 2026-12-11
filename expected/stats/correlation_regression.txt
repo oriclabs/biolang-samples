@@ -1,0 +1,9 @@
+pearson r=0.9676 t=10.8422 p=4.627e-06
+spearman rho=0.9515 p=2.280e-05
+kendall tau=0.8222 p=9.350e-04
+pearson age r=0.6207
+lm response ~ dose slope=1.1006 intercept=1.8333 r2=0.9363 se_slope=0.1015 p_slope=4.627e-06
+lm response ~ dose + age (Intercept) estimate=0.4358 se=0.2411 p=1.136e-01
+lm response ~ dose + age dose estimate=0.9765 se=0.0437 p=9.129e-08
+lm response ~ dose + age age estimate=0.0368 se=0.0055 p=2.675e-04
+lm response ~ dose + age r2=0.9915 adj_r2=0.9891 F=407.8675 p=5.681e-08

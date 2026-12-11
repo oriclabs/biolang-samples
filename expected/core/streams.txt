@@ -1,0 +1,10 @@
+first 3 [many00001, many00002, many00003]
+next 2 [many00004, many00005]
+last 2 [many19999, many20000]
+batch 1 reads 5000 mean_quality 30.1774 mean_gc 0.3836
+batch 2 reads 5000 mean_quality 30.1822 mean_gc 0.4587
+batch 3 reads 5000 mean_quality 30.1815 mean_gc 0.5320
+batch 4 reads 5000 mean_quality 30.1702 mean_gc 0.6064
+total reads 20000 bases 1401819
+mean_quality 30.1778 mean_gc 0.4952
+reads with mean quality >= 32: 10748

@@ -1,0 +1,37 @@
+{
+  "title": "FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back",
+  "builtins": [
+    "read_fasta",
+    "println",
+    "len",
+    "base_counts",
+    "gc_content",
+    "fasta_stats",
+    "n50",
+    "col",
+    "filter",
+    "join",
+    "mkdir",
+    "write_fasta"
+  ],
+  "inputs": [
+    "data/assembly_contigs.fa"
+  ],
+  "notes": [
+    "data/assembly_contigs.fa is written by data/make_assembly_contigs.py: 8 contigs wrapped at 60 columns; contig05 has a run of 25 N bases and a 60-base soft-masked (lowercase) stretch.",
+    "GC is G+C over the bases whose GC state is known, so N is left out of the denominator: BioLang's gc_content() and Biopython's gc_fraction() (ambiguous='remove', the default) do this. Biostrings' letterFrequency(x, 'GC', as.prob = TRUE) divides by the full width, N included, so the R version divides by letterFrequency(x, 'ACGT') instead. contig05 is 0.4634 this way and 0.4623 over its full length.",
+    "Case: read_fasta() and readDNAStringSet() uppercase soft-masked bases as they read; Biopython keeps them lowercase. Nothing printed depends on case (gc_fraction counts both cases; the Python version counts N on seq.upper()), but the Biopython filtered.fa keeps the lowercase stretch and the other two do not.",
+    "N50 is the length at which the longest records first reach half the total (2 * running sum >= total). Biopython and Biostrings have no N50 function; both references write it out. BioLang's n50() and fasta_stats() compare the running sum with total / 2 in integer division, which differs when the total is odd and the running sum reaches exactly (total - 1) / 2; it does not happen with this file (total 3505, N50 530 either way).",
+    "Each implementation writes out/<implementation>/formats/filtered.fa and reads it back; the printed count is the point, the files are not compared."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "partial": {
+    "javascript": {
+      "reason": "the WebAssembly build cannot write files (no write_fasta or mkdir), so the write-and-read-back step is left out; fasta_stats is missing too, and the totals are computed from the length column instead",
+      "omit": [
+        "read back:"
+      ]
+    }
+  }
+}

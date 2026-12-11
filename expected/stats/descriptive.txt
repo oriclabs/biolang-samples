@@ -1,0 +1,16 @@
+n 12
+mean 7.9067
+median 7.8050
+sd 1.3154
+variance 1.7303
+min 5.9800 max 10.4100
+quantile 0.10 6.4760
+quantile 0.25 7.1300
+quantile 0.75 8.3575
+quantile 0.90 9.7750
+iqr 1.2275
+mad 1.1194
+trimmed_mean 0.1 7.8490
+skewness 0.5924
+kurtosis -0.0790
+summary count 12 min 5.9800 median 7.8050 mean 7.9067 max 10.4100 sd 1.3154

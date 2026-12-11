@@ -1,0 +1,24 @@
+chrom pos ref alt gene type change
+chr1 1000 A G intergenic snp transition
+chr1 1001 C T GENE_A snp transition
+chr1 1500 G T GENE_A snp transversion
+chr1 2000 T C GENE_A snp transition
+chr1 2001 G A intergenic snp transition
+chr1 5100 AT A GENE_B indel -
+chr1 6200 C CAG GENE_B indel -
+chr1 7400 G C GENE_B snp transversion
+chr2 450 A T GENE_C snp transversion
+chr2 451 C T GENE_C snp transition
+chr2 4200 G A GENE_D snp transition
+chr2 9000 T G intergenic snp transversion
+chr3 101 TTA T GENE_E indel -
+chr3 350 A G GENE_E snp transition
+chrX 500 C A intergenic snp transversion
+gene variants snp indel
+GENE_A 3 3 0
+GENE_B 3 1 2
+GENE_C 2 2 0
+GENE_D 1 1 0
+GENE_E 2 1 1
+intergenic 4 4 0
+transitions 7 transversions 5 ti/tv 1.4000

@@ -1,0 +1,9 @@
+error undefined name: caught
+error wrong type: caught
+error index out of range: caught
+session a above: [35, 50]
+session a above after change: [50]
+session b sees threshold: no
+classify GCGCGGCCAT 80.0 GC-rich
+classify ATATTAAGCA 20.0 AT-rich
+classify ATGCAGCATC 50.0 balanced
