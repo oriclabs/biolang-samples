@@ -1,13 +1,15 @@
 # BioLang on a phone
 
-Two apps that run the samples of this repository on Android (and, for .NET
-MAUI, on Windows) and check each output against the same
+Three apps that run the samples of this repository on Android and iOS (and,
+for .NET MAUI, on Windows) and check each output against the same
 `expected/<area>/<sample>.txt` the desktop run checks:
 
 - [flutter/](flutter/README.md): a Flutter app on the Dart SDK;
-- [maui/](maui/README.md): a .NET MAUI app on the .NET SDK.
+- [maui/](maui/README.md): a .NET MAUI app on the .NET SDK;
+- [react-native/](react-native/README.md): a React Native app on the npm
+  package `@biolang/react-native`.
 
-Both have the same screen: a device check (engine version, ABI, the time a
+All have the same screen: a device check (engine version, ABI, the time a
 1,000,000-element list and a 100,000-row table take to go into a session and
 back, and whether a running eval can be interrupted), a "Run all" button and
 the list of samples, each marked pass, pass within rounding, known mismatch,
@@ -19,16 +21,21 @@ and the expected output.
 The 25 samples that have an expected output (all but core/provenance, which
 only BioLang can do and so has none), their inputs from `data/` (3.4 MB, most
 of it `many_reads.fastq` for core/streams) and their expected outputs. Each
-sample is the desktop Dart or .NET sample, ported by
+sample is the desktop Dart, .NET or JavaScript sample, ported by
 `tools/port_samples.py`: the code is unchanged (the same builtins, called the
 same way, through the generated per-builtin methods), except that it returns
 what it printed instead of printing it. Files the samples read are copied
 from the app's assets to its cache folder first, and `repo('data/...')`
 / `Repo("data", ...)` point there.
 
+The JavaScript samples are written for the WebAssembly build, which has no
+files and no functions such as `enrich`. The React Native package runs the
+native engine, so `tools/react_native_changes.py` lists, sample by sample,
+what is written differently there.
+
 The comparison is the one `tools/run_samples.py` makes, written again in
-Dart (`flutter/lib/compare.dart`) and C# (`maui/Samples/Comparer.cs`): line
-by line, the text must be the same and numbers may differ within rounding.
+Dart (`flutter/lib/compare.dart`), C# (`maui/Samples/Comparer.cs`) and
+TypeScript (`react-native/src/compare.ts`): line by line, the text must be the same and numbers may differ within rounding.
 
 The catalogue lists no known mismatches now. The last one,
 visualization/plots, where `layered_plot` printed "unknown option" warnings
@@ -43,7 +50,7 @@ failure.
 From the repository root, with a BioLang checkout at `../biolang`:
 
 ```sh
-python mobile/tools/port_samples.py               # ports the samples, copies data and expected outputs into both apps
+python mobile/tools/port_samples.py               # ports the samples, copies data and expected outputs into the apps
 mobile/tools/build-android-libs.sh ../biolang     # libbiolang.so for x86_64 and arm64-v8a
 ```
 
@@ -56,6 +63,27 @@ an NDK. A release build takes 11 to 17 minutes per ABI on a desktop
 no build of another branch shares it.
 
 Then see each app's README.
+
+## On an iOS simulator, in CI
+
+`.github/workflows/mobile-ios.yml` ("Mobile apps on iOS") builds the three
+apps on macOS runners, runs every sample in each on an iOS simulator, and
+fails unless all 25 pass (`tools/check_results.py` reads the results). It is
+started by hand, and each run says which BioLang it tests:
+
+```sh
+# the latest release, from pub.dev, nuget.org and npm
+gh workflow run mobile-ios.yml
+# one version
+gh workflow run mobile-ios.yml -f biolang_version=1.9.0
+# before a release: the packages an "SDK builds" run of oriclabs/biolang made
+gh workflow run mobile-ios.yml -f biolang_run_id=<run id>
+# one app only: flutter, maui or react-native
+gh workflow run mobile-ios.yml -f app=maui
+```
+
+The results below are from Android and Windows. The iOS apps have not been
+run yet.
 
 ## Results
 
@@ -102,7 +130,47 @@ or worker thread):
 | singlecell/qc_normalize | 144 ms | 34 ms | 212 ms | 124 ms | 400 ms | 27 ms | 31 ms |
 | **all 25** | **2.5 s** | **1.9 s** | **2.6 s** | **3.1 s** | **7.1 s** | **0.7 s** | **0.7 s** |
 
-The device check (total, then the part spent sending the value into the
+React Native, 2026-12-12: the app's release build (Hermes) on the same
+emulator, with `@biolang/react-native` and the engine of BioLang 1.9.0 as
+built by BioLang's CI before the release. All 25 pass, none only within
+rounding. These times are from a quieter machine than those above, so the
+two tables do not compare the frameworks:
+
+| sample | React Native release |
+|---|---|
+| sequences/basics | 9 ms |
+| sequences/translation | 9 ms |
+| sequences/kmers_motifs | 12 ms |
+| sequences/protein | 3 ms |
+| sequences/alignment | 5 ms |
+| formats/fasta | 12 ms |
+| formats/fastq | 80 ms |
+| formats/vcf | 16 ms |
+| formats/intervals | 10 ms |
+| formats/sam | 11 ms |
+| tables/verbs | 5 ms |
+| tables/joins_pivot_missing | 8 ms |
+| stats/descriptive | 6 ms |
+| stats/correlation_regression | 4 ms |
+| stats/tests | 7 ms |
+| stats/multivariate | 10 ms |
+| workflows/diff_expr | 6 ms |
+| workflows/variant_annotation | 15 ms |
+| workflows/enrichment | 3 ms |
+| visualization/plots | 29 ms |
+| core/errors_sessions | 8 ms |
+| core/streams | 4047 ms |
+| core/utilities | 20 ms |
+| core/text_files | 8 ms |
+| singlecell/qc_normalize | 30 ms |
+| **all 25** | **4.4 s** |
+
+Nearly all of it is core/streams, which makes 40,000 calls into the engine
+one at a time from JavaScript (3.0 to 4.0 s from run to run). The device
+check: a 1,000,000-element list 2.1 s (set 0.7, get 1.4), a 100,000-row table
+0.57 s (set 0.16, get 0.41), and an endless loop stopped within 4 ms.
+
+The device check of the other two (total, then the part spent sending the value into the
 session and getting it back):
 
 | | Flutter debug | Flutter profile | MAUI Android debug | MAUI Android release | MAUI arm64 (translated) | MAUI Windows release |

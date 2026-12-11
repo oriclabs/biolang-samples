@@ -24,8 +24,9 @@ The samples cover:
 - plots;
 - streams, text files, errors and sessions, and provenance.
 
-Two mobile apps run the same samples on a phone: [Flutter](mobile/flutter/README.md)
-(Dart) and [.NET MAUI](mobile/maui/README.md). See [BioLang on a phone](mobile/README.md).
+Three mobile apps run the same samples on a phone: [Flutter](mobile/flutter/README.md)
+(Dart), [.NET MAUI](mobile/maui/README.md) and [React Native](mobile/react-native/README.md)
+(JavaScript). See [BioLang on a phone](mobile/README.md).
 
 The SDK guides are at https://biolang.dev/docs/tools/sdks.html.
 
@@ -248,7 +249,7 @@ folder. The cross-language view is the table above.
 | `data/` | the inputs, with the scripts that generated them |
 | `tools/run_samples.py` | the run-all runner |
 | `tools/update_readme.py` | regenerates the tables in this file |
-| `mobile/` | the Flutter and .NET MAUI apps, see [mobile/README.md](mobile/README.md) |
+| `mobile/` | the Flutter, .NET MAUI and React Native apps, see [mobile/README.md](mobile/README.md) |
 | `stress/` | the stress tests for the SDKs (not samples), see [stress/README.md](stress/README.md) |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes how to add a sample: the output
