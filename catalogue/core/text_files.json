@@ -30,7 +30,7 @@
     "data/run_log.tsv"
   ],
   "notes": [
-    "data/run_log.tsv is written by hand: two comment lines and ten tab-separated records (date, sample, gene, status, note), UTF-8 with three non-ASCII characters (\u2032, \u00b5, \u03b2), so chars (489) and bytes (493) differ.",
+    "data/run_log.tsv is written by hand: two comment lines and ten tab-separated records (date, sample, gene, status, note), UTF-8 with three non-ASCII characters (′, µ, β), so chars (489) and bytes (493) differ.",
     "Lines are split on \"\\n\" and a final newline does not start another line (Rust str::lines, Python splitlines, R strsplit after dropping the final newline). Words are runs of non-whitespace; chars are Unicode characters, bytes UTF-8 bytes.",
     "grep takes regular expressions; the sample uses an inverted match, a case-insensitive match and line numbers (counted from 1). grep and grep_count are given the text; given a string that names an existing file they read the file instead.",
     "cut numbers fields from 0 (Unix cut counts from 1). uniq_count counts every occurrence, not only adjacent ones as Unix uniq -c does, sorted by count, most first, ties in order of first appearance; Python sorts a dict stably and R orders by (-count, first position).",
@@ -43,9 +43,13 @@
   "not_applicable": {},
   "partial": {
     "javascript": {
-      "reason": "the WebAssembly build cannot write files, so the write, append and read-back part is left out",
+      "reason": "the WebAssembly build cannot write files, so the write, append and read-back part is left out; path_join, basename, extension and file_exists are not in that build either",
       "omit": [
-        "file "
+        "file ",
+        "path_join",
+        "basename",
+        "extension",
+        "file_exists"
       ]
     }
   },

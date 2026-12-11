@@ -1,0 +1,327 @@
+# BioLang samples
+
+Each sample here is written ten times, to the same specification:
+
+- once in plain BioLang (run with `bl run`);
+- once with each BioLang SDK: Python, R, JavaScript, .NET, Go, Dart and C;
+- once with Biopython, and once with R and Bioconductor, without BioLang.
+
+The Biopython and Bioconductor versions are the references. The expected
+output of a sample (`expected/<area>/<sample>.txt`) is what those two print,
+and they must agree with each other. `run-all` then checks that BioLang
+reproduces that output through every way of running it. The output is never
+taken from BioLang itself.
+
+The samples cover:
+
+- sequences;
+- the common file formats (FASTA, FASTQ, VCF, BED/GFF, SAM);
+- tables and statistics;
+- three small workflows (differential expression, variant annotation, enrichment);
+- single-cell quality control and normalisation;
+- plots;
+- streams, text files, errors and sessions, and provenance.
+
+The SDK guides are at https://biolang.dev/docs/tools/sdks.html.
+
+## Samples
+
+Every output is checked by run-all against the reference output: Biopython and
+Bioconductor, or the one of them that can do the task. Numbers are compared
+within rounding. `n/a` means the language cannot do that sample, and the
+sample's catalogue entry says why.
+
+<!-- samples:start -->
+| sample | bl | Python | R | JavaScript | .NET | Go | Dart | C | Biopython | Bioconductor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [core/errors_sessions](catalogue/core/errors_sessions.json)<br>Errors caught, names kept apart in sessions, functions loaded from a script file | [errors_sessions.bl](bl/core/errors_sessions.bl) | [errors_sessions.py](python/core/errors_sessions.py) | [errors_sessions.R](r/core/errors_sessions.R) | [errors_sessions.mjs](javascript/core/errors_sessions.mjs) | [ErrorsSessions.cs](dotnet/Core/ErrorsSessions.cs) | [main.go](go/core/errors_sessions/main.go) | [errors_sessions.dart](dart/bin/core/errors_sessions.dart) | [errors_sessions.c](c/core/errors_sessions.c) | [errors_sessions.py](biopython/core/errors_sessions.py) | [errors_sessions.R](bioconductor/core/errors_sessions.R) |
+| [core/provenance](catalogue/core/provenance.json)<br>Provenance and checkpoints: with_provenance, provenance, provenance_chain, checkpoint, resume_checkpoint | [provenance.bl](bl/core/provenance.bl) | [provenance.py](python/core/provenance.py) | [provenance.R](r/core/provenance.R) | [provenance.mjs](javascript/core/provenance.mjs) | [Provenance.cs](dotnet/Core/Provenance.cs) | [main.go](go/core/provenance/main.go) | [provenance.dart](dart/bin/core/provenance.dart) | [provenance.c](c/core/provenance.c) | none | none |
+| [core/streams](catalogue/core/streams.json)<br>Streams: take, skip, batches and running totals over a 20,000-read FASTQ | [streams.bl](bl/core/streams.bl) | [streams.py](python/core/streams.py) | [streams.R](r/core/streams.R) | [streams.mjs](javascript/core/streams.mjs) | [Streams.cs](dotnet/Core/Streams.cs) | [main.go](go/core/streams/main.go) | [streams.dart](dart/bin/core/streams.dart) | [streams.c](c/core/streams.c) | [streams.py](biopython/core/streams.py) | [streams.R](bioconductor/core/streams.R) |
+| [core/text_files](catalogue/core/text_files.json)<br>Text and files: lines, wc, grep, cut, uniq_count, paste, paths, write, append and read back | [text_files.bl](bl/core/text_files.bl) | [text_files.py](python/core/text_files.py) | [text_files.R](r/core/text_files.R) | [text_files.mjs](javascript/core/text_files.mjs) | [TextFiles.cs](dotnet/Core/TextFiles.cs) | [main.go](go/core/text_files/main.go) | [text_files.dart](dart/bin/core/text_files.dart) | [text_files.c](c/core/text_files.c) | [text_files.py](biopython/core/text_files.py) | [text_files.R](bioconductor/core/text_files.R) |
+| [core/utilities](catalogue/core/utilities.json)<br>Small builtins: strings, regex, hashes, base64, dates, JSON, records, types, maths, lists, sets, coordinates, ICD-10 | [utilities.bl](bl/core/utilities.bl) | [utilities.py](python/core/utilities.py) | [utilities.R](r/core/utilities.R) | [utilities.mjs](javascript/core/utilities.mjs) | [Utilities.cs](dotnet/Core/Utilities.cs) | [main.go](go/core/utilities/main.go) | [utilities.dart](dart/bin/core/utilities.dart) | [utilities.c](c/core/utilities.c) | [utilities.py](biopython/core/utilities.py) | [utilities.R](bioconductor/core/utilities.R) |
+| [formats/fasta](catalogue/formats/fasta.json)<br>FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back | [fasta.bl](bl/formats/fasta.bl) | [fasta.py](python/formats/fasta.py) | [fasta.R](r/formats/fasta.R) | [fasta.mjs](javascript/formats/fasta.mjs) | [Fasta.cs](dotnet/Formats/Fasta.cs) | [main.go](go/formats/fasta/main.go) | [fasta.dart](dart/bin/formats/fasta.dart) | [fasta.c](c/formats/fasta.c) | [fasta.py](biopython/formats/fasta.py) | [fasta.R](bioconductor/formats/fasta.R) |
+| [formats/fastq](catalogue/formats/fastq.json)<br>FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary | [fastq.bl](bl/formats/fastq.bl) | [fastq.py](python/formats/fastq.py) | [fastq.R](r/formats/fastq.R) | [fastq.mjs](javascript/formats/fastq.mjs) | [Fastq.cs](dotnet/Formats/Fastq.cs) | [main.go](go/formats/fastq/main.go) | [fastq.dart](dart/bin/formats/fastq.dart) | [fastq.c](c/formats/fastq.c) | [fastq.py](biopython/formats/fastq.py) | [fastq.R](bioconductor/formats/fastq.R) |
+| [formats/intervals](catalogue/formats/intervals.json)<br>BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths | [intervals.bl](bl/formats/intervals.bl) | [intervals.py](python/formats/intervals.py) | [intervals.R](r/formats/intervals.R) | [intervals.mjs](javascript/formats/intervals.mjs) | [Intervals.cs](dotnet/Formats/Intervals.cs) | [main.go](go/formats/intervals/main.go) | [intervals.dart](dart/bin/formats/intervals.dart) | [intervals.c](c/formats/intervals.c) | [intervals.py](biopython/formats/intervals.py) | [intervals.R](bioconductor/formats/intervals.R) |
+| [formats/sam](catalogue/formats/sam.json)<br>SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates | [sam.bl](bl/formats/sam.bl) | [sam.py](python/formats/sam.py) | [sam.R](r/formats/sam.R) | [sam.mjs](javascript/formats/sam.mjs) | [Sam.cs](dotnet/Formats/Sam.cs) | [main.go](go/formats/sam/main.go) | [sam.dart](dart/bin/formats/sam.dart) | [sam.c](c/formats/sam.c) | [sam.py](biopython/formats/sam.py) | [sam.R](bioconductor/formats/sam.R) |
+| [formats/vcf](catalogue/formats/vcf.json)<br>VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv | [vcf.bl](bl/formats/vcf.bl) | [vcf.py](python/formats/vcf.py) | [vcf.R](r/formats/vcf.R) | [vcf.mjs](javascript/formats/vcf.mjs) | [Vcf.cs](dotnet/Formats/Vcf.cs) | [main.go](go/formats/vcf/main.go) | [vcf.dart](dart/bin/formats/vcf.dart) | [vcf.c](c/formats/vcf.c) | [vcf.py](biopython/formats/vcf.py) | [vcf.R](bioconductor/formats/vcf.R) |
+| [sequences/alignment](catalogue/sequences/alignment.json)<br>Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance | [alignment.bl](bl/sequences/alignment.bl) | [alignment.py](python/sequences/alignment.py) | [alignment.R](r/sequences/alignment.R) | [alignment.mjs](javascript/sequences/alignment.mjs) | [Alignment.cs](dotnet/Sequences/Alignment.cs) | [main.go](go/sequences/alignment/main.go) | [alignment.dart](dart/bin/sequences/alignment.dart) | [alignment.c](c/sequences/alignment.c) | [alignment.py](biopython/sequences/alignment.py) | [alignment.R](bioconductor/sequences/alignment.R) |
+| [sequences/basics](catalogue/sequences/basics.json)<br>DNA literal, validation, base counts, GC content, complements, transcription and translation | [basics.bl](bl/sequences/basics.bl) | [basics.py](python/sequences/basics.py) | [basics.R](r/sequences/basics.R) | [basics.mjs](javascript/sequences/basics.mjs) | [Basics.cs](dotnet/Sequences/Basics.cs) | [main.go](go/sequences/basics/main.go) | [basics.dart](dart/bin/sequences/basics.dart) | [basics.c](c/sequences/basics.c) | [basics.py](biopython/sequences/basics.py) | [basics.R](bioconductor/sequences/basics.R) |
+| [sequences/kmers_motifs](catalogue/sequences/kmers_motifs.json)<br>K-mer counts, motif positions, restriction sites and open reading frames | [kmers_motifs.bl](bl/sequences/kmers_motifs.bl) | [kmers_motifs.py](python/sequences/kmers_motifs.py) | [kmers_motifs.R](r/sequences/kmers_motifs.R) | [kmers_motifs.mjs](javascript/sequences/kmers_motifs.mjs) | [KmersMotifs.cs](dotnet/Sequences/KmersMotifs.cs) | [main.go](go/sequences/kmers_motifs/main.go) | [kmers_motifs.dart](dart/bin/sequences/kmers_motifs.dart) | [kmers_motifs.c](c/sequences/kmers_motifs.c) | [kmers_motifs.py](biopython/sequences/kmers_motifs.py) | [kmers_motifs.R](bioconductor/sequences/kmers_motifs.R) |
+| [sequences/protein](catalogue/sequences/protein.json)<br>Protein length, composition, integer peptide mass and mass spectra | [protein.bl](bl/sequences/protein.bl) | [protein.py](python/sequences/protein.py) | [protein.R](r/sequences/protein.R) | [protein.mjs](javascript/sequences/protein.mjs) | [Protein.cs](dotnet/Sequences/Protein.cs) | [main.go](go/sequences/protein/main.go) | [protein.dart](dart/bin/sequences/protein.dart) | [protein.c](c/sequences/protein.c) | [protein.py](biopython/sequences/protein.py) | [protein.R](bioconductor/sequences/protein.R) |
+| [sequences/translation](catalogue/sequences/translation.json)<br>Translation to and through stop codons, six frames, codon usage and a TTG start | [translation.bl](bl/sequences/translation.bl) | [translation.py](python/sequences/translation.py) | [translation.R](r/sequences/translation.R) | [translation.mjs](javascript/sequences/translation.mjs) | [Translation.cs](dotnet/Sequences/Translation.cs) | [main.go](go/sequences/translation/main.go) | [translation.dart](dart/bin/sequences/translation.dart) | [translation.c](c/sequences/translation.c) | [translation.py](biopython/sequences/translation.py) | [translation.R](bioconductor/sequences/translation.R) |
+| [singlecell/qc_normalize](catalogue/singlecell/qc_normalize.json)<br>Single-cell QC and normalisation: cell and gene QC, filtering, normalize_total + log1p, vst HVGs, pseudobulk | [qc_normalize.bl](bl/singlecell/qc_normalize.bl) | [qc_normalize.py](python/singlecell/qc_normalize.py) | [qc_normalize.R](r/singlecell/qc_normalize.R) | [qc_normalize.mjs](javascript/singlecell/qc_normalize.mjs) | [QcNormalize.cs](dotnet/Singlecell/QcNormalize.cs) | [main.go](go/singlecell/qc_normalize/main.go) | [qc_normalize.dart](dart/bin/singlecell/qc_normalize.dart) | [qc_normalize.c](c/singlecell/qc_normalize.c) | [qc_normalize.py](biopython/singlecell/qc_normalize.py) | [qc_normalize.R](bioconductor/singlecell/qc_normalize.R) |
+| [stats/correlation_regression](catalogue/stats/correlation_regression.json)<br>Pearson, Spearman and Kendall correlation; simple and multiple linear regression | [correlation_regression.bl](bl/stats/correlation_regression.bl) | [correlation_regression.py](python/stats/correlation_regression.py) | [correlation_regression.R](r/stats/correlation_regression.R) | [correlation_regression.mjs](javascript/stats/correlation_regression.mjs) | [CorrelationRegression.cs](dotnet/Stats/CorrelationRegression.cs) | [main.go](go/stats/correlation_regression/main.go) | [correlation_regression.dart](dart/bin/stats/correlation_regression.dart) | [correlation_regression.c](c/stats/correlation_regression.c) | [correlation_regression.py](biopython/stats/correlation_regression.py) | [correlation_regression.R](bioconductor/stats/correlation_regression.R) |
+| [stats/descriptive](catalogue/stats/descriptive.json)<br>Descriptive statistics: mean, median, sd, variance, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis, summary | [descriptive.bl](bl/stats/descriptive.bl) | [descriptive.py](python/stats/descriptive.py) | [descriptive.R](r/stats/descriptive.R) | [descriptive.mjs](javascript/stats/descriptive.mjs) | [Descriptive.cs](dotnet/Stats/Descriptive.cs) | [main.go](go/stats/descriptive/main.go) | [descriptive.dart](dart/bin/stats/descriptive.dart) | [descriptive.c](c/stats/descriptive.c) | [descriptive.py](biopython/stats/descriptive.py) | [descriptive.R](bioconductor/stats/descriptive.R) |
+| [stats/multivariate](catalogue/stats/multivariate.json)<br>Matrix basics, PCA, k-means and a sparse matrix | [multivariate.bl](bl/stats/multivariate.bl) | [multivariate.py](python/stats/multivariate.py) | [multivariate.R](r/stats/multivariate.R) | [multivariate.mjs](javascript/stats/multivariate.mjs) | [Multivariate.cs](dotnet/Stats/Multivariate.cs) | [main.go](go/stats/multivariate/main.go) | [multivariate.dart](dart/bin/stats/multivariate.dart) | [multivariate.c](c/stats/multivariate.c) | [multivariate.py](biopython/stats/multivariate.py) | [multivariate.R](bioconductor/stats/multivariate.R) |
+| [stats/tests](catalogue/stats/tests.json)<br>t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment and distribution functions | [tests.bl](bl/stats/tests.bl) | [tests.py](python/stats/tests.py) | [tests.R](r/stats/tests.R) | [tests.mjs](javascript/stats/tests.mjs) | [Tests.cs](dotnet/Stats/Tests.cs) | [main.go](go/stats/tests/main.go) | [tests.dart](dart/bin/stats/tests.dart) | [tests.c](c/stats/tests.c) | [tests.py](biopython/stats/tests.py) | [tests.R](bioconductor/stats/tests.R) |
+| [tables/joins_pivot_missing](catalogue/tables/joins_pivot_missing.json)<br>Joins, pivot wider and longer, missing values, distinct and counts | [joins_pivot_missing.bl](bl/tables/joins_pivot_missing.bl) | [joins_pivot_missing.py](python/tables/joins_pivot_missing.py) | [joins_pivot_missing.R](r/tables/joins_pivot_missing.R) | [joins_pivot_missing.mjs](javascript/tables/joins_pivot_missing.mjs) | [JoinsPivotMissing.cs](dotnet/Tables/JoinsPivotMissing.cs) | [main.go](go/tables/joins_pivot_missing/main.go) | [joins_pivot_missing.dart](dart/bin/tables/joins_pivot_missing.dart) | [joins_pivot_missing.c](c/tables/joins_pivot_missing.c) | [joins_pivot_missing.py](biopython/tables/joins_pivot_missing.py) | [joins_pivot_missing.R](bioconductor/tables/joins_pivot_missing.R) |
+| [tables/verbs](catalogue/tables/verbs.json)<br>Table verbs: filter, mutate, group_by + summarize, arrange, sort_by, select | [verbs.bl](bl/tables/verbs.bl) | [verbs.py](python/tables/verbs.py) | [verbs.R](r/tables/verbs.R) | [verbs.mjs](javascript/tables/verbs.mjs) | [Verbs.cs](dotnet/Tables/Verbs.cs) | [main.go](go/tables/verbs/main.go) | [verbs.dart](dart/bin/tables/verbs.dart) | [verbs.c](c/tables/verbs.c) | [verbs.py](biopython/tables/verbs.py) | [verbs.R](bioconductor/tables/verbs.R) |
+| [visualization/plots](catalogue/visualization/plots.json)<br>Plots: histogram, box plots, scatter with a fitted line, heatmap; the plotted data printed | [plots.bl](bl/visualization/plots.bl) | [plots.py](python/visualization/plots.py) | [plots.R](r/visualization/plots.R) | [plots.mjs](javascript/visualization/plots.mjs) | [Plots.cs](dotnet/Visualization/Plots.cs) | [main.go](go/visualization/plots/main.go) | [plots.dart](dart/bin/visualization/plots.dart) | [plots.c](c/visualization/plots.c) | [plots.py](biopython/visualization/plots.py) | [plots.R](bioconductor/visualization/plots.R) |
+| [workflows/diff_expr](catalogue/workflows/diff_expr.json)<br>Differential expression gene by gene: CPM, Welch t-test, log2 fold change, Benjamini-Hochberg | [diff_expr.bl](bl/workflows/diff_expr.bl) | [diff_expr.py](python/workflows/diff_expr.py) | [diff_expr.R](r/workflows/diff_expr.R) | [diff_expr.mjs](javascript/workflows/diff_expr.mjs) | [DiffExpr.cs](dotnet/Workflows/DiffExpr.cs) | [main.go](go/workflows/diff_expr/main.go) | [diff_expr.dart](dart/bin/workflows/diff_expr.dart) | [diff_expr.c](c/workflows/diff_expr.c) | [diff_expr.py](biopython/workflows/diff_expr.py) | [diff_expr.R](bioconductor/workflows/diff_expr.R) |
+| [workflows/enrichment](catalogue/workflows/enrichment.json)<br>Over-representation analysis: hypergeometric upper tail and Benjamini-Hochberg | [enrichment.bl](bl/workflows/enrichment.bl) | [enrichment.py](python/workflows/enrichment.py) | [enrichment.R](r/workflows/enrichment.R) | n/a | [Enrichment.cs](dotnet/Workflows/Enrichment.cs) | [main.go](go/workflows/enrichment/main.go) | [enrichment.dart](dart/bin/workflows/enrichment.dart) | [enrichment.c](c/workflows/enrichment.c) | [enrichment.py](biopython/workflows/enrichment.py) | [enrichment.R](bioconductor/workflows/enrichment.R) |
+| [workflows/variant_annotation](catalogue/workflows/variant_annotation.json)<br>Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene | [variant_annotation.bl](bl/workflows/variant_annotation.bl) | [variant_annotation.py](python/workflows/variant_annotation.py) | [variant_annotation.R](r/workflows/variant_annotation.R) | [variant_annotation.mjs](javascript/workflows/variant_annotation.mjs) | [VariantAnnotation.cs](dotnet/Workflows/VariantAnnotation.cs) | [main.go](go/workflows/variant_annotation/main.go) | [variant_annotation.dart](dart/bin/workflows/variant_annotation.dart) | [variant_annotation.c](c/workflows/variant_annotation.c) | [variant_annotation.py](biopython/workflows/variant_annotation.py) | [variant_annotation.R](bioconductor/workflows/variant_annotation.R) |
+<!-- samples:end -->
+
+The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0, Biopython 1.87, Bioconductor 3.23):
+
+<!-- runall:start -->
+| sample | Biopython and Bioconductor agree | bl | python | r | javascript | dotnet | go | dart | c |
+|---|---|---|---|---|---|---|---|---|---|
+| core/errors_sessions | yes | match | match | match | match | match | match | match | match |
+| core/provenance | no external reference | match | match | match | match (partly n/a) | match | match | match | match |
+| core/streams | yes | match | match | match | match | match | match | match | match |
+| core/text_files | yes | known mismatch | known mismatch | known mismatch | match (partly n/a) | known mismatch | known mismatch | known mismatch | known mismatch |
+| core/utilities | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| formats/fasta | yes | match | match | match | match (partly n/a) | match | match | match | match |
+| formats/fastq | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| formats/intervals | yes | match | match | match | match | match | match | match | match |
+| formats/sam | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| formats/vcf | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| sequences/alignment | yes | match | match | match | match | match | match | match | match |
+| sequences/basics | yes | match | match | match | match | match | match | match | match |
+| sequences/kmers_motifs | yes | match | match | match | match | match | match | match | match |
+| sequences/protein | yes | match | match | match | match | match | match | match | match |
+| sequences/translation | yes | match | match | match | match | match | match | match | match |
+| singlecell/qc_normalize | yes | match | match | match | match | match | match | match | match |
+| stats/correlation_regression | yes | match | match | match | match | match | match | match | match |
+| stats/descriptive | yes | match | match | match | match | match | match | match | match |
+| stats/multivariate | yes | match | match | match | match | match | match | match | match |
+| stats/tests | yes | match | match | match | match | match | match | match | match |
+| tables/joins_pivot_missing | yes | match | match | match | match | match | match | match | match |
+| tables/verbs | yes | match | match | match | match | match | match | match | match |
+| visualization/plots | yes | match | match | match | match | match | match | match | match |
+| workflows/diff_expr | yes | match | match | match | match | match | match | match | match |
+| workflows/enrichment | yes | match | match | match | n/a | match | match | match | match |
+| workflows/variant_annotation | yes | match | match | match | match | match | match | match | match |
+| **matches** (26 samples) | 25 agree | 21 | 21 | 21 | 21 | 21 | 21 | 21 | 21 |
+<!-- runall:end -->
+
+A known mismatch is a BioLang bug that every implementation reproduces in the
+same way. Each one is described in the sample's catalogue entry:
+
+- `trim_quality` keeps 4 bases of a read in which no window passes (formats/fastq);
+- a missing VCF QUAL is read as 0.0 (formats/vcf);
+- the BED interval of an aligned read is one base off (formats/sam);
+- `coord_convert` ignores `pos` for VCF coordinates (core/utilities);
+- `write_lines` leaves out the final newline (core/text_files).
+
+
+The catalogue entry linked from each sample lists:
+
+- the builtins it uses;
+- its input files;
+- the choices made so that the implementations answer the same question,
+  for example which quantile method or which variance;
+- the samples on which BioLang currently gives a different answer from the
+  references. Those are kept as they are and marked as known mismatches,
+  rather than changed to agree.
+
+## Running
+
+From the repository root:
+
+```
+./run-all.sh            # or: .\run-all.ps1
+./run-all.sh --impl bl,biopython,bioconductor --sample formats/ -v
+```
+
+run-all:
+
+1. runs every implementation of every sample;
+2. compares each output with the expected file;
+3. prints a table and writes it to `out/run-all.md`.
+
+The table has one row per sample. It shows whether Biopython and Bioconductor
+agree, and then, for each BioLang implementation, one of:
+
+- **match**;
+- **match within tolerance**, with the largest difference;
+- **mismatch**;
+- **known mismatch**, a BioLang bug listed in the catalogue;
+- **n/a**.
+
+How outputs are compared:
+
+- The text between numbers must be identical.
+- `3`, `3.0` and `3.000` count as equal.
+- Two decimals count as equal when they differ by no more than the rounding of
+  the less precise one, or by one part in a million.
+- Whole numbers, such as counts and positions, must be equal.
+
+Implementations whose tools are not installed are skipped.
+
+To run one sample by hand, see the README in its language folder. Every
+program is run from the repository root and reads `data/`.
+
+## Results file
+
+A full run writes `results/results.json`. A full run means no `--impl` and no
+`--sample`. The results page on biolang.dev is built from this file. Apart from
+`run_date`, it changes only when a result or a version changes.
+
+```
+{
+  "run_date": "2026-12-11",
+  "versions": {
+    "bl": "1.9.0",
+    "sdks": {"python": "1.9.0", "r": "1.9.0", "javascript": "1.9.0", "dotnet": "1.9.0",
+             "go": "1.9.0", "dart": "1.9.0", "c": "1.9.0"},
+    "references": {"Biopython": "1.87", "Bioconductor": "3.23", "Biostrings": "2.80.1",
+                   "Python": "3.13.14", "R": "4.6.1"},
+    "os": "Windows 11 x64"
+  },
+  "samples": [
+    {
+      "area": "formats",                  // sequences, formats, tables, stats, workflows,
+                                          // visualization, singlecell or core
+      "name": "vcf",                      // the sample's file name, with - for _
+      "path": "catalogue/formats/vcf.json",
+      "note": "VCF: SNPs, indels and multi-allelic sites, ...",
+      "reference": "both",                // both, biopython, bioconductor or none
+      "references_agree": true,           // null when there is one reference or none
+      "results": {                        // the eight BioLang implementations
+        "bl":     {"status": "mismatch", "finding": "catalogue/formats/vcf.json"},
+        "python": {"status": "match-within-tolerance", "max_diff": "4.3e-05"},
+        "c":      {"status": "not-applicable", "reason": "..."}
+      }
+    }
+  ],
+  "coverage": [
+    {"category": "bio", "samples": ["basics", "fasta"]},
+    {"category": "llm", "samples": []}
+  ]
+}
+```
+
+The `status` of an implementation is one of these:
+
+- `match`
+- `match-within-tolerance`: `max_diff` gives the largest numeric difference.
+- `mismatch`: `finding` points to the catalogue entry that describes a known
+  BioLang bug. If `finding` is absent, the mismatch is new.
+- `not-applicable`: `reason` says why. When only some lines are not
+  applicable, the status is `match` and `reason` says what was left out.
+- `error`: the program failed or timed out, and `reason` says how.
+- `not-run`: the program does not exist yet, or its tools are not installed.
+
+The plots in the gallery are in `docs/gallery/<implementation>/`.
+
+## Requirements
+
+Each language folder's README says how to install its SDK from the package
+registry, version 1.9.0:
+
+| implementation | needs |
+|---|---|
+| [bl](bl/) | the `bl` command, from https://biolang.dev |
+| [python](python/) | Python 3.9+, `pip install biolang==1.9.0 pandas` |
+| [r](r/) | R 4.2+, the `biolang` package from R-universe |
+| [javascript](javascript/) | Node.js 18+, `npm install` (the `biolang` package) |
+| [dotnet](dotnet/) | .NET 8 SDK, the `BioLang` NuGet package |
+| [go](go/) | Go 1.22+ with cgo, the Go module and the BioLang C library |
+| [dart](dart/) | Dart 3.6+, `dart pub get` (its build hook fetches the engine) |
+| [c](c/) | a C compiler and CMake, the `biolang-c` release archive |
+| [biopython](biopython/) | Python with `pip install -r biopython/requirements.txt` |
+| [bioconductor](bioconductor/) | R with the Bioconductor packages listed in [bioconductor/README.md](bioconductor/README.md) |
+
+## Layout
+
+The repository is organised by language: `python/`, `r/`, `go/` and so on. Each
+folder is one ordinary project for its language: one `package.json`, one
+`.csproj`, one `go.mod`, one `pubspec.yaml`, one CMake file. You can copy a
+folder out and build it on its own.
+
+Organising by sample instead would mean ten build setups inside every sample
+folder. The cross-language view is the table above.
+
+| path | what it holds |
+|---|---|
+| `<language>/<area>/<sample>` | one implementation |
+| `expected/<area>/<sample>.txt` | the reference output |
+| `catalogue/<area>/<sample>.json` | the description, builtins used, notes, known mismatches |
+| `data/` | the inputs, with the scripts that generated them |
+| `tools/run_samples.py` | the run-all runner |
+| `tools/update_readme.py` | regenerates the tables in this file |
+| `stress/` | the stress tests for the SDKs (not samples), see [stress/README.md](stress/README.md) |
+
+[CONTRIBUTING.md](CONTRIBUTING.md) describes how to add a sample: the output
+rules, and how the expected file is written from the references.
+
+## Builtin coverage
+
+BioLang groups its builtins into categories (`bl metadata`). For each category,
+the table below shows how many of its builtins the samples use, and in which
+samples.
+
+<!-- coverage:start -->
+| category | builtins | used | samples |
+|---|---:|---:|---|
+| runtime | 518 | 49 | `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/variant_annotation` |
+| stats | 204 | 37 | `core/provenance`, `core/streams`, `formats/fastq`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr` |
+| table | 97 | 24 | `core/text_files`, `core/utilities`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/variant_annotation` |
+| bio | 56 | 23 | `core/errors_sessions`, `core/streams`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/diff_expr`, `workflows/variant_annotation` |
+| plot | 56 | 6 | `visualization/plots` |
+| singlecell | 40 | 8 | `singlecell/qc_normalize` |
+| math | 32 | 12 | `core/errors_sessions`, `core/utilities`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `visualization/plots` |
+| fs | 29 | 9 | `core/text_files`, `formats/fasta`, `formats/fastq`, `singlecell/qc_normalize`, `visualization/plots`, `workflows/enrichment` |
+| list | 24 | 13 | `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `stats/tests`, `visualization/plots` |
+| type | 24 | 8 | `core/utilities`, `sequences/protein`, `tables/joins_pivot_missing` |
+| core | 23 | 6 | `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/variant_annotation` |
+| hof | 23 | 7 | `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/variant_annotation` |
+| string | 16 | 9 | `core/utilities`, `singlecell/qc_normalize`, `stats/multivariate`, `workflows/diff_expr`, `workflows/variant_annotation` |
+| transfer | 15 | 0 | not covered: downloads and uploads files (HTTP, FTP, S3): needs the network |
+| text | 12 | 8 | `core/text_files` |
+| datetime | 11 | 5 | `core/utilities` |
+| container | 10 | 0 | not covered: runs tools in Docker or Singularity containers: needs those installed |
+| hash | 9 | 4 | `core/utilities` |
+| api | 8 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
+| kmer | 8 | 1 | `sequences/kmers_motifs` |
+| sparse | 8 | 5 | `singlecell/qc_normalize`, `stats/multivariate` |
+| coord | 7 | 4 | `core/utilities` |
+| matrix | 7 | 3 | `stats/multivariate` |
+| clinical | 6 | 2 | `core/utilities` |
+| map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
+| provenance | 5 | 5 | `core/provenance` |
+| stream | 5 | 3 | `core/streams` |
+| enrich | 3 | 2 | `workflows/enrichment` |
+| llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
+| data | 1 | 1 | `stats/multivariate` |
+
+257 of 1265 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+<!-- coverage:end -->
+
+## Plots
+
+`visualization/plots` prints the data behind each plot, and that output is
+compared like any other. Each implementation also draws the plots into
+`out/<implementation>/visualization/`. Here they are side by side:
+
+<!-- gallery:start -->
+| | bl (BioLang plot builtins, SVG) | Biopython (matplotlib) | Bioconductor (ggplot2) |
+|---|---|---|---|
+| histogram | <img src="docs/gallery/bl/histogram.svg" width="260" alt="histogram, bl (BioLang plot builtins, SVG)"> | <img src="docs/gallery/biopython/histogram.png" width="260" alt="histogram, Biopython (matplotlib)"> | <img src="docs/gallery/bioconductor/histogram.png" width="260" alt="histogram, Bioconductor (ggplot2)"> |
+| boxplot | <img src="docs/gallery/bl/boxplot.svg" width="260" alt="boxplot, bl (BioLang plot builtins, SVG)"> | <img src="docs/gallery/biopython/boxplot.png" width="260" alt="boxplot, Biopython (matplotlib)"> | <img src="docs/gallery/bioconductor/boxplot.png" width="260" alt="boxplot, Bioconductor (ggplot2)"> |
+| scatter | <img src="docs/gallery/bl/scatter.svg" width="260" alt="scatter, bl (BioLang plot builtins, SVG)"> | <img src="docs/gallery/biopython/scatter.png" width="260" alt="scatter, Biopython (matplotlib)"> | <img src="docs/gallery/bioconductor/scatter.png" width="260" alt="scatter, Bioconductor (ggplot2)"> |
+| heatmap | <img src="docs/gallery/bl/heatmap.svg" width="260" alt="heatmap, bl (BioLang plot builtins, SVG)"> | <img src="docs/gallery/biopython/heatmap.png" width="260" alt="heatmap, Biopython (matplotlib)"> | <img src="docs/gallery/bioconductor/heatmap.png" width="260" alt="heatmap, Bioconductor (ggplot2)"> |
+<!-- gallery:end -->
+
+## Testing a local build
+
+Before 1.9.0 is published, or to test an unreleased engine, point each
+language at local packages instead of the registries:
+
+| implementation | how to use a local package |
+|---|---|
+| Python | install a locally built wheel into a virtual environment, and set `PYTHON` to its interpreter |
+| R | install the package into a private library, and set `R_LIBS` |
+| JavaScript | `npm install --no-save <path to the package folder>` in `javascript/` |
+| .NET | a folder holding the `.nupkg`, given to run-all as `BIOLANG_NUGET_SOURCE` |
+| Go | a `go.work` that uses a checkout's `sdk/go`, with `BIOLANG_LIBRARY` set to the built library |
+| Dart | a `pubspec_overrides.yaml` that points `biolang` at a checkout's `sdk/dart` |
+| C | `BIOLANG_C_DIR` set to a folder with `include/biolang.h` and `lib/` |
+
+The language READMEs give the details.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

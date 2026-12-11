@@ -284,9 +284,10 @@ class Runner:
                            if not any(line.startswith(prefix) for prefix in partial["omit"]))
         same, worst, where = compare(want, out)
         if same:
-            if failing:
+            if failing and not partial:
                 return "XPASS", note, "", worst
             if partial:
+                # The lines left out may be the very ones the engine gets wrong.
                 return "partial", partial["reason"], "", worst
             if worst is None:
                 return "ok", note, "", None

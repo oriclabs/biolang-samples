@@ -1,0 +1,1270 @@
+{
+ "run_date": "2026-12-11",
+ "versions": {
+  "bl": "1.9.0",
+  "sdks": {
+   "python": "1.9.0",
+   "r": "1.9.0",
+   "javascript": "1.9.0",
+   "dotnet": "1.9.0",
+   "go": "1.9.0",
+   "dart": "1.9.0",
+   "c": "1.9.0"
+  },
+  "references": {
+   "Biopython": "1.87",
+   "Bioconductor": "3.23",
+   "Biostrings": "2.80.1",
+   "Python": "3.13.14",
+   "R": "4.6.1"
+  },
+  "os": "Windows 11 x64"
+ },
+ "samples": [
+  {
+   "area": "core",
+   "name": "errors-sessions",
+   "path": "catalogue/core/errors_sessions.json",
+   "note": "Errors caught, names kept apart in sessions, functions loaded from a script file",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "provenance",
+   "path": "catalogue/core/provenance.json",
+   "note": "Provenance and checkpoints: with_provenance, provenance, provenance_chain, checkpoint, resume_checkpoint",
+   "reference": "none",
+   "references_agree": null,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match",
+     "reason": "partly not applicable: the WebAssembly build has no file system: checkpoint does not save, and resume_checkpoint returns nil"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "streams",
+   "path": "catalogue/core/streams.json",
+   "note": "Streams: take, skip, batches and running totals over a 20,000-read FASTQ",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "text-files",
+   "path": "catalogue/core/text_files.json",
+   "note": "Text and files: lines, wc, grep, cut, uniq_count, paste, paths, write, append and read back",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "mismatch",
+     "finding": "catalogue/core/text_files.json"
+    },
+    "python": {
+     "status": "mismatch",
+     "finding": "catalogue/core/text_files.json"
+    },
+    "r": {
+     "status": "mismatch",
+     "finding": "catalogue/core/text_files.json"
+    },
+    "javascript": {
+     "status": "match",
+     "reason": "partly not applicable: the WebAssembly build cannot write files, so the write, append and read-back part is left out; path_join, basename, extension and file_exists are not in that build either"
+    },
+    "dotnet": {
+     "status": "mismatch",
+     "finding": "catalogue/core/text_files.json"
+    },
+    "go": {
+     "status": "mismatch",
+     "finding": "catalogue/core/text_files.json"
+    },
+    "dart": {
+     "status": "mismatch",
+     "finding": "catalogue/core/text_files.json"
+    },
+    "c": {
+     "status": "mismatch",
+     "finding": "catalogue/core/text_files.json"
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "utilities",
+   "path": "catalogue/core/utilities.json",
+   "note": "Small builtins: strings, regex, hashes, base64, dates, JSON, records, types, maths, lists, sets, coordinates, ICD-10",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    },
+    "python": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    },
+    "r": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    },
+    "javascript": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    },
+    "dotnet": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    },
+    "go": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    },
+    "dart": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    },
+    "c": {
+     "status": "mismatch",
+     "finding": "catalogue/core/utilities.json"
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "fasta",
+   "path": "catalogue/formats/fasta.json",
+   "note": "FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match",
+     "reason": "partly not applicable: the WebAssembly build cannot write files (no write_fasta or mkdir), so the write-and-read-back step is left out; fasta_stats is missing too, and the totals are computed from the length column instead"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "fastq",
+   "path": "catalogue/formats/fastq.json",
+   "note": "FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    },
+    "python": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    },
+    "r": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    },
+    "javascript": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    },
+    "dotnet": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    },
+    "go": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    },
+    "dart": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    },
+    "c": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/fastq.json"
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "intervals",
+   "path": "catalogue/formats/intervals.json",
+   "note": "BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "sam",
+   "path": "catalogue/formats/sam.json",
+   "note": "SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    },
+    "python": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    },
+    "r": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    },
+    "javascript": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    },
+    "dotnet": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    },
+    "go": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    },
+    "dart": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    },
+    "c": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/sam.json"
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "vcf",
+   "path": "catalogue/formats/vcf.json",
+   "note": "VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    },
+    "python": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    },
+    "r": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    },
+    "javascript": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    },
+    "dotnet": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    },
+    "go": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    },
+    "dart": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    },
+    "c": {
+     "status": "mismatch",
+     "finding": "catalogue/formats/vcf.json"
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "alignment",
+   "path": "catalogue/sequences/alignment.json",
+   "note": "Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "basics",
+   "path": "catalogue/sequences/basics.json",
+   "note": "DNA literal, validation, base counts, GC content, complements, transcription and translation",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "kmers-motifs",
+   "path": "catalogue/sequences/kmers_motifs.json",
+   "note": "K-mer counts, motif positions, restriction sites and open reading frames",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "protein",
+   "path": "catalogue/sequences/protein.json",
+   "note": "Protein length, composition, integer peptide mass and mass spectra",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "translation",
+   "path": "catalogue/sequences/translation.json",
+   "note": "Translation to and through stop codons, six frames, codon usage and a TTG start",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "singlecell",
+   "name": "qc-normalize",
+   "path": "catalogue/singlecell/qc_normalize.json",
+   "note": "Single-cell QC and normalisation: cell and gene QC, filtering, normalize_total + log1p, vst HVGs, pseudobulk",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "correlation-regression",
+   "path": "catalogue/stats/correlation_regression.json",
+   "note": "Pearson, Spearman and Kendall correlation; simple and multiple linear regression",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "descriptive",
+   "path": "catalogue/stats/descriptive.json",
+   "note": "Descriptive statistics: mean, median, sd, variance, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis, summary",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "multivariate",
+   "path": "catalogue/stats/multivariate.json",
+   "note": "Matrix basics, PCA, k-means and a sparse matrix",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "tests",
+   "path": "catalogue/stats/tests.json",
+   "note": "t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment and distribution functions",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "tables",
+   "name": "joins-pivot-missing",
+   "path": "catalogue/tables/joins_pivot_missing.json",
+   "note": "Joins, pivot wider and longer, missing values, distinct and counts",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "tables",
+   "name": "verbs",
+   "path": "catalogue/tables/verbs.json",
+   "note": "Table verbs: filter, mutate, group_by + summarize, arrange, sort_by, select",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "visualization",
+   "name": "plots",
+   "path": "catalogue/visualization/plots.json",
+   "note": "Plots: histogram, box plots, scatter with a fitted line, heatmap; the plotted data printed",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "diff-expr",
+   "path": "catalogue/workflows/diff_expr.json",
+   "note": "Differential expression gene by gene: CPM, Welch t-test, log2 fold change, Benjamini-Hochberg",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "enrichment",
+   "path": "catalogue/workflows/enrichment.json",
+   "note": "Over-representation analysis: hypergeometric upper tail and Benjamini-Hochberg",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "not-applicable",
+     "reason": "enrich, read_gmt and read_lines are not in the WebAssembly build the npm package uses"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "variant-annotation",
+   "path": "catalogue/workflows/variant_annotation.json",
+   "note": "Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  }
+ ],
+ "coverage": [
+  {
+   "category": "runtime",
+   "samples": [
+    "provenance",
+    "streams",
+    "text-files",
+    "utilities",
+    "fasta",
+    "fastq",
+    "intervals",
+    "sam",
+    "vcf",
+    "basics",
+    "kmers-motifs",
+    "protein",
+    "translation",
+    "qc-normalize",
+    "multivariate",
+    "joins-pivot-missing",
+    "verbs",
+    "plots",
+    "diff-expr",
+    "variant-annotation"
+   ]
+  },
+  {
+   "category": "stats",
+   "samples": [
+    "provenance",
+    "streams",
+    "fastq",
+    "intervals",
+    "qc-normalize",
+    "correlation-regression",
+    "descriptive",
+    "multivariate",
+    "tests",
+    "joins-pivot-missing",
+    "verbs",
+    "plots",
+    "diff-expr"
+   ]
+  },
+  {
+   "category": "table",
+   "samples": [
+    "text-files",
+    "utilities",
+    "fastq",
+    "intervals",
+    "sam",
+    "vcf",
+    "kmers-motifs",
+    "qc-normalize",
+    "correlation-regression",
+    "multivariate",
+    "joins-pivot-missing",
+    "verbs",
+    "plots",
+    "diff-expr",
+    "variant-annotation"
+   ]
+  },
+  {
+   "category": "bio",
+   "samples": [
+    "errors-sessions",
+    "streams",
+    "fasta",
+    "fastq",
+    "intervals",
+    "vcf",
+    "alignment",
+    "basics",
+    "kmers-motifs",
+    "protein",
+    "translation",
+    "plots",
+    "diff-expr",
+    "variant-annotation"
+   ]
+  },
+  {
+   "category": "plot",
+   "samples": [
+    "plots"
+   ]
+  },
+  {
+   "category": "singlecell",
+   "samples": [
+    "qc-normalize"
+   ]
+  },
+  {
+   "category": "math",
+   "samples": [
+    "errors-sessions",
+    "utilities",
+    "intervals",
+    "qc-normalize",
+    "correlation-regression",
+    "descriptive",
+    "multivariate",
+    "plots"
+   ]
+  },
+  {
+   "category": "fs",
+   "samples": [
+    "text-files",
+    "fasta",
+    "fastq",
+    "qc-normalize",
+    "plots",
+    "enrichment"
+   ]
+  },
+  {
+   "category": "list",
+   "samples": [
+    "provenance",
+    "streams",
+    "text-files",
+    "utilities",
+    "fasta",
+    "fastq",
+    "intervals",
+    "sam",
+    "vcf",
+    "protein",
+    "translation",
+    "qc-normalize",
+    "multivariate",
+    "tests",
+    "plots"
+   ]
+  },
+  {
+   "category": "type",
+   "samples": [
+    "utilities",
+    "protein",
+    "joins-pivot-missing"
+   ]
+  },
+  {
+   "category": "core",
+   "samples": [
+    "errors-sessions",
+    "provenance",
+    "streams",
+    "text-files",
+    "utilities",
+    "fasta",
+    "fastq",
+    "intervals",
+    "sam",
+    "vcf",
+    "alignment",
+    "basics",
+    "kmers-motifs",
+    "protein",
+    "translation",
+    "qc-normalize",
+    "correlation-regression",
+    "descriptive",
+    "multivariate",
+    "tests",
+    "joins-pivot-missing",
+    "verbs",
+    "plots",
+    "diff-expr",
+    "enrichment",
+    "variant-annotation"
+   ]
+  },
+  {
+   "category": "hof",
+   "samples": [
+    "errors-sessions",
+    "provenance",
+    "streams",
+    "text-files",
+    "utilities",
+    "fasta",
+    "fastq",
+    "intervals",
+    "sam",
+    "vcf",
+    "kmers-motifs",
+    "protein",
+    "translation",
+    "qc-normalize",
+    "correlation-regression",
+    "descriptive",
+    "multivariate",
+    "tests",
+    "joins-pivot-missing",
+    "verbs",
+    "plots",
+    "diff-expr",
+    "enrichment",
+    "variant-annotation"
+   ]
+  },
+  {
+   "category": "string",
+   "samples": [
+    "utilities",
+    "qc-normalize",
+    "multivariate",
+    "diff-expr",
+    "variant-annotation"
+   ]
+  },
+  {
+   "category": "transfer",
+   "samples": []
+  },
+  {
+   "category": "text",
+   "samples": [
+    "text-files"
+   ]
+  },
+  {
+   "category": "datetime",
+   "samples": [
+    "utilities"
+   ]
+  },
+  {
+   "category": "container",
+   "samples": []
+  },
+  {
+   "category": "hash",
+   "samples": [
+    "utilities"
+   ]
+  },
+  {
+   "category": "api",
+   "samples": []
+  },
+  {
+   "category": "kmer",
+   "samples": [
+    "kmers-motifs"
+   ]
+  },
+  {
+   "category": "sparse",
+   "samples": [
+    "qc-normalize",
+    "multivariate"
+   ]
+  },
+  {
+   "category": "coord",
+   "samples": [
+    "utilities"
+   ]
+  },
+  {
+   "category": "matrix",
+   "samples": [
+    "multivariate"
+   ]
+  },
+  {
+   "category": "clinical",
+   "samples": [
+    "utilities"
+   ]
+  },
+  {
+   "category": "map",
+   "samples": [
+    "provenance",
+    "utilities",
+    "kmers-motifs",
+    "protein",
+    "translation",
+    "enrichment"
+   ]
+  },
+  {
+   "category": "provenance",
+   "samples": [
+    "provenance"
+   ]
+  },
+  {
+   "category": "stream",
+   "samples": [
+    "streams"
+   ]
+  },
+  {
+   "category": "enrich",
+   "samples": [
+    "enrichment"
+   ]
+  },
+  {
+   "category": "llm",
+   "samples": []
+  },
+  {
+   "category": "data",
+   "samples": [
+    "multivariate"
+   ]
+  }
+ ]
+}
