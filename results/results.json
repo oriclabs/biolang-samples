@@ -1,5 +1,5 @@
 {
- "run_date": "2026-12-11",
+ "run_date": "2026-12-12",
  "versions": {
   "bl": "1.9.0",
   "sdks": {
@@ -133,36 +133,29 @@
    "references_agree": true,
    "results": {
     "bl": {
-     "status": "mismatch",
-     "finding": "catalogue/core/text_files.json"
+     "status": "match"
     },
     "python": {
-     "status": "mismatch",
-     "finding": "catalogue/core/text_files.json"
+     "status": "match"
     },
     "r": {
-     "status": "mismatch",
-     "finding": "catalogue/core/text_files.json"
+     "status": "match"
     },
     "javascript": {
      "status": "match",
      "reason": "partly not applicable: the WebAssembly build cannot write files, so the write, append and read-back part is left out; path_join, basename, extension and file_exists are not in that build either"
     },
     "dotnet": {
-     "status": "mismatch",
-     "finding": "catalogue/core/text_files.json"
+     "status": "match"
     },
     "go": {
-     "status": "mismatch",
-     "finding": "catalogue/core/text_files.json"
+     "status": "match"
     },
     "dart": {
-     "status": "mismatch",
-     "finding": "catalogue/core/text_files.json"
+     "status": "match"
     },
     "c": {
-     "status": "mismatch",
-     "finding": "catalogue/core/text_files.json"
+     "status": "match"
     }
    }
   },
@@ -175,36 +168,28 @@
    "references_agree": true,
    "results": {
     "bl": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     },
     "python": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     },
     "r": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     },
     "javascript": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     },
     "dotnet": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     },
     "go": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     },
     "dart": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     },
     "c": {
-     "status": "mismatch",
-     "finding": "catalogue/core/utilities.json"
+     "status": "match"
     }
    }
   },
@@ -252,36 +237,28 @@
    "references_agree": true,
    "results": {
     "bl": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     },
     "python": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     },
     "r": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     },
     "javascript": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     },
     "dotnet": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     },
     "go": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     },
     "dart": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     },
     "c": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/fastq.json"
+     "status": "match"
     }
    }
   },
@@ -328,36 +305,28 @@
    "references_agree": true,
    "results": {
     "bl": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     },
     "python": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     },
     "r": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     },
     "javascript": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     },
     "dotnet": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     },
     "go": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     },
     "dart": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     },
     "c": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/sam.json"
+     "status": "match"
     }
    }
   },
@@ -370,36 +339,29 @@
    "references_agree": true,
    "results": {
     "bl": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match"
     },
     "python": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match"
     },
     "r": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match"
     },
     "javascript": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match",
+     "reason": "partly not applicable: variant_stats is not in the WebAssembly build, so the transition and transversion counts of the kept calls are left out"
     },
     "dotnet": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match"
     },
     "go": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match"
     },
     "dart": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match"
     },
     "c": {
-     "status": "mismatch",
-     "finding": "catalogue/formats/vcf.json"
+     "status": "match"
     }
    }
   },
@@ -829,19 +791,24 @@
      "status": "match"
     },
     "javascript": {
-     "status": "match"
+     "status": "mismatch",
+     "finding": "catalogue/visualization/plots.json"
     },
     "dotnet": {
-     "status": "match"
+     "status": "mismatch",
+     "finding": "catalogue/visualization/plots.json"
     },
     "go": {
-     "status": "match"
+     "status": "mismatch",
+     "finding": "catalogue/visualization/plots.json"
     },
     "dart": {
-     "status": "match"
+     "status": "mismatch",
+     "finding": "catalogue/visualization/plots.json"
     },
     "c": {
-     "status": "match"
+     "status": "mismatch",
+     "finding": "catalogue/visualization/plots.json"
     }
    }
   },
