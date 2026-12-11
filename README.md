@@ -64,7 +64,7 @@ sample's catalogue entry says why.
 | [workflows/variant_annotation](catalogue/workflows/variant_annotation.json)<br>Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene | [variant_annotation.bl](bl/workflows/variant_annotation.bl) | [variant_annotation.py](python/workflows/variant_annotation.py) | [variant_annotation.R](r/workflows/variant_annotation.R) | [variant_annotation.mjs](javascript/workflows/variant_annotation.mjs) | [VariantAnnotation.cs](dotnet/Workflows/VariantAnnotation.cs) | [main.go](go/workflows/variant_annotation/main.go) | [variant_annotation.dart](dart/bin/workflows/variant_annotation.dart) | [variant_annotation.c](c/workflows/variant_annotation.c) | [variant_annotation.py](biopython/workflows/variant_annotation.py) | [variant_annotation.R](bioconductor/workflows/variant_annotation.R) |
 <!-- samples:end -->
 
-The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0, Biopython 1.87, Bioconductor 3.23):
+The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the open pull requests merged together, Biopython 1.87, Bioconductor 3.23):
 
 <!-- runall:start -->
 | sample | Biopython and Bioconductor agree | bl | python | r | javascript | dotnet | go | dart | c |
@@ -72,13 +72,13 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0, Biopython 1.87, B
 | core/errors_sessions | yes | match | match | match | match | match | match | match | match |
 | core/provenance | no external reference | match | match | match | match (partly n/a) | match | match | match | match |
 | core/streams | yes | match | match | match | match | match | match | match | match |
-| core/text_files | yes | known mismatch | known mismatch | known mismatch | match (partly n/a) | known mismatch | known mismatch | known mismatch | known mismatch |
-| core/utilities | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| core/text_files | yes | match | match | match | match (partly n/a) | match | match | match | match |
+| core/utilities | yes | match | match | match | match | match | match | match | match |
 | formats/fasta | yes | match | match | match | match (partly n/a) | match | match | match | match |
-| formats/fastq | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| formats/fastq | yes | match | match | match | match | match | match | match | match |
 | formats/intervals | yes | match | match | match | match | match | match | match | match |
-| formats/sam | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
-| formats/vcf | yes | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
+| formats/sam | yes | match | match | match | match | match | match | match | match |
+| formats/vcf | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | sequences/alignment | yes | match | match | match | match | match | match | match | match |
 | sequences/basics | yes | match | match | match | match | match | match | match | match |
 | sequences/kmers_motifs | yes | match | match | match | match | match | match | match | match |
@@ -91,21 +91,24 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0, Biopython 1.87, B
 | stats/tests | yes | match | match | match | match | match | match | match | match |
 | tables/joins_pivot_missing | yes | match | match | match | match | match | match | match | match |
 | tables/verbs | yes | match | match | match | match | match | match | match | match |
-| visualization/plots | yes | match | match | match | match | match | match | match | match |
+| visualization/plots | yes | match | match | match | known mismatch | known mismatch | known mismatch | known mismatch | known mismatch |
 | workflows/diff_expr | yes | match | match | match | match | match | match | match | match |
 | workflows/enrichment | yes | match | match | match | n/a | match | match | match | match |
 | workflows/variant_annotation | yes | match | match | match | match | match | match | match | match |
-| **matches** (26 samples) | 25 agree | 21 | 21 | 21 | 21 | 21 | 21 | 21 | 21 |
+| **matches** (26 samples) | 25 agree | 26 | 26 | 26 | 24 | 25 | 25 | 25 | 25 |
 <!-- runall:end -->
 
-A known mismatch is a BioLang bug that every implementation reproduces in the
-same way. Each one is described in the sample's catalogue entry:
+A known mismatch is a BioLang bug that the sample reproduces. Each one is
+described in the sample's catalogue entry:
 
-- `trim_quality` keeps 4 bases of a read in which no window passes (formats/fastq);
-- a missing VCF QUAL is read as 0.0 (formats/vcf);
-- the BED interval of an aligned read is one base off (formats/sam);
-- `coord_convert` ignores `pos` for VCF coordinates (core/utilities);
-- `write_lines` leaves out the final newline (core/text_files).
+- `layered_plot` warns "unknown option" for its own `x`, `y` and `layers`
+  options; the SDKs built on the C interface or WebAssembly (JavaScript,
+  .NET, Go, Dart, C) print those warnings with the output (visualization/plots).
+
+Five bugs listed here before (`trim_quality` on a read with no passing window,
+a missing VCF QUAL read as 0.0, the BED interval of an aligned read,
+`coord_convert` with `pos`, `write_lines` without the final newline) are fixed
+in the engine pull requests, and those samples now match everywhere.
 
 
 The catalogue entry linked from each sample lists:

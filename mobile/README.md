@@ -30,12 +30,16 @@ The comparison is the one `tools/run_samples.py` makes, written again in
 Dart (`flutter/lib/compare.dart`) and C# (`maui/Samples/Comparer.cs`): line
 by line, the text must be the same and numbers may differ within rounding.
 
-Five samples are listed in their catalogue entries as known mismatches:
-BioLang bugs that every implementation showed the same way on the desktop
-with BioLang 1.9.0 (formats/fastq, formats/vcf, formats/sam, core/utilities,
-core/text_files). Such a sample is reported as "known mismatch" when its
-output still differs, not as a failure; with an engine that has the fixes
-(the branch engine-fixes) all five match, and the apps say so.
+The catalogue lists one known mismatch for the Dart and .NET SDKs:
+visualization/plots, where `layered_plot` prints "unknown option" warnings
+for its own options. On the desktop the warnings land in the output; in the
+apps they go to the process's standard error, not into the text a sample
+prints, so the sample matches and the app notes that the catalogue lists
+it as failing. A sample whose output still differs from a known bug is
+reported as "known mismatch", not as a failure. The five bugs listed
+before (formats/fastq, formats/vcf, formats/sam, core/utilities,
+core/text_files) are fixed in the engine pull requests, and those samples
+match.
 
 ## Preparing
 
