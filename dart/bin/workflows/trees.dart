@@ -37,7 +37,7 @@ void main() {
     'human beside gorilla': '(((human,gorilla),chimpanzee),orangutan,(gibbon,macaque));',
   };
   trees.forEach((name, tree) {
-    final rf = bl.robinsonFoulds(joined, tree) as Map;
+    final rf = bl.robinsonFoulds(joined, tree);
     print('groups shared with $name ${rf['shared']} Robinson-Foulds ${rf['distance']}');
   });
 

@@ -23,7 +23,7 @@ bool near(Object? x, double degrees) => ((x as double) - degrees).abs() <= 30;
 void main() {
   final bl = openSession();
 
-  final atoms = bl.readStructure(repo('data/crambin_1crn.pdb')) as BlTable;
+  final atoms = bl.readStructure(repo('data/crambin_1crn.pdb'));
   final alphas = named(atoms, 'CA');
   print('1CRN ${alphas.length} residues ${atoms.length} atoms');
 
@@ -52,8 +52,8 @@ void main() {
   }
   print('residues with no surface ${surface.where((r) => r['sasa'] == 0.0).length}');
 
-  final finer = bl.readStructure(repo('data/crambin_3nir_part.cif')) as BlTable;
-  final fit = bl.superpose(alphas, named(finer, 'CA'), {'pair': 'residue'}) as Map;
+  final finer = bl.readStructure(repo('data/crambin_3nir_part.cif'));
+  final fit = bl.superpose(alphas, named(finer, 'CA'), {'pair': 'residue'});
   print('1CRN on 3NIR ${fit['pairs']} CA atoms RMSD ${fixed(fit['rmsd'], 3)}');
 
   bl.close();

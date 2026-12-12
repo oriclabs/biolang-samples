@@ -19,7 +19,7 @@ public static class Trees
     public static void Run()
     {
         using var bl = new Session();
-        JsonNode primates = bl.NwParse(File.ReadAllText(Repo("data", "primates.nwk")).Trim());
+        var primates = bl.NwParse(File.ReadAllText(Repo("data", "primates.nwk")).Trim());
         Console.WriteLine($"tips {string.Join(", ", bl.TreeLeaves(primates))}");
         Console.WriteLine($"human to gibbon {Fixed(bl.PatristicDistance(primates, "human", "gibbon"), 1)}");
         // TreeLadderize puts the smaller branch first at each node.
@@ -41,12 +41,12 @@ public static class Trees
 
         var trees = new[]
         {
-            (Name: "the primate tree", Tree: primates),
+            (Name: "the primate tree", Tree: (JsonNode)primates),
             (Name: "human beside gorilla", Tree: "(((human,gorilla),chimpanzee),orangutan,(gibbon,macaque));"),
         };
         foreach (var (name, tree) in trees)
         {
-            var rf = bl.RobinsonFoulds(joined, tree)!;
+            var rf = bl.RobinsonFoulds(joined, tree);
             Console.WriteLine($"groups shared with {name} {rf["shared"]} Robinson-Foulds {rf["distance"]}");
         }
     }

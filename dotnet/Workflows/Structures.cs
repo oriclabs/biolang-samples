@@ -17,9 +17,9 @@ public static class Structures
     public static void Run()
     {
         using var bl = new Session();
-        var atoms = bl.ReadStructure(Repo("data", "crambin_1crn.pdb"))!;
+        var atoms = bl.ReadStructure(Repo("data", "crambin_1crn.pdb"));
         var alphas = Named(atoms, "CA");
-        Console.WriteLine($"1CRN {alphas.RowCount} residues {Rows(atoms).Count} atoms");
+        Console.WriteLine($"1CRN {alphas.RowCount} residues {atoms.RowCount} atoms");
 
         var angles = Rows(bl.TorsionAngles(atoms));
         Console.WriteLine("residue phi psi");
@@ -41,17 +41,16 @@ public static class Structures
             Console.WriteLine($"exposed {r["resname"]}{r["resseq"]} {Fixed((double)r["sasa"]!, 1)}");
         Console.WriteLine($"residues with no surface {surface.Count(r => (double)r["sasa"]! == 0)}");
 
-        var finer = Named(bl.ReadStructure(Repo("data", "crambin_3nir_part.cif"))!, "CA");
-        var fit = bl.Superpose(alphas, finer, new JsonObject { ["pair"] = "residue" })!;
+        var finer = Named(bl.ReadStructure(Repo("data", "crambin_3nir_part.cif")), "CA");
+        var fit = bl.Superpose(alphas, finer, new JsonObject { ["pair"] = "residue" });
         Console.WriteLine($"1CRN on 3NIR {fit["pairs"]} CA atoms RMSD {Fixed((double)fit["rmsd"]!, 3)}");
     }
 
     // The atoms of one name, such as CA, as a table to give back to BioLang.
-    static Table Named(JsonNode atoms, string name)
+    static Table Named(Table atoms, string name)
     {
-        var columns = atoms["$table"]!["columns"]!.AsArray().Select(c => (string)c!).ToArray();
-        var rows = Rows(atoms).Where(a => (string)a["atom"]! == name);
-        return new Table(columns, rows.Select(a => columns.Select(c => a[c]).ToArray()));
+        var names = atoms.Column("atom");
+        return new Table(atoms.Columns, atoms.Rows.Where((_, i) => (string)names[i]! == name).Select(row => row.ToArray()));
     }
 
     // The first residue has no phi: that is NaN, which comes as {"$float": "NaN"}.

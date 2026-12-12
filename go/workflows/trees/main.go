@@ -32,7 +32,7 @@ func main() {
 	fmt.Printf("human to gibbon %.1f\n", sample.Must(s.PatristicDistance(primates, "human", "gibbon")))
 	// rooted puts the root on the macaque's branch, and the smaller branch
 	// first at each node.
-	rooted := func(tree any) any {
+	rooted := func(tree any) biolang.Table {
 		return sample.Must(s.TreeLadderize(sample.Must(s.TreeReroot(tree, "macaque"))))
 	}
 	tree := rooted(primates)
@@ -57,7 +57,7 @@ func main() {
 		{"the primate tree", primates},
 		{"human beside gorilla", "(((human,gorilla),chimpanzee),orangutan,(gibbon,macaque));"},
 	} {
-		rf := sample.Must(s.RobinsonFoulds(joined, t.tree)).(map[string]any)
+		rf := sample.Must(s.RobinsonFoulds(joined, t.tree))
 		fmt.Printf("groups shared with %s %v Robinson-Foulds %v\n", t.name, rf["shared"], rf["distance"])
 	}
 }

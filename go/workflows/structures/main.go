@@ -42,7 +42,7 @@ func main() {
 	_, s := sample.Open()
 	defer s.Close()
 
-	atoms := sample.Must(s.ReadStructure(sample.Path("data", "crambin_1crn.pdb"))).(biolang.Table)
+	atoms := sample.Must(s.ReadStructure(sample.Path("data", "crambin_1crn.pdb")))
 	alphas := named(atoms, "CA")
 	fmt.Printf("1CRN %d residues %d atoms\n", len(alphas.Rows), len(atoms.Rows))
 
@@ -85,7 +85,7 @@ func main() {
 	}
 	fmt.Printf("residues with no surface %d\n", buried)
 
-	finer := sample.Must(s.ReadStructure(sample.Path("data", "crambin_3nir_part.cif"))).(biolang.Table)
-	fit := sample.Must(s.Superpose(alphas, named(finer, "CA"), map[string]any{"pair": "residue"})).(map[string]any)
+	finer := sample.Must(s.ReadStructure(sample.Path("data", "crambin_3nir_part.cif")))
+	fit := sample.Must(s.Superpose(alphas, named(finer, "CA"), map[string]any{"pair": "residue"}))
 	fmt.Printf("1CRN on 3NIR %v CA atoms RMSD %.3f\n", fit["pairs"], fit["rmsd"])
 }
