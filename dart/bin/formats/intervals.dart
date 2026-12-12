@@ -17,19 +17,19 @@ int width(BlTable t) =>
 void main() {
   final bl = openSession();
 
-  final peaks = bl.readBed(repo('data/chip_peaks.bed')) as BlTable;
-  final targets = bl.readBed(repo('data/target_regions.bed')) as BlTable;
+  final peaks = bl.readBed(repo('data/chip_peaks.bed'));
+  final targets = bl.readBed(repo('data/target_regions.bed'));
   print('peaks: ${peaks.length}');
   print('targets: ${targets.length}');
 
-  final hits = bl.bedIntersect(peaks, targets) as BlTable;
+  final hits = bl.bedIntersect(peaks, targets);
   print('overlapping pairs: ${hits.length}');
   for (final h in hits.toRecords()) {
     print('${h['name']} ${h['chrom']}:${h['overlap_start']}-${h['overlap_end']} ${h['overlap_length']}bp');
   }
   print('peaks overlapping a target: ${(bl.unique(hits.column('name')) as List).length}');
 
-  final merged = bl.bedMerge(peaks) as BlTable;
+  final merged = bl.bedMerge(peaks);
   print('merged peaks: ${merged.length}');
   print(merged.toRecords().map((m) => '${m['chrom']}:${m['start']}-${m['end']}').join(' '));
 
@@ -40,15 +40,15 @@ void main() {
   final deep = BlTable.fromRecords(
       depth.toRecords().where((r) => (r['depth'] as int) >= 2).toList());
   print('bases at depth >= 2: ${width(deep)}');
-  final inside = bl.bedIntersect(merged, bl.bedMerge(targets)) as BlTable;
+  final inside = bl.bedIntersect(merged, bl.bedMerge(targets));
   print('peak bases inside targets: ${bl.sum(inside.column('overlap_length'))}');
 
   print('nearest target:');
-  for (final c in (bl.bedClosest(peaks, targets) as BlTable).toRecords()) {
+  for (final c in bl.bedClosest(peaks, targets).toRecords()) {
     print('${c['name']} ${c['b_name'] ?? 'NA'} ${c['distance'] ?? 'NA'}');
   }
 
-  final features = bl.readGff(repo('data/gene_models.gff3')) as BlTable;
+  final features = bl.readGff(repo('data/gene_models.gff3'));
   final types = (bl.countBy(features, 'type') as List).cast<Map<String, Object?>>().toList()
     ..sort((a, b) => (a['key'] as String).compareTo(b['key'] as String));
   print('features by type: ${types.map((r) => '${r['key']} ${r['count']}').join(', ')}');
@@ -65,7 +65,7 @@ void main() {
           'gff_start': f['start'],
         }
   ];
-  final geneHits = bl.bedIntersect(BlTable.fromRecords(genes), peaks) as BlTable;
+  final geneHits = bl.bedIntersect(BlTable.fromRecords(genes), peaks);
   print('genes (GFF 1-based closed -> BED 0-based half-open):');
   for (final g in genes) {
     final n = geneHits.column('name').where((name) => name == g['name']).length;

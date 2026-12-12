@@ -10,6 +10,8 @@ import 'samples/formats_fastq.dart' as formats_fastq;
 import 'samples/formats_vcf.dart' as formats_vcf;
 import 'samples/formats_intervals.dart' as formats_intervals;
 import 'samples/formats_sam.dart' as formats_sam;
+import 'samples/formats_genbank_alignments.dart' as formats_genbank_alignments;
+import 'samples/formats_blast_protein.dart' as formats_blast_protein;
 import 'samples/tables_verbs.dart' as tables_verbs;
 import 'samples/tables_joins_pivot_missing.dart' as tables_joins_pivot_missing;
 import 'samples/stats_descriptive.dart' as stats_descriptive;
@@ -19,7 +21,11 @@ import 'samples/stats_multivariate.dart' as stats_multivariate;
 import 'samples/workflows_diff_expr.dart' as workflows_diff_expr;
 import 'samples/workflows_variant_annotation.dart' as workflows_variant_annotation;
 import 'samples/workflows_enrichment.dart' as workflows_enrichment;
+import 'samples/workflows_rnaseq_models.dart' as workflows_rnaseq_models;
+import 'samples/workflows_structures.dart' as workflows_structures;
+import 'samples/workflows_trees.dart' as workflows_trees;
 import 'samples/visualization_plots.dart' as visualization_plots;
+import 'samples/core_biolang_code.dart' as core_biolang_code;
 import 'samples/core_errors_sessions.dart' as core_errors_sessions;
 import 'samples/core_streams.dart' as core_streams;
 import 'samples/core_utilities.dart' as core_utilities;
@@ -38,6 +44,8 @@ final Map<String, String Function()> sampleRunners = {
   'formats/vcf': formats_vcf.run,
   'formats/intervals': formats_intervals.run,
   'formats/sam': formats_sam.run,
+  'formats/genbank_alignments': formats_genbank_alignments.run,
+  'formats/blast_protein': formats_blast_protein.run,
   'tables/verbs': tables_verbs.run,
   'tables/joins_pivot_missing': tables_joins_pivot_missing.run,
   'stats/descriptive': stats_descriptive.run,
@@ -47,10 +55,17 @@ final Map<String, String Function()> sampleRunners = {
   'workflows/diff_expr': workflows_diff_expr.run,
   'workflows/variant_annotation': workflows_variant_annotation.run,
   'workflows/enrichment': workflows_enrichment.run,
+  'workflows/rnaseq_models': workflows_rnaseq_models.run,
+  'workflows/structures': workflows_structures.run,
+  'workflows/trees': workflows_trees.run,
   'visualization/plots': visualization_plots.run,
+  'core/biolang_code': core_biolang_code.run,
   'core/errors_sessions': core_errors_sessions.run,
   'core/streams': core_streams.run,
   'core/utilities': core_utilities.run,
   'core/text_files': core_text_files.run,
   'singlecell/qc_normalize': singlecell_qc_normalize.run,
 };
+
+/// The sample left on the screen for the picture of an unattended run.
+const pictureSample = 'workflows/diff_expr';

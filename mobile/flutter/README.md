@@ -19,6 +19,10 @@ engine version, the ABI, how long a 1,000,000-element list and a
   mismatch or an error (a known mismatch is allowed), then the device check,
   then the app's own "Run all" button. Each result is printed as a line
   starting with `RESULT`.
+  The outputs of all samples are printed too, as JSON in `RESULT_JSON` lines,
+  which `../tools/check_results.py <log> --app flutter` reads. With
+  `--dart-define=PICTURE=true` the result of one sample then stays on the
+  screen for 30 seconds, for a picture.
 
 ## The BioLang package
 
@@ -41,7 +45,10 @@ library.
 
 ## Build and run
 
-Flutter 3.41 or later, the Android SDK and NDK.
+Flutter 3.47 or later, the Android SDK and NDK. The Android and iOS projects are
+those Flutter 3.50 creates (Android Gradle plugin 9.3.1, Kotlin 2.4.20, Gradle
+9.5). The app builds for Android with Flutter 3.47.0 and 3.50.3, and not with
+3.41, whose Gradle plugin is older; `material_ui` needs 3.47 too.
 
 ```sh
 python mobile/tools/port_samples.py           # once: the samples' data and expected outputs
@@ -76,12 +83,15 @@ hooks:
 ```
 
 Then `flutter test integration_test -d <simulator>`. The iOS app has not been
-run yet. The workflow in [../README.md](../README.md#on-an-ios-simulator-in-ci)
+run yet. The workflow in [../README.md](../README.md#on-simulators-and-emulators-in-ci)
 runs it.
 
 ## Results
 
-On the emulator `biolang_sdk_test` (Android 14, API 34, x86_64, ABI
+2026-12-13: all 31 samples pass on the emulator `biolang_sdk_test` in a debug
+build, see [../README.md](../README.md#results).
+
+Before that, with the first 25 samples: on the emulator `biolang_sdk_test` (Android 14, API 34, x86_64, ABI
 `android_x64`), engine from the branch engine-fixes, Dart SDK from sdk-fixes:
 `flutter test integration_test` (debug) and `flutter drive --profile` both
 pass all three tests: 25 of 25 samples pass, the device check is good, and the

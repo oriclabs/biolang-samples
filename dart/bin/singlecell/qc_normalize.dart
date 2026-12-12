@@ -25,10 +25,10 @@ void main() {
   final bl = openSession();
 
   final genes = File(repo('data/sc_genes.txt')).readAsLinesSync();
-  final cells = bl.readTsv(repo('data/sc_cells.tsv')) as BlTable;
+  final cells = bl.readTsv(repo('data/sc_cells.tsv'));
   final cellNames = cells.column('cell').cast<String>();
   final entries = [
-    for (final e in (bl.readTsv(repo('data/sc_counts.tsv')) as BlTable).toRecords())
+    for (final e in bl.readTsv(repo('data/sc_counts.tsv')).toRecords())
       {'row': cellNames.indexOf(e['cell'] as String), 'col': genes.indexOf(e['gene'] as String), 'val': e['count']}
   ];
   final nCells = cellNames.length, nGenes = genes.length;

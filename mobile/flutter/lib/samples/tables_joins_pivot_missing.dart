@@ -46,15 +46,14 @@ String run() {
   }
 
   // Long to wide: one column per sample. EGFR has no S2 row, so it gets NA.
-  final wide = bl.arrange(bl.pivotWider(expr, 'sample', 'tpm'), 'gene') as BlTable;
+  final wide = bl.arrange(bl.pivotWider(expr, 'sample', 'tpm'), 'gene');
   printed.writeln('pivot_wider sample/tpm: columns ${bl.colnames(wide)}');
   for (final r in wide.toRecords()) {
     printed.writeln('${r['gene']} ${na1(r['S1'])} ${na1(r['S2'])}');
   }
 
   // Wide back to long: every gene now has a row for every sample.
-  final long = bl.arrange(bl.pivotLonger(wide, ['S1', 'S2'], 'sample', 'tpm'), 'gene', ['sample'])
-      as BlTable;
+  final long = bl.arrange(bl.pivotLonger(wide, ['S1', 'S2'], 'sample', 'tpm'), 'gene', ['sample']);
   printed.writeln('pivot_longer S1, S2: rows ${bl.nrow(long)}');
   for (final r in long.toRecords()) {
     printed.writeln('${r['gene']} ${r['sample']} ${na1(r['tpm'])}');
@@ -65,7 +64,7 @@ String run() {
   printed.writeln('missing tpm $missing of ${bl.nrow(long)}');
   printed.writeln('mean tpm without missing ${fixed(bl.colMean(long, 'tpm'))}');
   printed.writeln('drop_null rows ${bl.nrow(bl.dropNull(long))}');
-  final filled = bl.fillNull(long, 0.0) as BlTable;
+  final filled = bl.fillNull(long, 0.0);
   final filledTpm = filled.column('tpm');
   printed.writeln('fill_null 0: sum tpm ${fixed(bl.sum(filledTpm))} '
       'missing ${filledTpm.where((x) => x == null).length}');

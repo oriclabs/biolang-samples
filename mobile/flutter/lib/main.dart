@@ -5,7 +5,7 @@
 // engine, the ABI, how long large values take to cross, and whether a
 // running eval can be interrupted.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'runner.dart';
 
@@ -16,10 +16,11 @@ class SamplesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'BioLang samples',
-        theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-        home: const SamplesPage(),
-      );
+    title: 'BioLang samples',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+    home: const SamplesPage(),
+  );
 }
 
 class SamplesPage extends StatefulWidget {
@@ -42,8 +43,10 @@ class _SamplesPageState extends State<SamplesPage> {
   @override
   void initState() {
     super.initState();
-    Samples.load().then((s) => setState(() => _samples = s),
-        onError: (Object e) => setState(() => _loadError = '$e'));
+    Samples.load().then(
+      (s) => setState(() => _samples = s),
+      onError: (Object e) => setState(() => _loadError = '$e'),
+    );
   }
 
   Future<void> _runAll() async {
@@ -91,7 +94,7 @@ class _SamplesPageState extends State<SamplesPage> {
     }
     final parts = [
       for (final s in Status.values)
-        if (counts[s] != null) '${counts[s]} ${statusText(s)}'
+        if (counts[s] != null) '${counts[s]} ${statusText(s)}',
     ];
     final total = _totalMicros == null
         ? ''
@@ -107,33 +110,38 @@ class _SamplesPageState extends State<SamplesPage> {
       body: _loadError != null
           ? Padding(padding: const EdgeInsets.all(16), child: Text(_loadError!))
           : samples == null
-              ? const Center(child: CircularProgressIndicator())
-              : ListView(
-                  children: [
-                    _deviceSection(),
-                    const Divider(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Row(children: [
-                        FilledButton(
-                          key: const Key('runAll'),
-                          onPressed: _busy ? null : _runAll,
-                          child: const Text('Run all'),
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              children: [
+                _deviceSection(),
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      FilledButton(
+                        key: const Key('runAll'),
+                        onPressed: _busy ? null : _runAll,
+                        child: const Text('Run all'),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _results.isEmpty
+                              ? '${samples.samples.length} samples'
+                              : _summary,
+                          key: const Key('summary'),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _results.isEmpty
-                                ? '${samples.samples.length} samples'
-                                : _summary,
-                            key: const Key('summary'),
-                          ),
-                        ),
-                      ]),
-                    ),
-                    for (final info in samples.samples) _sampleTile(info),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
+                for (final info in samples.samples) _sampleTile(info),
+              ],
+            ),
     );
   }
 
@@ -144,15 +152,20 @@ class _SamplesPageState extends State<SamplesPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Text('Device check', style: Theme.of(context).textTheme.titleMedium),
-            const Spacer(),
-            OutlinedButton(
-              key: const Key('check'),
-              onPressed: _checking ? null : _deviceCheck,
-              child: Text(_checking ? 'Checking...' : 'Check device'),
-            ),
-          ]),
+          Row(
+            children: [
+              Text(
+                'Device check',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const Spacer(),
+              OutlinedButton(
+                key: const Key('check'),
+                onPressed: _checking ? null : _deviceCheck,
+                child: Text(_checking ? 'Checking...' : 'Check device'),
+              ),
+            ],
+          ),
           if (check != null)
             for (final (label, value) in check.lines)
               Padding(
@@ -180,32 +193,37 @@ class _SamplesPageState extends State<SamplesPage> {
       ),
       leading: running
           ? const SizedBox(
-              width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
           : Icon(_icon(status), color: _colour(status)),
       onTap: r == null
           ? (_busy || running ? null : () => _runOne(info))
           : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => SampleDetailPage(result: r)),
+              MaterialPageRoute<void>(
+                builder: (_) => SampleDetailPage(result: r),
               ),
+            ),
       onLongPress: _busy || running ? null : () => _runOne(info),
     );
   }
 }
 
 IconData _icon(Status s) => switch (s) {
-      Status.pass || Status.passRounding => Icons.check_circle,
-      Status.knownMismatch => Icons.info,
-      Status.mismatch || Status.error => Icons.cancel,
-      Status.na => Icons.remove_circle_outline,
-      Status.notRun => Icons.radio_button_unchecked,
-    };
+  Status.pass || Status.passRounding => Icons.check_circle,
+  Status.knownMismatch => Icons.info,
+  Status.mismatch || Status.error => Icons.cancel,
+  Status.na => Icons.remove_circle_outline,
+  Status.notRun => Icons.radio_button_unchecked,
+};
 
 Color? _colour(Status s) => switch (s) {
-      Status.pass || Status.passRounding => Colors.green.shade700,
-      Status.knownMismatch => Colors.amber.shade800,
-      Status.mismatch || Status.error => Colors.red.shade700,
-      _ => null,
-    };
+  Status.pass || Status.passRounding => Colors.green.shade700,
+  Status.knownMismatch => Colors.amber.shade800,
+  Status.mismatch || Status.error => Colors.red.shade700,
+  _ => null,
+};
 
 /// One sample's result: its status and time, then its output and the
 /// expected output.
@@ -215,13 +233,23 @@ class SampleDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const mono = TextStyle(fontFamily: 'monospace', fontSize: 12);
+    // 'monospace' is Android's name; iOS has Menlo.
+    const mono = TextStyle(
+      fontFamily: 'monospace',
+      fontFamilyFallback: ['Menlo', 'Courier'],
+      fontSize: 12,
+    );
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(result.info.name),
-          bottom: const TabBar(tabs: [Tab(text: 'Output'), Tab(text: 'Expected')]),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'Output'),
+              Tab(text: 'Expected'),
+            ],
+          ),
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,21 +264,27 @@ class SampleDetailPage extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   if (result.note != null)
-                    Text(result.note!, maxLines: 8, overflow: TextOverflow.ellipsis),
+                    Text(
+                      result.note!,
+                      maxLines: 8,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),
             Expanded(
-              child: TabBarView(children: [
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: SelectableText(result.output, style: mono),
-                ),
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: SelectableText(result.expected, style: mono),
-                ),
-              ]),
+              child: TabBarView(
+                children: [
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.all(12),
+                    child: SelectableText(result.output, style: mono),
+                  ),
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.all(12),
+                    child: SelectableText(result.expected, style: mono),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

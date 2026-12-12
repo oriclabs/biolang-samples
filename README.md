@@ -27,7 +27,7 @@ The samples cover:
 - plots;
 - streams, text files, errors and sessions, and provenance.
 
-Three mobile apps run most of the samples on a phone: [Flutter](mobile/flutter/README.md)
+Three mobile apps run all the samples but one on a phone: [Flutter](mobile/flutter/README.md)
 (Dart), [.NET MAUI](mobile/maui/README.md) and [React Native](mobile/react-native/README.md)
 (JavaScript). See [BioLang on a phone](mobile/README.md).
 

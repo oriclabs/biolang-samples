@@ -21,14 +21,14 @@ String run() {
   final path = repo('data/assembly_contigs.fa');
 
   // read_fasta gives a table: id, description, seq (a Dna value), length.
-  final contigs = bl.readFasta(path) as BlTable;
+  final contigs = bl.readFasta(path);
   printed.writeln('records: ${contigs.length}');
   for (final c in contigs.toRecords()) {
     final n = (bl.baseCounts(c['seq']) as Map)['N'];
     printed.writeln('${c['id']} length=${c['length']} gc=${fixed(bl.gcContent(c['seq']))} n=$n');
   }
 
-  final stats = bl.fastaStats(path) as Map<String, Object?>;
+  final stats = bl.fastaStats(path);
   printed.writeln('total_bp: ${stats['total_bp']}');
   printed.writeln('min_length: ${stats['min_length']}');
   printed.writeln('max_length: ${stats['max_length']}');
@@ -39,7 +39,7 @@ String run() {
 
   final kept = contigs
       .toRecords()
-      .where((c) => (c['length'] as int) >= 300 && (bl.gcContent(c['seq']) as double) >= 0.45)
+      .where((c) => (c['length'] as int) >= 300 && bl.gcContent(c['seq']) >= 0.45)
       .toList();
   printed.writeln('filter: length >= 300 and gc >= 0.45');
   printed.writeln('kept: ${kept.length} [${kept.map((c) => c['id']).join(', ')}]');
@@ -47,7 +47,7 @@ String run() {
   final out = repo('out/dart/formats');
   Directory(out).createSync(recursive: true);
   bl.writeFasta(kept, '$out/filtered.fa');
-  printed.writeln('read back: ${(bl.readFasta('$out/filtered.fa') as BlTable).length}');
+  printed.writeln('read back: ${bl.readFasta('$out/filtered.fa').length}');
 
   bl.close();
   return printed.toString();

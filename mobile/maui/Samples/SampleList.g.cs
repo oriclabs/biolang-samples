@@ -16,6 +16,8 @@ public static class SampleList
         ("formats/vcf", Formats.Vcf.Run),
         ("formats/intervals", Formats.Intervals.Run),
         ("formats/sam", Formats.Sam.Run),
+        ("formats/genbank_alignments", Formats.GenbankAlignments.Run),
+        ("formats/blast_protein", Formats.BlastProtein.Run),
         ("tables/verbs", Tables.Verbs.Run),
         ("tables/joins_pivot_missing", Tables.JoinsPivotMissing.Run),
         ("stats/descriptive", Stats.Descriptive.Run),
@@ -25,11 +27,18 @@ public static class SampleList
         ("workflows/diff_expr", Workflows.DiffExpr.Run),
         ("workflows/variant_annotation", Workflows.VariantAnnotation.Run),
         ("workflows/enrichment", Workflows.Enrichment.Run),
+        ("workflows/rnaseq_models", Workflows.RnaseqModels.Run),
+        ("workflows/structures", Workflows.Structures.Run),
+        ("workflows/trees", Workflows.Trees.Run),
         ("visualization/plots", Visualization.Plots.Run),
+        ("core/biolang_code", Core.BiolangCode.Run),
         ("core/errors_sessions", Core.ErrorsSessions.Run),
         ("core/streams", Core.Streams.Run),
         ("core/utilities", Core.Utilities.Run),
         ("core/text_files", Core.TextFiles.Run),
         ("singlecell/qc_normalize", Singlecell.QcNormalize.Run),
     ];
+
+    /// <summary>The sample left on the screen for the picture of an unattended run.</summary>
+    public const string Picture = "workflows/diff_expr";
 }

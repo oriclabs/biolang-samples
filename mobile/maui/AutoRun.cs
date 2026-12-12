@@ -3,7 +3,8 @@ namespace BioLangMauiSamples;
 /// <summary>
 /// The test path: started with the auto-run argument, the app checks the
 /// device, runs every sample, writes one "RESULT ..." line for each to
-/// <see cref="ResultLog"/>, and ends with "RESULT done".
+/// <see cref="ResultLog"/> and all the outputs to biolang-results.json, leaves
+/// one sample's result on the screen, and ends with "RESULT done".
 ///
 /// Android: adb shell am start -n dev.biolang.mauisamples/dev.biolang.mauisamples.MainActivity --ez autorun true
 ///          then adb logcat -s BioLangSamples

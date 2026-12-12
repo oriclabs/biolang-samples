@@ -7,7 +7,7 @@ import 'package:biolang_samples/samples.dart';
 void main() {
   final bl = openSession();
 
-  final counts = bl.readTsv(repo('data/de_counts.tsv')) as BlTable;
+  final counts = bl.readTsv(repo('data/de_counts.tsv'));
   final samples = counts.columns.where((c) => c != 'gene').toList();
 
   // Counts per million, in Dart: each count over its sample's total, times
@@ -22,7 +22,7 @@ void main() {
 
   // Groups: 0 = control, 1 = treated, one label per sample column.
   final groups = [for (final s in samples) s.startsWith('treat') ? 1 : 0];
-  final results = (bl.diffExpr(cpm, groups) as BlTable).toRecords()
+  final results = bl.diffExpr(cpm, groups).toRecords()
     ..sort((a, b) {
       final c = (a['padj'] as double).compareTo(b['padj'] as double);
       return c != 0 ? c : (a['gene'] as String).compareTo(b['gene'] as String);

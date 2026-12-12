@@ -8,16 +8,26 @@
 // that every platform shows, is allowed). Then the device check: values
 // cross correctly and a running eval can be interrupted. Finally the app's
 // own "Run all" button. The results are printed as lines starting with
-// "RESULT", so they can be read from the test's output.
+// "RESULT", so they can be read from the test's output, and all the outputs as
+// JSON in RESULT_JSON lines, for mobile/tools/check_results.py to judge.
+//
+// With --dart-define=PICTURE=true, one sample's result then stays on the screen
+// for 30 seconds after "RESULT shown", for a picture of it.
+
+import 'dart:convert';
 
 import 'package:biolang_mobile_samples/main.dart';
 import 'package:biolang_mobile_samples/runner.dart';
-import 'package:flutter/material.dart';
+import 'package:biolang_mobile_samples/sample_list.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _holdForPicture = bool.fromEnvironment('PICTURE');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final results = <SampleResult>[];
 
   testWidgets('every bundled sample matches its expected output', (tester) async {
     await tester.runAsync(() async {
@@ -26,6 +36,7 @@ void main() {
       var total = 0;
       for (final info in samples.samples) {
         final r = await samples.run(info);
+        results.add(r);
         total += r.micros;
         // ignore: avoid_print
         print('RESULT ${info.name.padRight(30)} ${statusText(r.status).padRight(21)} '
@@ -48,6 +59,7 @@ void main() {
         // ignore: avoid_print
         print('RESULT $label: $value');
       }
+      _printJson(results, check);
       expect(check.ok, isTrue, reason: check.lines.join('\n'));
     });
   });
@@ -62,6 +74,50 @@ void main() {
     // ignore: avoid_print
     print('RESULT app: ${_summary(tester)}');
   });
+
+  testWidgets('one result on the screen', (tester) async {
+    final result = results.firstWhere((r) => r.info.name == pictureSample);
+    await tester.pumpWidget(MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+        home: SampleDetailPage(result: result)));
+    await tester.pumpAndSettle();
+    expect(find.text(result.output), findsOneWidget);
+    // ignore: avoid_print
+    print('RESULT shown $pictureSample');
+    if (_holdForPicture) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 30)));
+    }
+  });
+}
+
+void _printJson(List<SampleResult> results, DeviceCheck check) {
+  final engine = check.lines.firstWhere((l) => l.$1 == 'engine').$2;
+  final text = base64.encode(utf8.encode(jsonEncode({
+    'date': DateTime.now().toUtc().toIso8601String(),
+    'engine': engine,
+    'device_check': {
+      'ok': check.ok,
+      'lines': [for (final (label, value) in check.lines) [label, value]],
+    },
+    'samples': [
+      for (final r in results)
+        {
+          'name': r.info.name,
+          'ms': r.micros / 1000,
+          'output': r.output,
+          'error': r.status == Status.error ? r.note ?? '' : null,
+        }
+    ],
+  })));
+  // Short lines: the log of a phone cuts long ones.
+  const size = 800;
+  final parts = (text.length / size).ceil();
+  for (var i = 0; i < parts; i++) {
+    final end = (i + 1) * size;
+    // ignore: avoid_print
+    print('RESULT_JSON ${i + 1}/$parts ${text.substring(i * size, end < text.length ? end : text.length)}');
+  }
 }
 
 String _summary(WidgetTester tester) {

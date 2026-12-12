@@ -5,6 +5,7 @@
 // and functions loaded from a .bl file into a session.
 // Every call that fails throws a BioLangException; each session has its own
 // variables and functions, so a name set in one is not seen by another.
+// core/biolang_code shows how to send data to BioLang code and get it back.
 
 import 'dart:io';
 

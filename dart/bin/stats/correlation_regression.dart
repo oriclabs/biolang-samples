@@ -17,19 +17,19 @@ void main() {
   final n = dose.length;
 
   // cor gives the coefficient; its test statistic is r * sqrt((n - 2) / (1 - r^2)).
-  final r = bl.cor(dose, response) as double;
+  final r = bl.cor(dose, response);
   final t = r * math.sqrt((n - 2) / (1 - r * r));
-  final pPearson = 2 * (bl.pt(-t.abs(), n - 2) as double);
+  final pPearson = 2 * bl.pt(-t.abs(), n - 2);
   print('pearson r=${fixed(r)} t=${fixed(t)} p=${sci(pPearson)}');
 
-  final rho = bl.spearman(dose, response) as Map<String, Object?>;
+  final rho = bl.spearman(dose, response);
   print('spearman rho=${fixed(rho['coefficient'])} p=${sci(rho['p_value'])}');
-  final tau = bl.kendall(dose, response) as Map<String, Object?>;
+  final tau = bl.kendall(dose, response);
   print('kendall tau=${fixed(tau['coefficient'])} p=${sci(tau['p_value'])}');
   print('pearson age r=${fixed(bl.cor(age, response))}');
 
   // Simple linear regression: lm(x, y).
-  final fit = bl.lm(dose, response) as Map<String, Object?>;
+  final fit = bl.lm(dose, response);
   print('lm response ~ dose slope=${fixed(fit['slope'])} intercept=${fixed(fit['intercept'])} '
       'r2=${fixed(fit['r_squared'])} se_slope=${fixed(fit['std_error'])} p_slope=${sci(fit['p_value'])}');
 
@@ -37,7 +37,7 @@ void main() {
   final samples = BlTable(['dose', 'age', 'response'], [
     for (var i = 0; i < n; i++) [dose[i], age[i], response[i]]
   ]);
-  final multi = bl.lm('response ~ dose + age', samples) as Map<String, Object?>;
+  final multi = bl.lm('response ~ dose + age', samples);
   final coefficients = multi['coefficients'] as List;
   final errors = multi['std_errors'] as List;
   final pValues = multi['p_values'] as List;

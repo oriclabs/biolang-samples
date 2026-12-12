@@ -18,6 +18,7 @@ import {
   type SampleResult,
   deviceCheck,
   log,
+  picture,
   prepare,
   resultLine,
   runSample,
@@ -44,7 +45,7 @@ function summarise(results: SampleResult[], totalMs: number | null): string {
   return `${results.length} of ${samples.length} run${total}: ${parts}`;
 }
 
-export default function App({ cacheDir, abi, autorun }: LaunchProps) {
+export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps) {
   const [root, setRoot] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [results, setResults] = useState<Results>({});
@@ -87,6 +88,10 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
     }
   }, [abi]);
 
+  // Called when the detail screen has been laid out (see the auto-run).
+  const drawn = useRef<(() => void) | null>(null);
+  const onDrawn = useCallback(() => drawn.current?.(), []);
+
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
@@ -101,12 +106,22 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
       for (const r of done) log(resultLine(r));
       log(`RESULT summary: ${summarise(done, total)}`);
       log(verdict(done, device));
-      await writeResults(folder);
+      const last = picture(done);
+      if (last !== null) {
+        // One sample's result stays on the screen, for a picture of it.
+        await new Promise<void>((resolve) => {
+          drawn.current = () => setTimeout(resolve, 500);
+          setShown(last);
+        });
+        log(`RESULT shown ${last.info.name}`);
+      }
+      await writeResults(resultsDir, done, device);
+      log('RESULT saved');
     })().catch((e) => {
       setFailed(String(e));
       log(`BIOLANG_SAMPLES FAIL the app: ${String(e)}`);
     });
-  }, [autorun, cacheDir, checkDevice, runAll]);
+  }, [autorun, cacheDir, resultsDir, checkDevice, runAll]);
 
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -117,7 +132,7 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
     return () => back.remove();
   }, [shown]);
 
-  if (shown !== null) return <Detail result={shown} close={() => setShown(null)} />;
+  if (shown !== null) return <Detail result={shown} close={() => setShown(null)} drawn={onDrawn} />;
 
   const done = Object.values(results);
   const idle = root !== null && running === null;
@@ -166,7 +181,7 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
 }
 
 /** One sample's result: its status and time, then its output and the expected output. */
-function Detail({ result, close }: { result: SampleResult; close: () => void }) {
+function Detail({ result, close, drawn }: { result: SampleResult; close: () => void; drawn: () => void }) {
   const [expected, setExpected] = useState(false);
   return (
     <View style={styles.screen}>
@@ -179,10 +194,10 @@ function Detail({ result, close }: { result: SampleResult; close: () => void }) 
         <Text style={{ color: COLOURS[result.status] }}>{result.status} · {result.ms.toFixed(1)} ms</Text>
         {result.note !== null && <Text style={styles.small}>{result.note}</Text>}
         <View style={[styles.row, styles.left]}>
-          <Button label="Output" id="output" enabled={expected} press={() => setExpected(false)} />
-          <Button label="Expected" id="expected" enabled={!expected} press={() => setExpected(true)} />
+          <Choice label="Output" id="output" selected={!expected} press={() => setExpected(false)} />
+          <Choice label="Expected" id="expected" selected={expected} press={() => setExpected(true)} />
         </View>
-        <Text selectable style={styles.mono}>{expected ? result.expected : result.output}</Text>
+        <Text selectable style={styles.mono} onLayout={drawn}>{expected ? result.expected : result.output}</Text>
       </ScrollView>
     </View>
   );
@@ -201,6 +216,20 @@ function Button({ label, id, enabled, press }: { label: string; id: string; enab
   );
 }
 
+/** One of a few, of which the selected one is filled and the others only outlined. */
+function Choice({ label, id, selected, press }: { label: string; id: string; selected: boolean; press: () => void }) {
+  return (
+    <Pressable
+      testID={id}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={[styles.button, !selected && styles.outlined]}
+      onPress={press}>
+      <Text style={[styles.buttonText, !selected && styles.outlinedText]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' },
   page: { paddingTop: 56, paddingBottom: 48, paddingHorizontal: 16 },
@@ -214,7 +243,9 @@ const styles = StyleSheet.create({
   name: { fontSize: 15, color: '#1f2328' },
   small: { fontSize: 13, color: '#57606a' },
   mono: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 12, color: '#1f2328' },
-  button: { backgroundColor: '#1f6f6b', borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8 },
+  button: { backgroundColor: '#1f6f6b', borderWidth: 1, borderColor: '#1f6f6b', borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8 },
   disabled: { opacity: 0.4 },
   buttonText: { color: '#fff', fontSize: 14 },
+  outlined: { backgroundColor: '#fff' },
+  outlinedText: { color: '#1f6f6b' },
 });

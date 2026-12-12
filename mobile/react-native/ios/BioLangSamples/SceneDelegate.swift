@@ -54,6 +54,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     return [
       "cacheDir": caches.path,
+      "resultsDir": caches.appendingPathComponent("biolang_samples").path,
       "abi": abi,
       "autorun": ProcessInfo.processInfo.arguments.contains("--autorun"),
     ]

@@ -10,6 +10,8 @@ import { run as formats_fastq } from './samples/formats_fastq';
 import { run as formats_vcf } from './samples/formats_vcf';
 import { run as formats_intervals } from './samples/formats_intervals';
 import { run as formats_sam } from './samples/formats_sam';
+import { run as formats_genbank_alignments } from './samples/formats_genbank_alignments';
+import { run as formats_blast_protein } from './samples/formats_blast_protein';
 import { run as tables_verbs } from './samples/tables_verbs';
 import { run as tables_joins_pivot_missing } from './samples/tables_joins_pivot_missing';
 import { run as stats_descriptive } from './samples/stats_descriptive';
@@ -19,7 +21,11 @@ import { run as stats_multivariate } from './samples/stats_multivariate';
 import { run as workflows_diff_expr } from './samples/workflows_diff_expr';
 import { run as workflows_variant_annotation } from './samples/workflows_variant_annotation';
 import { run as workflows_enrichment } from './samples/workflows_enrichment';
+import { run as workflows_rnaseq_models } from './samples/workflows_rnaseq_models';
+import { run as workflows_structures } from './samples/workflows_structures';
+import { run as workflows_trees } from './samples/workflows_trees';
 import { run as visualization_plots } from './samples/visualization_plots';
+import { run as core_biolang_code } from './samples/core_biolang_code';
 import { run as core_errors_sessions } from './samples/core_errors_sessions';
 import { run as core_streams } from './samples/core_streams';
 import { run as core_utilities } from './samples/core_utilities';
@@ -38,6 +44,8 @@ export const sampleRunners: Record<string, () => Promise<string>> = {
   'formats/vcf': formats_vcf,
   'formats/intervals': formats_intervals,
   'formats/sam': formats_sam,
+  'formats/genbank_alignments': formats_genbank_alignments,
+  'formats/blast_protein': formats_blast_protein,
   'tables/verbs': tables_verbs,
   'tables/joins_pivot_missing': tables_joins_pivot_missing,
   'stats/descriptive': stats_descriptive,
@@ -47,10 +55,17 @@ export const sampleRunners: Record<string, () => Promise<string>> = {
   'workflows/diff_expr': workflows_diff_expr,
   'workflows/variant_annotation': workflows_variant_annotation,
   'workflows/enrichment': workflows_enrichment,
+  'workflows/rnaseq_models': workflows_rnaseq_models,
+  'workflows/structures': workflows_structures,
+  'workflows/trees': workflows_trees,
   'visualization/plots': visualization_plots,
+  'core/biolang_code': core_biolang_code,
   'core/errors_sessions': core_errors_sessions,
   'core/streams': core_streams,
   'core/utilities': core_utilities,
   'core/text_files': core_text_files,
   'singlecell/qc_normalize': singlecell_qc_normalize,
 };
+
+/** The sample left on the screen for the picture of an unattended run. */
+export const pictureSample = 'workflows/diff_expr';

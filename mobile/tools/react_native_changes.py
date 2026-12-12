@@ -78,6 +78,68 @@ console.log(`read back: ${bl.readFasta(`${out}/filtered.fa`).length}`);
          "const scores = bl.parseQual(firstRead.quality);"),
         ("// fastq_stats takes the file's text, read here by Node.", "// fastq_stats takes the file's text."),
     ],
+    "formats/genbank_alignments": [
+        ("""//
+// WebAssembly cannot write files, so genbankText() and alignmentText() give the
+// text that write_genbank and write_alignment would write, and it is read back
+// as text. conservation_scores is not in the WebAssembly build either: the
+// columns are compared in JavaScript.
+""", """//
+// genbankText() and alignmentText() give the text that write_genbank and
+// write_alignment would write, and it is read back as text.
+"""),
+        ("""let alike = 0;
+for (let i = 0; i < aln.length; i++) {
+  const bases = new Set(aln.sequences.map((s) => s[i]).filter((c) => c !== "-"));
+  if (bases.size === 1) alike++;
+}
+""", "const alike = bl.conservationScores(aln).filter((score) => score === 1).length;\n"),
+    ],
+    "workflows/trees": [
+        ("""//
+// distance_matrix is not in the WebAssembly build, so Kimura's formula is
+// written out here and the matrix goes to neighborJoining().
+""", ""),
+        ("import { BioLang, BioMatrixValue }", "import { BioLang }"),
+        ("""/** Kimura's distance: transitions (A-G, C-T) and transversions apart. */
+function k80(a, b) {
+  const purine = (base) => "AG".includes(base);
+  const differ = [...a].map((x, i) => [x, b[i]]).filter(([x, y]) => x !== y);
+  const transitions = differ.filter(([x, y]) => purine(x) === purine(y)).length;
+  const p = transitions / a.length;
+  const q = (differ.length - transitions) / a.length;
+  return -0.5 * Math.log((1 - 2 * p - q) * Math.sqrt(1 - 2 * q));
+}
+
+""", ""),
+        ("""const distances = new BioMatrixValue({
+  nrow: genes.n_seqs,
+  ncol: genes.n_seqs,
+  data: Float64Array.from(genes.sequences.flatMap((a) => genes.sequences.map((b) => (a === b ? 0 : k80(a, b))))),
+  rowNames: genes.names,
+  columnNames: genes.names,
+});
+""", 'const distances = bl.distanceMatrix(genes, { model: "k80" });\n'),
+    ],
+    "core/biolang_code": [
+        ("reads its fields with field(), passes it back to code or\n//    to a builtin, and lets go of it with dispose().",
+         "reads its `fields`, passes it back to code or to a\n//    builtin, and lets go of it with release()."),
+        ("v.dispose();", "bl.release(v);"),
+        ("""//    each tissue. With methods, every step sends the table over again, and
+//    the engine calls back into JavaScript for every row. The pipeline gets
+//    the table once and calls nothing.
+""", """//    each tissue. With methods, the steps that take a function are
+//    JavaScript's own, and every step sends the table over again. The pipeline
+//    gets it once.
+"""),
+        ("""function byMethods(table) {
+  const kept = bl.mutate(bl.filter(table, (g) => g.count > 20), "per_kb", (g) => g.count / g.length_kb);
+  const groups = bl.groupBy(kept, "tissue");
+""", """function byMethods(table) {
+  const kept = table.toRows().filter((g) => g.count > 20).map((g) => ({ ...g, per_kb: g.count / g.length_kb }));
+  const groups = bl.groupBy(bl.table(kept), "tissue");
+"""),
+    ],
     "formats/vcf": [
         ("""// read_vcf returns a list of Variants, which stays in the engine as one
 // handle: it goes back to builtins as it is, and to_table() gives its rows.

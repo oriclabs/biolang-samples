@@ -13,7 +13,7 @@ import {
 
 import assets from '../assets/samples.json';
 import { compareOutputs } from './compare';
-import { sampleRunners } from './sampleList.g';
+import { pictureSample, sampleRunners } from './sampleList.g';
 import { setSampleRoot } from './support';
 
 /** One bundled sample, from assets/samples.json. */
@@ -43,6 +43,8 @@ export interface SampleResult {
 export interface LaunchProps {
   /** The app's cache folder: a real path, which BioLang opens files by. */
   cacheDir: string;
+  /** Where the auto-run's files go: a folder that adb or simctl can read. */
+  resultsDir: string;
   /** The ABI the app runs as, such as x86_64. */
   abi: string;
   /** True when the app was started to run everything by itself, as CI does. */
@@ -177,11 +179,27 @@ export function log(line: string): void {
   console.warn(line);
 }
 
-/** Saves the lines logged so far as results.txt in `root`. */
-export async function writeResults(root: string): Promise<void> {
+/** The result left on the screen at the end of an auto-run, for a picture of it. */
+export const picture = (results: SampleResult[]) => results.find((r) => r.info.name === pictureSample) ?? null;
+
+/**
+ * Saves in `folder` the outputs of all samples as biolang-results.json, for
+ * mobile/tools/check_results.py to judge, then the lines logged so far as
+ * results.txt, which says that the run is over.
+ */
+export async function writeResults(folder: string, results: SampleResult[], check: DeviceCheck): Promise<void> {
   const bl = await BioLang.create();
   try {
-    bl.writeText(`${root}/results.txt`, `${logged.join('\n')}\n`);
+    bl.mkdir(folder);
+    bl.writeText(`${folder}/biolang-results.json`, JSON.stringify({
+      date: new Date().toISOString(),
+      engine: version(),
+      device_check: check,
+      samples: results.map((r) => ({
+        name: r.info.name, ms: r.ms, output: r.output, error: r.status === 'error' ? r.note ?? '' : null,
+      })),
+    }));
+    bl.writeText(`${folder}/results.txt`, `${logged.join('\n')}\n`);
   } finally {
     bl.dispose();
   }

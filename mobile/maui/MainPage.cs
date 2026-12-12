@@ -5,6 +5,7 @@
 // reports the engine, the architecture, how long large values take to cross,
 // and whether a running eval can be interrupted.
 using System.Diagnostics;
+using BioLangSamples;
 
 namespace BioLangMauiSamples;
 
@@ -19,6 +20,7 @@ public sealed class MainPage : ContentPage
     readonly VerticalStackLayout _checkLines = new() { Spacing = 2 };
     readonly VerticalStackLayout _list = new();
     bool _busy;
+    static bool _autoRunStarted;
 
     public MainPage()
     {
@@ -62,7 +64,11 @@ public sealed class MainPage : ContentPage
         foreach (var info in _samples.Samples) _list.Add(Row(info));
         _summary.Text = $"{_samples.Samples.Count} samples";
         _runAll.IsEnabled = true;
-        if (AutoRun.Requested) await AutoRunAll();
+        if (AutoRun.Requested && !_autoRunStarted)
+        {
+            _autoRunStarted = true;
+            await AutoRunAll();
+        }
     }
 
     View Row(SampleInfo info)
@@ -133,7 +139,7 @@ public sealed class MainPage : ContentPage
         return total;
     }
 
-    async Task Check()
+    async Task<(List<(string Label, string Value)> Lines, bool Ok)> Check()
     {
         _check.IsEnabled = false;
         _check.Text = "Checking...";
@@ -147,6 +153,7 @@ public sealed class MainPage : ContentPage
         if (AutoRun.Requested) ResultLog.Write($"RESULT device check {(ok ? "ok" : "FAILED")}");
         _check.Text = "Check device";
         _check.IsEnabled = true;
+        return (lines, ok);
     }
 
     async Task AutoRunAll()
@@ -154,9 +161,21 @@ public sealed class MainPage : ContentPage
         ResultLog.Write("RESULT start");
         try
         {
-            await Check();
+            var (lines, ok) = await Check();
             await RunAll();
             ResultLog.Write("RESULT summary: " + _summary.Text);
+            var json = AutoRun.ResultsPath is { } log ? Path.ChangeExtension(log, ".json") : Path.Combine(ResultLog.Folder, "biolang-results.json");
+            ResultLog.WriteJson(json, _results.Values, lines, ok);
+            if (AutoRun.ResultsPath is null && _results.TryGetValue(SampleList.Picture, out var picture))
+            {
+                // One sample's result stays on the screen, for a picture of it.
+                var page = new DetailPage(picture);
+                // In the window there is now: Android may have replaced this page's.
+                var window = Application.Current?.Windows.LastOrDefault();
+                await (window?.Page?.Navigation ?? Navigation).PushAsync(page, false);
+                await page.Drawn;
+                ResultLog.Write("RESULT shown " + SampleList.Picture);
+            }
         }
         catch (Exception e)
         {
@@ -174,16 +193,38 @@ public sealed class MainPage : ContentPage
 /// <summary>One sample's result: its status and time, then its output and the expected output.</summary>
 public sealed class DetailPage : ContentPage
 {
+    static readonly Color Teal = Color.FromArgb("#1F6F6B");
+    readonly TaskCompletionSource _drawn = new();
+
+    /// <summary>Done when the output has its place on the screen and a frame has passed.</summary>
+    public Task Drawn => _drawn.Task;
+
     public DetailPage(SampleResult r)
     {
         Title = r.Info.Name;
         var output = Mono(r.Output);
         var expected = Mono(r.Expected);
-        expected.IsVisible = false;
+        output.SizeChanged += (_, _) =>
+        {
+            if (output.Height > 0) Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () => _drawn.TrySetResult());
+        };
         var showOutput = new Button { Text = "Output" };
         var showExpected = new Button { Text = "Expected" };
-        showOutput.Clicked += (_, _) => { output.IsVisible = true; expected.IsVisible = false; };
-        showExpected.Clicked += (_, _) => { output.IsVisible = false; expected.IsVisible = true; };
+        // The one that is shown is filled, the other only outlined.
+        void Show(bool isOutput)
+        {
+            output.IsVisible = isOutput;
+            expected.IsVisible = !isOutput;
+            foreach (var (button, selected) in new[] { (showOutput, isOutput), (showExpected, !isOutput) })
+            {
+                button.BackgroundColor = selected ? Teal : Colors.White;
+                button.TextColor = selected ? Colors.White : Teal;
+                SemanticProperties.SetDescription(button, button.Text + (selected ? ", selected" : ""));
+            }
+        }
+        showOutput.Clicked += (_, _) => Show(true);
+        showExpected.Clicked += (_, _) => Show(false);
+        Show(true);
         Content = new ScrollView
         {
             Content = new VerticalStackLayout

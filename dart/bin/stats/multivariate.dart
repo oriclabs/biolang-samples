@@ -41,7 +41,7 @@ void main() {
     3.1, 3.0, 0.4,
     2.3, 2.7, 1.1,
   ]);
-  final pc = bl.pca(expr, 2) as Map<String, Object?>;
+  final pc = bl.pca(expr, 2);
   print('pca explained_variance_ratio ${fmtRow(pc['explained_variance_ratio'] as List)}');
   // components: one row of loadings per component; transformed: sample scores.
   final components = pc['components'] as Matrix;
@@ -62,7 +62,7 @@ void main() {
     [1.0, 1.2], [0.8, 1.5], [1.3, 0.9], [1.1, 1.1], //
     [5.0, 5.2], [5.4, 4.8], [4.7, 5.1], [5.2, 5.5],
   ];
-  final km = bl.kmeans(points, 2) as Map<String, Object?>;
+  final km = bl.kmeans(points, 2);
   final centroids = (km['centroids'] as BlTable).toRecords();
   final clusters = (km['clusters'] as List).cast<int>();
   // Number the clusters 1, 2 in order of the centroid's first coordinate.

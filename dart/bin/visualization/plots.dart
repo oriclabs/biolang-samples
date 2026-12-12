@@ -21,9 +21,9 @@ void main() {
   Directory(out).createSync(recursive: true);
 
   // Histogram of read lengths.
-  final lengths = (bl.readFastq(repo('data/reads.fastq')) as BlTable).column('length');
+  final lengths = bl.readFastq(repo('data/reads.fastq')).column('length');
   final breaks = [for (var b = 60; b <= 100; b += 5) b];
-  final hist = bl.histogramData(lengths, {'breaks': breaks, 'closed': 'left'}) as Map<String, Object?>;
+  final hist = bl.histogramData(lengths, {'breaks': breaks, 'closed': 'left'});
   print('histogram read length n ${hist['n_included']}');
   // The bins, groups and outliers come back as tables.
   for (final b in (hist['bins'] as BlTable).toRecords()) {
@@ -32,12 +32,12 @@ void main() {
   bl.saveSvg(bl.histogram(lengths, {'breaks': breaks, 'title': 'Read length'}), '$out/histogram.svg');
 
   // Box plots of response by group.
-  final points = bl.readTsv(repo('data/plot_points.tsv')) as BlTable;
+  final points = bl.readTsv(repo('data/plot_points.tsv'));
   final rows = points.toRecords();
   final groups = rows.map((r) => r['group'] as String).toSet().toList()..sort();
   for (final g in groups) {
     final values = [for (final r in rows) if (r['group'] == g) r['response']];
-    final box = bl.boxplotData(values, {'method': 'type7', 'coef': 1.5}) as Map<String, Object?>;
+    final box = bl.boxplotData(values, {'method': 'type7', 'coef': 1.5});
     final s = (box['groups'] as BlTable).toRecords()[0];
     final outliers = (box['outliers'] as BlTable).column('value');
     print('box $g n ${s['n']} q1 ${fixed(s['q1'])} median ${fixed(s['median'])} q3 ${fixed(s['q3'])} '
@@ -56,7 +56,7 @@ void main() {
   // Scatter plot with a least-squares line.
   final dose = points.column('dose');
   final response = points.column('response');
-  final fit = bl.lm(dose, response) as Map<String, Object?>;
+  final fit = bl.lm(dose, response);
   print('fit response ~ dose slope ${fixed(fit['slope'])} intercept ${fixed(fit['intercept'])} '
       'r_squared ${fixed(fit['r_squared'])}');
   bl.saveSvg(
@@ -70,7 +70,7 @@ void main() {
       '$out/scatter.svg');
 
   // Heatmap of row z-scores of log2(CPM + 1). CPM and log2 are done in Dart.
-  final counts = bl.readTsv(repo('data/de_counts.tsv')) as BlTable;
+  final counts = bl.readTsv(repo('data/de_counts.tsv'));
   final samples = counts.columns.where((c) => c != 'gene').toList();
   final totals = {
     for (final s in samples) s: counts.column(s).fold<int>(0, (a, x) => a + (x as int))

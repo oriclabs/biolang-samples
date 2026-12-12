@@ -4,12 +4,17 @@
 #
 #   ios-autorun.sh <udid> <app> <bundle id> <file in the data container> <text that ends it> <copy to>
 #
+# <copy to> is a folder: log.txt, biolang-results.json (from the same folder as
+# the file) and screen.png, a picture of the sample the app left on the screen.
+#
 # The file is read rather than the simulator's log, which drops lines. If it
 # does not come within 10 minutes, or the app stops, the app's log and crash
 # report are shown.
 set -euo pipefail
 udid=$1 app=$2 id=$3 file=$4 last=$5 out=$6
 process=$(basename "$app" .app)
+here=$(dirname "$0")
+mkdir -p "$out"
 
 xcrun simctl install "$udid" "$app"
 xcrun simctl launch "$udid" "$id" --autorun
@@ -19,8 +24,11 @@ gone=0
 for _ in $(seq 1 120); do
   sleep 5
   if grep -q "$last" "$data/$file" 2> /dev/null; then
-    cp "$data/$file" "$out"
-    cat "$out"
+    cp "$data/$file" "$out/log.txt"
+    cat "$out/log.txt"
+    cp "$data/$(dirname "$file")/biolang-results.json" "$out/"
+    # A picture never decides whether the run passed.
+    bash "$here/ios-picture.sh" "$udid" "$out/screen.png" || echo "::warning::no picture of the screen"
     exit 0
   fi
   # Into a variable first: with pipefail, a grep that stops reading early
@@ -33,8 +41,8 @@ done
 echo "::error::$id did not finish its run"
 if [ -f "$data/$file" ]; then
   echo "What it wrote:"
-  cp "$data/$file" "$out"
-  cat "$out"
+  cp "$data/$file" "$out/log.txt"
+  cat "$out/log.txt"
 fi
 echo "Its log:"
 xcrun simctl spawn "$udid" log show --last 15m --info --style compact --predicate "process == \"$process\"" 2> /dev/null | tail -150 || true

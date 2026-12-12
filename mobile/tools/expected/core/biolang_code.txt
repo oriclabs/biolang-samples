@@ -1,0 +1,37 @@
+1. run BioLang code
+gc content of GGCCATTA 0.5
+2. send data in
+count Int
+ratio Float
+name Str, 25 characters
+scores List
+gene Record
+missing Nil
+genes Table
+3. get data out
+number 5.3667
+text TP53
+list [4.8, 5.1, 6.2]
+record TP53 7687551
+missing true
+table 5 rows, first TP53 120
+4. define a BioLang function once
+reads_per_kb(120, 2.5) 48.0000
+5. wrap it in a function
+TP53 48.0000
+MYC 30.0000
+EGFR 75.0000
+KRAS 64.0000
+BRCA1 2.1127
+6. values that stay in the engine
+variant chr1 150 snp true transition true
+interval tree GENE_A
+7. an error in the code
+caught: true
+8. one job, two ways
+methods
+normal 2 47.0000
+tumor 2 61.5000
+pipeline
+normal 2 47.0000
+tumor 2 61.5000

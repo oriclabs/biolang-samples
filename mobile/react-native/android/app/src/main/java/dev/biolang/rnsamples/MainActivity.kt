@@ -19,6 +19,8 @@ class MainActivity : ReactActivity() {
         override fun getLaunchOptions(): Bundle =
             Bundle().apply {
               putString("cacheDir", cacheDir.path)
+              // A folder adb can read; the cache folder is the app's alone.
+              putString("resultsDir", (getExternalFilesDir(null) ?: cacheDir).path)
               // The folder the app's libraries were installed in is named for it.
               putString("abi", File(applicationInfo.nativeLibraryDir).name)
               putBoolean("autorun", intent?.getBooleanExtra("autorun", false) ?: false)

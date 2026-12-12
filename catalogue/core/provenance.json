@@ -34,5 +34,6 @@
       ]
     }
   },
-  "failing": {}
+  "failing": {},
+  "phone": "Left out of the phone apps: what it shows is a record of a desktop run and a checkpoint to resume after a crash, and it has no expected output to check against."
 }

@@ -4,11 +4,14 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  # Flutter's Material widgets, a package of their own since Flutter 3.47.
+  material_ui: ^1.1.0
   # The Dart SDK from a BioLang checkout next to this repository
   # (../biolang beside ../biolang-samples), the way sdk/dart/flutter_example
   # uses it. A pubspec_overrides.yaml can point it elsewhere.
