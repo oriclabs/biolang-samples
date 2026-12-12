@@ -158,8 +158,11 @@ good. Android: the emulator `biolang_sdk_test`, Android 14 (API 34, x86_64,
 | singlecell/qc_normalize | 33 ms | 71 ms | 28 ms | 18 ms |
 | **all 31** | **1.3 s** | **1.5 s** | **1.2 s** | **0.6 s** |
 
-The apps have not been run here on iOS or on an ARM phone. The workflow above
-runs the iOS ones on a simulator.
+On iOS, the workflow above ran the MAUI and React Native apps on an iPhone 17
+Pro simulator (iOS 26.4) on 2026-12-12
+([run](https://github.com/oriclabs/biolang-samples/actions/runs/48986042638)):
+all 31 pass in both, as on its Android emulator. The Flutter app has not run on
+iOS yet, and none of the apps on an ARM phone.
 
 ### Earlier runs, of the first 25 samples
 

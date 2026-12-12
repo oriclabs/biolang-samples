@@ -77,7 +77,7 @@ dotnet build -c Release -f net10.0-ios -r iossimulator-arm64 \
 xcrun simctl install booted bin/Release/net10.0-ios/iossimulator-arm64/BioLangMauiSamples.app
 ```
 
-The iOS app has not been run yet; its C# compiles. The workflow in
+The app passes all 31 samples on an iPhone simulator. The workflow in
 [../README.md](../README.md#on-simulators-and-emulators-in-ci) runs it.
 
 ## The test path

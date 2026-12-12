@@ -5,7 +5,7 @@
 // engine, the ABI, how long large values take to cross, and whether a
 // running eval can be interrupted.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'runner.dart';
 

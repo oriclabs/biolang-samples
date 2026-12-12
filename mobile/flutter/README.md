@@ -45,7 +45,10 @@ library.
 
 ## Build and run
 
-Flutter 3.41 or later, the Android SDK and NDK.
+Flutter 3.47 or later, the Android SDK and NDK. The Android and iOS projects are
+those Flutter 3.50 creates (Android Gradle plugin 9.3.1, Kotlin 2.4.20, Gradle
+9.5). The app builds for Android with Flutter 3.47.0 and 3.50.3, and not with
+3.41, whose Gradle plugin is older; `material_ui` needs 3.47 too.
 
 ```sh
 python mobile/tools/port_samples.py           # once: the samples' data and expected outputs

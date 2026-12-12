@@ -186,6 +186,7 @@ public sealed class MainPage : ContentPage
 /// <summary>One sample's result: its status and time, then its output and the expected output.</summary>
 public sealed class DetailPage : ContentPage
 {
+    static readonly Color Teal = Color.FromArgb("#1F6F6B");
     readonly TaskCompletionSource _drawn = new();
 
     /// <summary>Done when the output has its place on the screen and a frame has passed.</summary>
@@ -196,15 +197,27 @@ public sealed class DetailPage : ContentPage
         Title = r.Info.Name;
         var output = Mono(r.Output);
         var expected = Mono(r.Expected);
-        expected.IsVisible = false;
         output.SizeChanged += (_, _) =>
         {
             if (output.Height > 0) Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () => _drawn.TrySetResult());
         };
         var showOutput = new Button { Text = "Output" };
         var showExpected = new Button { Text = "Expected" };
-        showOutput.Clicked += (_, _) => { output.IsVisible = true; expected.IsVisible = false; };
-        showExpected.Clicked += (_, _) => { output.IsVisible = false; expected.IsVisible = true; };
+        // The one that is shown is filled, the other only outlined.
+        void Show(bool isOutput)
+        {
+            output.IsVisible = isOutput;
+            expected.IsVisible = !isOutput;
+            foreach (var (button, selected) in new[] { (showOutput, isOutput), (showExpected, !isOutput) })
+            {
+                button.BackgroundColor = selected ? Teal : Colors.White;
+                button.TextColor = selected ? Colors.White : Teal;
+                SemanticProperties.SetDescription(button, button.Text + (selected ? ", selected" : ""));
+            }
+        }
+        showOutput.Clicked += (_, _) => Show(true);
+        showExpected.Clicked += (_, _) => Show(false);
+        Show(true);
         Content = new ScrollView
         {
             Content = new VerticalStackLayout

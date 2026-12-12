@@ -121,4 +121,5 @@ The device check: a 1,000,000-element list goes into a session and back in
 1.8 to 2.6 s, a 100,000-row table in 0.56 to 0.60 s, and an endless loop stops
 0.3 to 3.2 ms after `interrupt()`, with the session still usable.
 
-Not run yet: iOS, an ARM phone, and a debug build.
+On an iPhone simulator all 31 pass too. Not run yet: an ARM phone, and a debug
+build.

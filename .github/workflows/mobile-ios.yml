@@ -134,6 +134,20 @@ jobs:
           for pair in arm64-v8a:aarch64-linux-android armeabi-v7a:armv7-linux-androideabi x86_64:x86_64-linux-android; do
             cp "$RUNNER_TEMP/c-android/jniLibs/${pair%%:*}/libbiolang.so" "packages/release/libbiolang-${pair#*:}.so"
           done
+          # The desktop libraries and the licences as well: the scripts that
+          # list a release's files for the Dart and React Native packages
+          # refuse a release that lacks any.
+          for entry in linux-x64:libbiolang.so:libbiolang-x86_64-unknown-linux-gnu.so \
+                       linux-arm64:libbiolang.so:libbiolang-aarch64-unknown-linux-gnu.so \
+                       macos-x64:libbiolang.dylib:libbiolang-x86_64-apple-darwin.dylib \
+                       macos-arm64:libbiolang.dylib:libbiolang-aarch64-apple-darwin.dylib \
+                       windows-x64:biolang.dll:biolang-x86_64-pc-windows-msvc.dll; do
+            IFS=: read -r platform file name <<< "$entry"
+            fetch "biolang-c-$platform" "$RUNNER_TEMP/c-$platform"
+            cp "$RUNNER_TEMP/c-$platform/lib/$file" "packages/release/$name"
+          done
+          fetch lock-and-licences "$RUNNER_TEMP/licences"
+          cp "$RUNNER_TEMP/licences/THIRD_PARTY_LICENSES.txt" packages/release/
           (cd packages/release && sha256sum -- * > "$RUNNER_TEMP/sums" && mv "$RUNNER_TEMP/sums" sdk-checksums.sha256 && cat sdk-checksums.sha256)
 
           # The Dart and React Native packages are their folders at the run's commit.
@@ -343,7 +357,7 @@ jobs:
             # takes it and checks it as it does a release's.
             rel="$GITHUB_WORKSPACE/packages/release"
             cd packages/biolang/sdk/react-native
-            node scripts/write-native-json.mjs --partial --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256"
+            node scripts/write-native-json.mjs --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256"
             cat native.json
             # Already built; prepack would want its development packages.
             npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
@@ -439,7 +453,7 @@ jobs:
           if [ -d "$GITHUB_WORKSPACE/packages" ]; then
             rel="$GITHUB_WORKSPACE/packages/release"
             (cd "$GITHUB_WORKSPACE/packages/biolang" &&
-              node scripts/write-dart-prebuilt.mjs --partial --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256")
+              node scripts/write-dart-prebuilt.mjs --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256")
             printf 'dependency_overrides:\n  biolang:\n    path: %s\n' "$GITHUB_WORKSPACE/packages/biolang/sdk/dart" > pubspec_overrides.yaml
           else
             printf 'dependency_overrides:\n  biolang: %s\n' "$VERSION" > pubspec_overrides.yaml
@@ -475,7 +489,7 @@ jobs:
           if [ -d packages ]; then
             rel="$GITHUB_WORKSPACE/packages/release"
             cd packages/biolang/sdk/react-native
-            node scripts/write-native-json.mjs --partial --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256"
+            node scripts/write-native-json.mjs --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256"
             npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
             package="$RUNNER_TEMP/biolang-react-native-$VERSION.tgz"
             cd "$GITHUB_WORKSPACE"

@@ -194,8 +194,8 @@ function Detail({ result, close, drawn }: { result: SampleResult; close: () => v
         <Text style={{ color: COLOURS[result.status] }}>{result.status} · {result.ms.toFixed(1)} ms</Text>
         {result.note !== null && <Text style={styles.small}>{result.note}</Text>}
         <View style={[styles.row, styles.left]}>
-          <Button label="Output" id="output" enabled={expected} press={() => setExpected(false)} />
-          <Button label="Expected" id="expected" enabled={!expected} press={() => setExpected(true)} />
+          <Choice label="Output" id="output" selected={!expected} press={() => setExpected(false)} />
+          <Choice label="Expected" id="expected" selected={expected} press={() => setExpected(true)} />
         </View>
         <Text selectable style={styles.mono} onLayout={drawn}>{expected ? result.expected : result.output}</Text>
       </ScrollView>
@@ -216,6 +216,20 @@ function Button({ label, id, enabled, press }: { label: string; id: string; enab
   );
 }
 
+/** One of a few, of which the selected one is filled and the others only outlined. */
+function Choice({ label, id, selected, press }: { label: string; id: string; selected: boolean; press: () => void }) {
+  return (
+    <Pressable
+      testID={id}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={[styles.button, !selected && styles.outlined]}
+      onPress={press}>
+      <Text style={[styles.buttonText, !selected && styles.outlinedText]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' },
   page: { paddingTop: 56, paddingBottom: 48, paddingHorizontal: 16 },
@@ -229,7 +243,9 @@ const styles = StyleSheet.create({
   name: { fontSize: 15, color: '#1f2328' },
   small: { fontSize: 13, color: '#57606a' },
   mono: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 12, color: '#1f2328' },
-  button: { backgroundColor: '#1f6f6b', borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8 },
+  button: { backgroundColor: '#1f6f6b', borderWidth: 1, borderColor: '#1f6f6b', borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8 },
   disabled: { opacity: 0.4 },
   buttonText: { color: '#fff', fontSize: 14 },
+  outlined: { backgroundColor: '#fff' },
+  outlinedText: { color: '#1f6f6b' },
 });

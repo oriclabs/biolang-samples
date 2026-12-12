@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 from port_samples import ROOT, SAMPLES, expected_file
@@ -101,7 +102,7 @@ def main() -> int:
         desktop = ROOT / "results" / "results.json"
         agree = {s["path"]: s["references_agree"] for s in json.loads(desktop.read_text(encoding="utf-8"))["samples"]}
         out = {
-            "run_date": (data.get("date") or "")[:10],
+            "run_date": (data.get("date") or datetime.now(timezone.utc).isoformat())[:10],
             "run": args.run_url,
             "app": args.app,
             "system": args.system,
