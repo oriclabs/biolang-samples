@@ -18,8 +18,10 @@ and the expected output.
 
 ## What is bundled
 
-The 25 samples that have an expected output (all but core/provenance, which
-only BioLang can do and so has none), their inputs from `data/` (3.4 MB, most
+25 of the samples (not core/provenance, which only BioLang can do and so has
+no expected output, and not yet formats/genbank_alignments,
+formats/blast_protein, workflows/trees, workflows/structures and
+workflows/rnaseq_models), their inputs from `data/` (3.4 MB, most
 of it `many_reads.fastq` for core/streams) and their expected outputs. Each
 sample is the desktop Dart, .NET or JavaScript sample, ported by
 `tools/port_samples.py`: the code is unchanged (the same builtins, called the

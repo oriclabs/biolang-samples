@@ -98,6 +98,8 @@ program from the repository root.
 | formats/vcf | `formats/vcf.c` | Variant values kept in the session, lambdas in `eval`, plain records back to C, Ti/Tv |
 | formats/intervals | `formats/intervals.c` | BED overlaps, merging, coverage, nearest feature; tables passed back with `to_wire`; GFF genes as a BED table written in C |
 | formats/sam | `formats/sam.c` | AlignedRead values kept in the session, flagstat, FLAG bits decoded in C, MAPQ filters |
+| formats/genbank_alignments | `formats/genbank_alignments.c` | records and alignments as JSON, each CDS translated, EMBL and Clustal written and read back |
+| formats/blast_protein | `formats/blast_protein.c` | BLAST XML as a wire table, `protein_properties`, `tm` with nearest-neighbour conditions |
 | tables/verbs | `tables/verbs.c` | an array of structs as a wire table through filter, mutate, group_by + summarize (in `eval`), arrange, sort_by, select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.c` | joins, pivot_wider / pivot_longer, JSON `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.c` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `double[]` |
@@ -107,6 +109,9 @@ program from the repository root.
 | workflows/diff_expr | `workflows/diff_expr.c` | CPM computed in C, then a per-gene Welch test with Benjamini-Hochberg (`diff_expr`), ranked with qsort |
 | workflows/variant_annotation | `workflows/variant_annotation.c` | an interval tree, a BioLang `fn` called by name per variant, counts per gene in C |
 | workflows/enrichment | `workflows/enrichment.c` | over-representation analysis of GMT gene sets against gene lists read by C (`enrich`) |
+| workflows/rnaseq_models | `workflows/rnaseq_models.c` | design matrix from a formula, `nb_fit` and `nb_test`, `vst`, `gene_lm_fit` on log2 CPM made in C |
+| workflows/trees | `workflows/trees.c` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
+| workflows/structures | `workflows/structures.c` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.c` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/c/visualization/` |
 | core/errors_sessions | `core/errors_sessions.c` | errors as `{"ok": false}`, two sessions (one read with `bl_get` directly), functions from a .bl file |
 | core/streams | `core/streams.c` | a lazy FASTQ stream kept in the session: take, skip, batches, running totals |

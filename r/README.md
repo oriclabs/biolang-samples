@@ -46,6 +46,8 @@ version" warning; it goes to standard error, which is not compared.
 | formats/vcf | `formats/vcf.R` | VCF records as opaque values, SNP/indel counts, an INFO filter with a lambda, Ti/Tv |
 | formats/intervals | `formats/intervals.R` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals |
 | formats/sam | `formats/sam.R` | SAM as a data frame, AlignedRead values, flagstat, FLAG bits, MAPQ filters |
+| formats/genbank_alignments | `formats/genbank_alignments.R` | records and alignments as lists, each CDS translated, EMBL and Clustal written and read back |
+| formats/blast_protein | `formats/blast_protein.R` | BLAST XML as a data frame, `protein_properties`, `tm` with nearest-neighbour conditions |
 | tables/verbs | `tables/verbs.R` | a data frame through filter, mutate, group_by + summarize, arrange, sort_by, select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.R` | joins, pivot_wider / pivot_longer, NA as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.R` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis |
@@ -55,6 +57,9 @@ version" warning; it goes to standard error, which is not compared.
 | workflows/diff_expr | `workflows/diff_expr.R` | CPM in R, then a per-gene Welch test with Benjamini-Hochberg (diff_expr) |
 | workflows/variant_annotation | `workflows/variant_annotation.R` | an interval tree kept in a session, variant type and Ti/Tv per variant, counts per gene |
 | workflows/enrichment | `workflows/enrichment.R` | over-representation analysis of GMT gene sets (enrich) |
+| workflows/rnaseq_models | `workflows/rnaseq_models.R` | design matrix from a formula, `nb_fit` and `nb_test`, `vst`, `gene_lm_fit` on log2 CPM made in R |
+| workflows/trees | `workflows/trees.R` | trees as data frames of nodes: rooting, pruning, a named distance matrix, neighbour joining, Robinson-Foulds |
+| workflows/structures | `workflows/structures.R` | a structure as a data frame of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.R` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/r/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.R` | a sparse count matrix handle from R rows, cell and gene QC as data frames, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/errors_sessions | `core/errors_sessions.R` | `biolang_error` conditions, separate sessions, functions from a .bl file called with `bl_call()` |

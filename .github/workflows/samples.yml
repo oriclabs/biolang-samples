@@ -301,6 +301,7 @@ jobs:
             any::jsonlite
             any::openssl
             any::Matrix
+            any::ape
             bioc::Biostrings
             bioc::pwalign
             bioc::ShortRead
@@ -311,6 +312,8 @@ jobs:
             bioc::cigarillo
             bioc::SingleCellExperiment
             bioc::scuttle
+            bioc::DESeq2
+            bioc::limma
 
       - name: Biopython and the Python packages (the Python references)
         continue-on-error: true

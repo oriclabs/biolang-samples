@@ -58,6 +58,8 @@ run from inside `dotnet/`: `Common.Root` walks up to the folder that holds
 | formats/vcf | `Formats/Vcf.cs` | Variant values kept in the session, lambdas in `Eval`, `to_table()` out to .NET and back in, Ti/Tv |
 | formats/intervals | `Formats/Intervals.cs` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals built in .NET |
 | formats/sam | `Formats/Sam.cs` | the SAM table set into the session, AlignedRead values there, flagstat, FLAG bits decoded in C#, MAPQ filters |
+| formats/genbank_alignments | `Formats/GenbankAlignments.cs` | records and alignments as `JsonObject`, each CDS translated, EMBL and Clustal written and read back |
+| formats/blast_protein | `Formats/BlastProtein.cs` | BLAST XML as a `Table`, `ProteinProperties`, `Tm` with nearest-neighbour conditions |
 | tables/verbs | `Tables/Verbs.cs` | a list of records as a table through filter, mutate, group_by + summarize, arrange, sort_by, select |
 | tables/joins_pivot_missing | `Tables/JoinsPivotMissing.cs` | joins, pivot_wider / pivot_longer, a null `double?` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `Stats/Descriptive.cs` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `double[]` |
@@ -67,6 +69,9 @@ run from inside `dotnet/`: `Common.Root` walks up to the folder that holds
 | workflows/diff_expr | `Workflows/DiffExpr.cs` | CPM in `Eval`, then a per-gene Welch test with Benjamini-Hochberg (`DiffExpr`), ranked in LINQ |
 | workflows/variant_annotation | `Workflows/VariantAnnotation.cs` | an interval tree, a BioLang `fn` called by name per variant, counts per gene in LINQ |
 | workflows/enrichment | `Workflows/Enrichment.cs` | over-representation analysis of GMT gene sets against gene lists read by .NET (`Enrich`) |
+| workflows/rnaseq_models | `Workflows/RnaseqModels.cs` | design matrix from a formula, `NbFit` and `NbTest`, `Vst`, `GeneLmFit` on log2 CPM made in C# |
+| workflows/trees | `Workflows/Trees.cs` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
+| workflows/structures | `Workflows/Structures.cs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `Visualization/Plots.cs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dotnet/visualization/` |
 | singlecell/qc_normalize | `Singlecell/QcNormalize.cs` | a sparse matrix kept in the session, QC tables out to .NET, filtering in LINQ, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/errors_sessions | `Core/ErrorsSessions.cs` | `BioLangException`, two sessions, functions from a .bl file called with `Session.Call()` |

@@ -79,6 +79,8 @@ import map to the published copy:
 | formats/vcf | `formats/vcf.mjs` | Variant values as handles, builtin methods as predicates, lambdas in `evalValue`, Ti/Tv |
 | formats/intervals | `formats/intervals.mjs` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals built in JavaScript |
 | formats/sam | `formats/sam.mjs` | SAM rows, AlignedRead handles and their fields, flagstat, FLAG bits, MAPQ filters |
+| formats/genbank_alignments | `formats/genbank_alignments.mjs` | records and alignments as objects, each CDS translated, EMBL and Clustal as text and back (no files, see below) |
+| formats/blast_protein | `formats/blast_protein.mjs` | BLAST XML as rows, `proteinProperties`, `tm` with nearest-neighbour conditions |
 | tables/verbs | `tables/verbs.mjs` | an array of objects as a table through filter, mutate, group_by + summarize, arrange, sort_by, select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.mjs` | joins, pivot_wider / pivot_longer, `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.mjs` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis |
@@ -87,6 +89,9 @@ import map to the published copy:
 | stats/multivariate | `stats/multivariate.mjs` | matrices from nested arrays: transpose, product, inverse, solve; PCA, k-means, a sparse matrix handle |
 | workflows/diff_expr | `workflows/diff_expr.mjs` | CPM in JavaScript, then a per-gene Welch test with Benjamini-Hochberg (`diff_expr`) |
 | workflows/variant_annotation | `workflows/variant_annotation.mjs` | Variant values made from JavaScript rows, an interval tree, variant type and Ti/Tv, counts per gene |
+| workflows/rnaseq_models | `workflows/rnaseq_models.mjs` | design matrix from a formula, `nbFit` and `nbTest`, `vst`, `geneLmFit` on log2 CPM made in JavaScript |
+| workflows/trees | `workflows/trees.mjs` | trees as tables of nodes: rooting, pruning, a `BioMatrixValue` of distances made in JavaScript (see below), neighbour joining, Robinson-Foulds |
+| workflows/structures | `workflows/structures.mjs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.mjs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVG text from BioLang saved by Node in `out/javascript/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.mjs` | a sparse matrix handle, cell and gene QC tables, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/errors_sessions | `core/errors_sessions.mjs` | BioLang errors as exceptions, two separate sessions, a `.bl` file registered as a module and imported |
@@ -118,8 +123,15 @@ Not done, or done in part, because the WebAssembly build lacks something:
   checkpoint back are left out.
 - singlecell/qc_normalize: `read_lines` is not in the build, so the gene
   list is `lines(read_text(...))`.
-- `read_tsv` fails in the build ("operation not supported on this
-  platform"); the samples read `.tsv` files with `read_csv`.
+- formats/genbank_alignments: no file writing, so the record and the
+  alignment are written to text (`genbank_text`, `alignment_text`) and read
+  back from it; `conservation_scores` is not in the build, so the columns are
+  compared in JavaScript.
+- workflows/trees: `distance_matrix` is not in the build, so the sample
+  works Kimura's distances out itself and passes them on as a matrix.
+- `read_tsv` used to fail in the build ("operation not supported on this
+  platform"), so most samples read `.tsv` files with `read_csv`.
+  workflows/rnaseq_models uses `read_tsv`, which works in 1.9.0.
 
 formats/fastq, formats/vcf, formats/sam and core/utilities print the same
 wrong answers as the BioLang versions; their catalogue entries say why.

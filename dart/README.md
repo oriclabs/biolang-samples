@@ -61,6 +61,8 @@ seconds; `dart compile exe` gives a program that starts at once.
 | formats/vcf | `bin/formats/vcf.dart` | Variant values kept in the session, lambdas in `eval`, `to_table()` out to Dart and into `variant_stats`, Ti/Tv |
 | formats/intervals | `bin/formats/intervals.dart` | BED overlaps, merging, coverage, nearest feature, GFF genes as a BED `BlTable` built in Dart |
 | formats/sam | `bin/formats/sam.dart` | AlignedRead values kept in the session, flagstat, FLAG bits decoded in Dart, MAPQ filters |
+| formats/genbank_alignments | `bin/formats/genbank_alignments.dart` | records and alignments as maps, each CDS translated, EMBL and Clustal written and read back |
+| formats/blast_protein | `bin/formats/blast_protein.dart` | BLAST XML as a `BlTable`, `proteinProperties`, `tm` with nearest-neighbour conditions |
 | tables/verbs | `bin/tables/verbs.dart` | `BlTable.fromRecords` through filter, mutate, group_by + summarize (in `eval`), arrange, sort_by, select |
 | tables/joins_pivot_missing | `bin/tables/joins_pivot_missing.dart` | joins, pivot_wider / pivot_longer, Dart `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `bin/stats/descriptive.dart` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `List<double>` |
@@ -70,6 +72,9 @@ seconds; `dart compile exe` gives a program that starts at once.
 | workflows/diff_expr | `bin/workflows/diff_expr.dart` | CPM computed in Dart, then a per-gene Welch test with Benjamini-Hochberg (`diffExpr`), ranked in Dart |
 | workflows/variant_annotation | `bin/workflows/variant_annotation.dart` | an interval tree, a BioLang `fn` called by name per variant, counts per gene in Dart |
 | workflows/enrichment | `bin/workflows/enrichment.dart` | over-representation analysis of GMT gene sets against gene lists read by Dart (`enrich`) |
+| workflows/rnaseq_models | `bin/workflows/rnaseq_models.dart` | design matrix from a formula, `nbFit` and `nbTest`, `vst`, `geneLmFit` on log2 CPM made in Dart |
+| workflows/trees | `bin/workflows/trees.dart` | trees as tables of nodes: rooting, pruning, a `Matrix` of distances, neighbour joining, Robinson-Foulds |
+| workflows/structures | `bin/workflows/structures.dart` | a structure as a `BlTable` of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `bin/visualization/plots.dart` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dart/visualization/` |
 | core/errors_sessions | `bin/core/errors_sessions.dart` | `BioLangException`, two sessions, functions from a .bl file called with `Session.call()` |
 | core/streams | `bin/core/streams.dart` | a lazy FASTQ stream kept in the session: take, skip, batches, running totals |
