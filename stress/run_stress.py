@@ -55,7 +55,9 @@ def env() -> dict:
 
 
 def tool(name: str, default: str) -> str:
-    return os.environ.get(name) or shutil.which(default) or default
+    found = os.environ.get(name) or shutil.which(default) or default
+    # On Windows `which` may say dart.EXE, and Dart then starts itself as dart.EXE.exe.
+    return found[:-4] + ".exe" if found.endswith(".EXE") else found
 
 
 def build(sdk: str) -> list[str]:

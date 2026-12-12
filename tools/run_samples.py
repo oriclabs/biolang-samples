@@ -63,7 +63,9 @@ def tool(env: str, default: str) -> str | None:
     value = os.environ.get(env)
     if value:
         return value
-    return shutil.which(default)
+    found = shutil.which(default)
+    # On Windows `which` may say dart.EXE, and Dart then starts itself as dart.EXE.exe.
+    return found[:-4] + ".exe" if found and found.endswith(".EXE") else found
 
 
 def samples() -> list[str]:
@@ -267,8 +269,11 @@ class Runner:
             return "error", f"timed out after {TIMEOUT} s", None
         out = done.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
         if done.returncode != 0:
-            err = done.stderr.decode("utf-8", "replace").strip().splitlines()[-5:]
-            return "error", f"exit {done.returncode}: " + " / ".join(err)[-300:], out
+            # What went wrong is at the top of a Dart or Go trace and at the end of a Python one.
+            err = " / ".join(done.stderr.decode("utf-8", "replace").strip().splitlines())
+            if len(err) > 600:
+                err = err[:300] + " ... " + err[-300:]
+            return "error", f"exit {done.returncode}: {err}", out
         return None, f"{time.time() - start:.1f} s", out
 
     def judge(self, impl: str, name: str, status, note, out, want: str | None, against: str):
