@@ -20,8 +20,8 @@ String run() {
   printed.writeln('length ${bl.seqLen(prot)}');
 
   // Composition: residues present, alphabetically, with count and fraction.
-  final n = bl.seqLen(prot) as int;
-  final composition = bl.frequencies(bl.chars(prot.seq)) as Map<String, Object?>;
+  final n = bl.seqLen(prot);
+  final composition = bl.frequencies(bl.chars(prot.seq));
   for (final aa in composition.keys.toList()..sort()) {
     final count = composition[aa] as int;
     printed.writeln('composition $aa $count ${fixed(count / n)}');

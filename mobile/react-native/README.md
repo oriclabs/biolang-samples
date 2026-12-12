@@ -84,8 +84,11 @@ one runs.
 
 Started with the auto-run argument, the app checks the device, runs every
 sample and logs a `RESULT` line for each, then one line for CI:
-`BIOLANG_SAMPLES PASS 25/25`, or `BIOLANG_SAMPLES FAIL` and the names. The
-lines also go to `biolang_samples/results.txt` in the cache folder.
+`BIOLANG_SAMPLES PASS 31/31`, or `BIOLANG_SAMPLES FAIL` and the names. The
+outputs go to `biolang-results.json` and the lines to `results.txt`: on
+Android in the app's external files folder, where `adb pull` can read them, on
+iOS in `biolang_samples` in the cache folder. The result of one sample stays on
+the screen.
 
 ```sh
 # Android
@@ -97,16 +100,20 @@ xcrun simctl launch booted dev.biolang.rnsamples --autorun
 cat "$(xcrun simctl get_app_container booted dev.biolang.rnsamples data)/Library/Caches/biolang_samples/results.txt"
 ```
 
-`../tools/check_results.py <log>` reads such a log and fails unless all 25
-samples passed.
+`../tools/check_results.py biolang-results.json --app react-native` compares
+the outputs and fails unless all 31 samples pass.
 
 ## Results
 
-2026-12-12, on the emulator `biolang_sdk_test` (Android 14, API 34, x86_64,
+2026-12-13: `BIOLANG_SAMPLES PASS 31/31` on the emulator `biolang_sdk_test`,
+release build, in 2.1 s, see [../README.md](../README.md#results). core/streams
+now makes one call for each batch and takes 0.7 s.
+
+Before that, with the first 25 samples: 2026-12-12, on the emulator `biolang_sdk_test` (Android 14, API 34, x86_64,
 2 GB), release build with Hermes, `@biolang/react-native` 1.9.0 and its engine
 as built by BioLang's CI before the release: `BIOLANG_SAMPLES PASS 25/25` in
 three runs, none of the samples only within rounding. All samples take 4.2 to
-5.1 s, of which core/streams 3.0 to 4.0 s (it makes 40,000 single calls from
+5.1 s, of which core/streams 3.0 to 4.0 s (it made 40,000 single calls from
 JavaScript); the next slowest is formats/fastq with 80 ms. The time of each
 sample is in [../README.md](../README.md#results).
 

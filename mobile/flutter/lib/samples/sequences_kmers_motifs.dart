@@ -23,7 +23,7 @@ String run() {
   printed.writeln('length ${bl.seqLen(seq)}');
 
   // Every overlapping 3-mer read off this strand, counted; top 5 by count, then k-mer.
-  final counts = bl.frequencies(bl.kmers(seq, 3)) as Map<String, Object?>;
+  final counts = bl.frequencies(bl.kmers(seq, 3));
   final ranked = [
     for (final e in counts.entries) {'kmer': e.key, 'count': e.value}
   ]..sort(byCountThenKmer);

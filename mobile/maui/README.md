@@ -78,12 +78,16 @@ xcrun simctl install booted bin/Release/net10.0-ios/iossimulator-arm64/BioLangMa
 ```
 
 The iOS app has not been run yet; its C# compiles. The workflow in
-[../README.md](../README.md#on-an-ios-simulator-in-ci) runs it.
+[../README.md](../README.md#on-simulators-and-emulators-in-ci) runs it.
 
 ## The test path
 
 Started with the auto-run argument, the app checks the device, runs every
-sample and writes a `RESULT` line for each, then `RESULT done`:
+sample and writes a `RESULT` line for each, then `RESULT done`. Before that it
+writes the outputs to `biolang-results.json`, for `../tools/check_results.py`:
+on Android in the app's external files folder, where `adb pull` can read it, on
+iOS in the cache folder, on Windows next to the file of `--results`, as
+`.json`. On a phone the result of one sample stays on the screen.
 
 ```sh
 # Android: install, start with the extra, read the log. (An APK installed with
@@ -101,6 +105,11 @@ BioLangMauiSamples.exe --autorun --results results.txt
 ```
 
 ## Results
+
+2026-12-13: all 31 samples pass on the emulator `biolang_sdk_test` (Release) and
+on Windows (Debug), see [../README.md](../README.md#results).
+
+Before that, with the first 25 samples:
 
 Engine from the branch engine-fixes, .NET SDK from sdk-fixes, packed as
 above. All 25 samples pass and the device check is good in every run:

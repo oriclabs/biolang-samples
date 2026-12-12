@@ -214,6 +214,38 @@ public static class ResultLog
 {
     public static readonly List<string> Lines = [];
 
+    /// <summary>Where the auto-run's files go: a folder that adb or simctl can read.</summary>
+    public static string Folder =>
+#if ANDROID
+        Android.App.Application.Context.GetExternalFilesDir(null)?.AbsolutePath ?? FileSystem.CacheDirectory;
+#else
+        FileSystem.CacheDirectory;
+#endif
+
+    /// <summary>Writes biolang-results.json: each sample's output and time, and the device check,
+    /// for mobile/tools/check_results.py to judge.</summary>
+    public static void WriteJson(string path, IEnumerable<SampleResult> results, List<(string Label, string Value)> check, bool checkOk)
+    {
+        var data = new JsonObject
+        {
+            ["date"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
+            ["engine"] = Session.EngineVersion,
+            ["device_check"] = new JsonObject
+            {
+                ["ok"] = checkOk,
+                ["lines"] = new JsonArray(check.Select(l => (JsonNode)new JsonArray(l.Label, l.Value)).ToArray()),
+            },
+            ["samples"] = new JsonArray(results.Select(r => (JsonNode)new JsonObject
+            {
+                ["name"] = r.Info.Name,
+                ["ms"] = r.Ms,
+                ["output"] = r.Output,
+                ["error"] = r.Status is Status.Error ? r.Note ?? "" : null,
+            }).ToArray()),
+        };
+        File.WriteAllText(path, data.ToJsonString());
+    }
+
     public static void Write(string line)
     {
         lock (Lines) Lines.Add(line);

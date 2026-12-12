@@ -18,6 +18,7 @@ import {
   type SampleResult,
   deviceCheck,
   log,
+  picture,
   prepare,
   resultLine,
   runSample,
@@ -44,7 +45,7 @@ function summarise(results: SampleResult[], totalMs: number | null): string {
   return `${results.length} of ${samples.length} run${total}: ${parts}`;
 }
 
-export default function App({ cacheDir, abi, autorun }: LaunchProps) {
+export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps) {
   const [root, setRoot] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [results, setResults] = useState<Results>({});
@@ -87,6 +88,10 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
     }
   }, [abi]);
 
+  // Called when the detail screen has been laid out (see the auto-run).
+  const drawn = useRef<(() => void) | null>(null);
+  const onDrawn = useCallback(() => drawn.current?.(), []);
+
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
@@ -101,12 +106,22 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
       for (const r of done) log(resultLine(r));
       log(`RESULT summary: ${summarise(done, total)}`);
       log(verdict(done, device));
-      await writeResults(folder);
+      const last = picture(done);
+      if (last !== null) {
+        // One sample's result stays on the screen, for a picture of it.
+        await new Promise<void>((resolve) => {
+          drawn.current = () => setTimeout(resolve, 500);
+          setShown(last);
+        });
+        log(`RESULT shown ${last.info.name}`);
+      }
+      await writeResults(resultsDir, done, device);
+      log('RESULT saved');
     })().catch((e) => {
       setFailed(String(e));
       log(`BIOLANG_SAMPLES FAIL the app: ${String(e)}`);
     });
-  }, [autorun, cacheDir, checkDevice, runAll]);
+  }, [autorun, cacheDir, resultsDir, checkDevice, runAll]);
 
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -117,7 +132,7 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
     return () => back.remove();
   }, [shown]);
 
-  if (shown !== null) return <Detail result={shown} close={() => setShown(null)} />;
+  if (shown !== null) return <Detail result={shown} close={() => setShown(null)} drawn={onDrawn} />;
 
   const done = Object.values(results);
   const idle = root !== null && running === null;
@@ -166,7 +181,7 @@ export default function App({ cacheDir, abi, autorun }: LaunchProps) {
 }
 
 /** One sample's result: its status and time, then its output and the expected output. */
-function Detail({ result, close }: { result: SampleResult; close: () => void }) {
+function Detail({ result, close, drawn }: { result: SampleResult; close: () => void; drawn: () => void }) {
   const [expected, setExpected] = useState(false);
   return (
     <View style={styles.screen}>
@@ -182,7 +197,7 @@ function Detail({ result, close }: { result: SampleResult; close: () => void }) 
           <Button label="Output" id="output" enabled={expected} press={() => setExpected(false)} />
           <Button label="Expected" id="expected" enabled={!expected} press={() => setExpected(true)} />
         </View>
-        <Text selectable style={styles.mono}>{expected ? result.expected : result.output}</Text>
+        <Text selectable style={styles.mono} onLayout={drawn}>{expected ? result.expected : result.output}</Text>
       </ScrollView>
     </View>
   );

@@ -8,5 +8,5 @@ public partial class App : Application
     }
 
     protected override Window CreateWindow(IActivationState? activationState) =>
-        new(new NavigationPage(new MainPage())) { Title = "BioLang samples" };
+        new(new NavigationPage(new MainPage()) { BarBackgroundColor = Color.FromArgb("#1F6F6B"), BarTextColor = Colors.White }) { Title = "BioLang samples" };
 }

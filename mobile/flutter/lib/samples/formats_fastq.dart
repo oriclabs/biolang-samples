@@ -20,7 +20,7 @@ String run() {
   final path = repo('data/reads.fastq');
 
   // read_fastq gives a table: id, description, seq, length, quality.
-  final reads = (bl.readFastq(path) as BlTable).toRecords();
+  final reads = bl.readFastq(path).toRecords();
   printed.writeln('reads: ${reads.length}');
 
   final first = reads[0];
@@ -47,7 +47,7 @@ String run() {
   printed.writeln('reads trimmed to nothing: ${keptLengths.where((n) => n == 0).length}');
   printed.writeln('bases removed: ${removed.fold(0, (a, b) => a + b)}');
 
-  final means = [for (final r in reads) bl.meanPhred(r['quality']) as double];
+  final means = [for (final r in reads) bl.meanPhred(r['quality'])];
   final passing = [
     for (var i = 0; i < reads.length; i++)
       if (means[i] >= 25) reads[i]
@@ -56,7 +56,7 @@ String run() {
   printed.writeln('passing bases: ${passing.fold(0, (a, r) => a + (r['length'] as int))}');
 
   // fastq_stats takes the text of a FASTQ file, here read by Dart.
-  final stats = bl.fastqStats(File(path).readAsStringSync()) as Map<String, Object?>;
+  final stats = bl.fastqStats(File(path).readAsStringSync());
   printed.writeln('total_bases: ${stats['total_bases']}');
   printed.writeln('mean_length: ${fixed(stats['mean_length'])}');
   printed.writeln('mean phred over all bases: ${fixed(stats['mean_quality'])}');

@@ -17,6 +17,7 @@ class SamplesApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'BioLang samples',
+        debugShowCheckedModeBanner: false,
         theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
         home: const SamplesPage(),
       );

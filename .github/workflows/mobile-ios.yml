@@ -1,8 +1,11 @@
-name: Mobile apps on iOS
+name: Mobile apps
 
-# Runs every sample in the three mobile apps (mobile/) on an iOS simulator:
-# Flutter, .NET MAUI and React Native. A job fails unless all the samples
-# pass (mobile/tools/check_results.py).
+# Runs every sample in the three mobile apps (mobile/), Flutter, .NET MAUI and
+# React Native, on an iOS simulator and an Android emulator. A job fails unless
+# all the samples pass, by the comparison of tools/run_samples.py
+# (mobile/tools/check_results.py). Each job keeps, as the artifact
+# phone-<app>-<system>, results.json in the form of results/results.json, and
+# screen.png, a picture of one sample's result. The picture decides nothing.
 #
 # Started by hand only, as macOS runners are few. BioLang comes from the
 # package registries at the version asked for, as a user's app gets it. To
@@ -26,13 +29,18 @@ on:
         type: choice
         options: [all, flutter, maui, react-native]
         default: all
+      system:
+        description: "iOS, Android or both"
+        type: choice
+        options: [both, ios, android]
+        default: both
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: mobile-ios-${{ github.ref }}-${{ inputs.app }}
+  group: mobile-${{ github.ref }}-${{ inputs.app }}-${{ inputs.system }}
   cancel-in-progress: true
 
 env:
@@ -40,6 +48,7 @@ env:
   BIOLANG_NO_UPDATE_CHECK: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
   # Everything that can go wrong without a Mac goes wrong here, before a
@@ -120,6 +129,11 @@ jobs:
           fetch biolang-c-ios "$RUNNER_TEMP/c-ios"
           fetch biolang-ios-xcframework packages/release
           cp "$RUNNER_TEMP"/c-ios/dylib/libbiolang-*.dylib packages/release/
+          fetch biolang-c-android "$RUNNER_TEMP/c-android"
+          # The names the release gives them.
+          for pair in arm64-v8a:aarch64-linux-android armeabi-v7a:armv7-linux-androideabi x86_64:x86_64-linux-android; do
+            cp "$RUNNER_TEMP/c-android/jniLibs/${pair%%:*}/libbiolang.so" "packages/release/libbiolang-${pair#*:}.so"
+          done
           (cd packages/release && sha256sum -- * > "$RUNNER_TEMP/sums" && mv "$RUNNER_TEMP/sums" sdk-checksums.sha256 && cat sdk-checksums.sha256)
 
           # The Dart and React Native packages are their folders at the run's commit.
@@ -127,7 +141,7 @@ jobs:
           cd "$RUNNER_TEMP/biolang"
           git fetch -q --depth 1 "https://github.com/$REPO.git" "$sha"
           mkdir -p "$GITHUB_WORKSPACE/packages/biolang"
-          git archive FETCH_HEAD scripts/write-dart-prebuilt.mjs sdk/dart sdk/react-native |
+          git archive FETCH_HEAD scripts sdk/dart sdk/react-native |
             tar xf - -C "$GITHUB_WORKSPACE/packages/biolang"
           cd "$GITHUB_WORKSPACE/packages/biolang"
           rm -rf sdk/dart/flutter_example sdk/react-native/example
@@ -145,9 +159,9 @@ jobs:
           retention-days: 7
 
   flutter:
-    name: Flutter
+    name: Flutter on iOS
     needs: packages
-    if: inputs.app == 'all' || inputs.app == 'flutter'
+    if: inputs.system != 'android' && (inputs.app == 'all' || inputs.app == 'flutter')
     runs-on: macos-latest
     timeout-minutes: 60
     env:
@@ -189,17 +203,18 @@ jobs:
         working-directory: mobile/flutter
         env:
           UDID: ${{ steps.sim.outputs.udid }}
+          DEVICE: ${{ steps.sim.outputs.device }}
+          SYSTEM: ${{ steps.sim.outputs.system }}
         run: |
           # Now and then the app builds and then nothing more is heard from the
           # simulator. Each try gets 15 minutes (a good one takes 3 to 10). Only
           # a hang is tried again, on a restarted simulator, after showing what
           # the app logged; a test that fails ends the job at once.
-          log="$RUNNER_TEMP/flutter.txt"
+          out="$RUNNER_TEMP/phone"
           for try in 1 2; do
             code=0
-            # shellcheck disable=SC2016 # $1 and $2 are for the inner bash
             python3 "$GITHUB_WORKSPACE/.github/scripts/run-with-timeout.py" 900 \
-              bash -c 'set -o pipefail; flutter test integration_test --reporter expanded -d "$1" 2>&1 | tee "$2"' _ "$UDID" "$log" || code=$?
+              bash "$GITHUB_WORKSPACE/.github/scripts/flutter-samples.sh" "$UDID" ios "$out" || code=$?
             [ "$code" = 124 ] || break
             echo "::warning::Try $try: no result from the simulator in 15 minutes"
             xcrun simctl spawn "$UDID" log show --last 15m --style compact \
@@ -211,13 +226,22 @@ jobs:
               xcrun simctl bootstatus "$UDID" -b
             fi
           done
-          python3 ../tools/check_results.py "$log" --title "Flutter on the iOS simulator" || [ "$code" != 0 ] || code=1
+          python3 "$GITHUB_WORKSPACE/mobile/tools/check_results.py" "$RUNNER_TEMP/phone/log.txt" --app flutter --log "$RUNNER_TEMP/phone/log.txt" \
+            --title "Flutter on the iOS simulator" --sdk-version "$VERSION" --run-url "$RUN_URL" --simulator \
+            --system "$SYSTEM" --device "$DEVICE" --out "$RUNNER_TEMP/phone/results.json" || [ "$code" != 0 ] || code=1
           exit "$code"
+      - name: Keep the results and the picture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-flutter-ios
+          path: ${{ runner.temp }}/phone
+          if-no-files-found: ignore
 
   maui:
-    name: .NET MAUI
+    name: .NET MAUI on iOS
     needs: packages
-    if: inputs.app == 'all' || inputs.app == 'maui'
+    if: inputs.system != 'android' && (inputs.app == 'all' || inputs.app == 'maui')
     runs-on: macos-latest
     timeout-minutes: 60
     env:
@@ -274,17 +298,28 @@ jobs:
       - name: Run every sample
         env:
           UDID: ${{ steps.sim.outputs.udid }}
+          DEVICE: ${{ steps.sim.outputs.device }}
+          SYSTEM: ${{ steps.sim.outputs.system }}
         run: |
           code=0
           bash .github/scripts/ios-autorun.sh "$UDID" "$APP" dev.biolang.mauisamples \
-            Library/Caches/biolang-samples.txt "RESULT done" "$RUNNER_TEMP/maui.txt" || code=$?
-          python3 mobile/tools/check_results.py "$RUNNER_TEMP/maui.txt" --title ".NET MAUI on the iOS simulator"
+            Library/Caches/biolang-samples.txt "RESULT done" "$RUNNER_TEMP/phone" || code=$?
+          python3 mobile/tools/check_results.py "$RUNNER_TEMP/phone/biolang-results.json" --app maui --log "$RUNNER_TEMP/phone/log.txt" \
+            --title ".NET MAUI on the iOS simulator" --sdk-version "$VERSION" --run-url "$RUN_URL" --simulator \
+            --system "$SYSTEM" --device "$DEVICE" --out "$RUNNER_TEMP/phone/results.json"
           exit "$code"
+      - name: Keep the results and the picture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-maui-ios
+          path: ${{ runner.temp }}/phone
+          if-no-files-found: ignore
 
   react-native:
-    name: React Native
+    name: React Native on iOS
     needs: packages
-    if: inputs.app == 'all' || inputs.app == 'react-native'
+    if: inputs.system != 'android' && (inputs.app == 'all' || inputs.app == 'react-native')
     runs-on: macos-latest
     timeout-minutes: 75
     env:
@@ -337,10 +372,145 @@ jobs:
       - name: Run every sample
         env:
           UDID: ${{ steps.sim.outputs.udid }}
+          DEVICE: ${{ steps.sim.outputs.device }}
+          SYSTEM: ${{ steps.sim.outputs.system }}
         run: |
           app=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)
           code=0
           bash .github/scripts/ios-autorun.sh "$UDID" "$app" dev.biolang.rnsamples \
-            Library/Caches/biolang_samples/results.txt BIOLANG_SAMPLES "$RUNNER_TEMP/react-native.txt" || code=$?
-          python3 mobile/tools/check_results.py "$RUNNER_TEMP/react-native.txt" --title "React Native on the iOS simulator"
+            Library/Caches/biolang_samples/results.txt BIOLANG_SAMPLES "$RUNNER_TEMP/phone" || code=$?
+          python3 mobile/tools/check_results.py "$RUNNER_TEMP/phone/biolang-results.json" --app react-native --log "$RUNNER_TEMP/phone/log.txt" \
+            --title "React Native on the iOS simulator" --sdk-version "$VERSION" --run-url "$RUN_URL" --simulator \
+            --system "$SYSTEM" --device "$DEVICE" --out "$RUNNER_TEMP/phone/results.json"
           exit "$code"
+      - name: Keep the results and the picture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-react-native-ios
+          path: ${{ runner.temp }}/phone
+          if-no-files-found: ignore
+
+  android:
+    name: ${{ matrix.title }} on Android
+    needs: packages
+    if: inputs.system != 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: flutter, title: Flutter }
+          - { app: maui, title: .NET MAUI }
+          - { app: react-native, title: React Native }
+    env:
+      VERSION: ${{ needs.packages.outputs.version }}
+      APP: ${{ matrix.app }}
+      # A matrix job cannot look at the matrix in its `if`, so each step does.
+      WANTED: ${{ inputs.app == 'all' || inputs.app == matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: env.WANTED == 'true' && inputs.biolang_run_id != ''
+        with:
+          name: biolang-packages
+          path: packages
+      - uses: actions/setup-java@v4
+        if: env.WANTED == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: The samples
+        if: env.WANTED == 'true'
+        run: python3 mobile/tools/port_samples.py
+
+      - uses: subosito/flutter-action@v2
+        if: env.WANTED == 'true' && matrix.app == 'flutter'
+        with:
+          channel: stable
+      - name: Flutter, the Dart package
+        if: env.WANTED == 'true' && matrix.app == 'flutter'
+        working-directory: mobile/flutter
+        run: |
+          # As on iOS: the package's build hook gets the library.
+          perl -0pi -e 's/\n# The engine library the biolang package.*//s' pubspec.yaml
+          if grep -q 'prebuilt:' pubspec.yaml; then echo "pubspec.yaml still names a library"; exit 1; fi
+          if [ -d "$GITHUB_WORKSPACE/packages" ]; then
+            rel="$GITHUB_WORKSPACE/packages/release"
+            (cd "$GITHUB_WORKSPACE/packages/biolang" &&
+              node scripts/write-dart-prebuilt.mjs --partial --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256")
+            printf 'dependency_overrides:\n  biolang:\n    path: %s\n' "$GITHUB_WORKSPACE/packages/biolang/sdk/dart" > pubspec_overrides.yaml
+          else
+            printf 'dependency_overrides:\n  biolang: %s\n' "$VERSION" > pubspec_overrides.yaml
+          fi
+          flutter pub get
+
+      - uses: actions/setup-dotnet@v4
+        if: env.WANTED == 'true' && matrix.app == 'maui'
+        with:
+          dotnet-version: "9.0.3xx"
+      - name: .NET MAUI, the app
+        if: env.WANTED == 'true' && matrix.app == 'maui'
+        run: |
+          if [ -d packages ]; then
+            cp packages/nupkg/*.nupkg mobile/maui/local-packages/
+            perl -0pi -e 's/(<packageSource key="nuget.org">\s*)<package pattern="BioLang" \/>\s*/$1/' mobile/maui/NuGet.config
+          fi
+          cd mobile/maui
+          dotnet --version
+          dotnet workload install maui-android
+          dotnet build -c Release -f net9.0-android -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" -p:BioLangVersion="$VERSION"
+          cp "$(find bin/Release -name '*-Signed.apk' | head -1)" "$RUNNER_TEMP/app.apk"
+
+      - uses: actions/setup-node@v4
+        if: env.WANTED == 'true' && matrix.app == 'react-native'
+        with:
+          node-version: 22
+      - name: React Native, the app
+        if: env.WANTED == 'true' && matrix.app == 'react-native'
+        run: |
+          package="@biolang/react-native@$VERSION"
+          if [ -d packages ]; then
+            rel="$GITHUB_WORKSPACE/packages/release"
+            cd packages/biolang/sdk/react-native
+            node scripts/write-native-json.mjs --partial --base-url "file://$rel/" --checksums "$rel/sdk-checksums.sha256"
+            npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+            package="$RUNNER_TEMP/biolang-react-native-$VERSION.tgz"
+            cd "$GITHUB_WORKSPACE"
+          fi
+          cd mobile/react-native
+          npm install --no-audit --no-fund --save-exact "$package"
+          cd android
+          # A repository now and then does not answer; asked again, it does.
+          for try in 1 2 3; do
+            if ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64; then break; fi
+            [ "$try" -lt 3 ] || exit 1
+            sleep $((try * 45))
+          done
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
+
+      - name: Let the emulator use KVM
+        if: env.WANTED == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run every sample
+        if: env.WANTED == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/android-samples.sh "$APP" "$RUNNER_TEMP/phone"
+      - name: Keep the results and the picture
+        if: always() && env.WANTED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-${{ matrix.app }}-android
+          path: ${{ runner.temp }}/phone
+          if-no-files-found: ignore

@@ -22,10 +22,10 @@ String run() {
   // Opaque, which goes back as an argument as it is. Each one is released once
   // its row is done, so they do not pile up.
   final annotated = [
-    for (final r in (bl.readTsv(repo('data/va_variants.tsv')) as BlTable).toRecords())
+    for (final r in bl.readTsv(repo('data/va_variants.tsv')).toRecords())
       () {
         final pos = r['pos'] as int;
-        final hits = bl.queryOverlaps(tree, r['chrom'], pos - 1, pos) as BlTable;
+        final hits = bl.queryOverlaps(tree, r['chrom'], pos - 1, pos);
         final gene = hits.length > 0 ? hits.column('name')[0] : 'intergenic';
         final v = bl.variant(r['chrom'], pos, r['ref'], r['alt']) as Opaque;
         final kind = bl.variantType(v).toLowerCase();

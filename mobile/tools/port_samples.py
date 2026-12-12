@@ -40,8 +40,8 @@ from react_native_changes import CHANGES, WHOLE_FILES
 ROOT = Path(__file__).resolve().parents[2]
 MOBILE = ROOT / "mobile"
 
-# Every sample that has an expected output. core/provenance has none (only
-# BioLang can do it), so it is left out.
+# Every sample but core/provenance, whose catalogue entry says why it is left
+# out ("phone").
 SAMPLES = [
     "sequences/basics",
     "sequences/translation",
@@ -53,6 +53,8 @@ SAMPLES = [
     "formats/vcf",
     "formats/intervals",
     "formats/sam",
+    "formats/genbank_alignments",
+    "formats/blast_protein",
     "tables/verbs",
     "tables/joins_pivot_missing",
     "stats/descriptive",
@@ -62,13 +64,29 @@ SAMPLES = [
     "workflows/diff_expr",
     "workflows/variant_annotation",
     "workflows/enrichment",
+    "workflows/rnaseq_models",
+    "workflows/structures",
+    "workflows/trees",
     "visualization/plots",
+    "core/biolang_code",
     "core/errors_sessions",
     "core/streams",
     "core/utilities",
     "core/text_files",
     "singlecell/qc_normalize",
 ]
+
+# The sample each app leaves on its screen after an unattended run, for the
+# picture the workflow takes: 14 short lines a biologist can read.
+PICTURE = "workflows/diff_expr"
+
+
+def expected_file(name: str) -> Path:
+    """What a sample should print. core/biolang_code has no reference outside BioLang, so nothing in expected/:
+    its file here is what the eight desktop versions all print."""
+    path = ROOT / "expected" / f"{name}.txt"
+    return path if path.exists() else MOBILE / "tools" / "expected" / f"{name}.txt"
+
 
 HEADER_DART = "// Ported from dart/bin/{area}/{sample}.dart by mobile/tools/port_samples.py:\n// print() writes to `printed`, which run() returns.\n\n"
 HEADER_CS = "// Ported from dotnet/{path} by mobile/tools/port_samples.py:\n// Console.WriteLine writes to `printed`, which Run() returns.\n\n"
@@ -146,13 +164,14 @@ def port_js(name: str) -> str:
     used = [n for n in ("fixed", "repo", "sci") if re.search(rf"\b{n}\(", code) or re.search(rf"\b{n}\)", code)]
     if "BioLang.create(" not in code:
         raise SystemExit(f"{source}: opens no session")
-    out = head + ["import { BioLang } from '@biolang/react-native';"]
+    names = re.search(r'import \{ ([\w, ]+) \} from "biolang";', src)
+    out = head + [f"import {{ {names[1] if names else 'BioLang'} }} from '@biolang/react-native';"]
     if used:
         out.append(f"import {{ {', '.join(used)} }} from '../support';")
     out += ["", "export async function run() {", "  const printed = [];",
             "  const print = (line) => printed.push(line);"]
     out += [("  " + l) if l else l for l in body]
-    if ".dispose();" not in code:
+    if "bl.dispose();" not in code and "a.dispose();" not in code:
         out += ["", "  bl.dispose();"]
     out += ["  return `${printed.join('\\n')}\\n`;", "}", ""]
     return HEADER_JS.format(source=source) + "\n".join(out)
@@ -190,7 +209,8 @@ def main() -> int:
     registry += ["", "/// Each bundled sample, by name, and the function that runs it.",
                  "final Map<String, String Function()> sampleRunners = {"]
     registry += [f"  '{n}': {n.replace('/', '_')}.run," for n in SAMPLES]
-    registry += ["};", ""]
+    registry += ["};", "", "/// The sample left on the screen for the picture of an unattended run.",
+                 f"const pictureSample = '{PICTURE}';", ""]
     write(MOBILE / "flutter" / "lib" / "sample_list.g.dart", "\n".join(registry))
 
     cs = ["// Written by mobile/tools/port_samples.py.", "namespace BioLangSamples;", "",
@@ -200,7 +220,8 @@ def main() -> int:
     for n in SAMPLES:
         area, sample = n.split("/")
         cs.append(f"        (\"{n}\", {pascal(area)}.{pascal(sample)}.Run),")
-    cs += ["    ];", "}", ""]
+    cs += ["    ];", "", "    /// <summary>The sample left on the screen for the picture of an unattended run.</summary>",
+           f"    public const string Picture = \"{PICTURE}\";", "}", ""]
     write(MOBILE / "maui" / "Samples" / "SampleList.g.cs", "\n".join(cs))
 
     js = ["// Written by mobile/tools/port_samples.py.", ""]
@@ -208,7 +229,8 @@ def main() -> int:
     js += ["", "/** Each bundled sample, by name, and the function that runs it. */",
            "export const sampleRunners: Record<string, () => Promise<string>> = {"]
     js += [f"  '{n}': {n.replace('/', '_')}," for n in SAMPLES]
-    js += ["};", ""]
+    js += ["};", "", "/** The sample left on the screen for the picture of an unattended run. */",
+           f"export const pictureSample = '{PICTURE}';", ""]
     write(MOBILE / "react-native" / "src" / "sampleList.g.ts", "\n".join(js))
 
     # The React Native app's assets are one JSON file, which Metro bundles
@@ -220,7 +242,7 @@ def main() -> int:
         "samples": [{"name": m["name"], "title": m["title"], "known_failure": m["react_native"],
                      "not_applicable": m["not_applicable"].get("react_native")} for m in manifest],
         "files": {rel: text(ROOT / rel) for rel in sorted(inputs)},
-        "expected": {name: text(ROOT / "expected" / f"{name}.txt") for name in SAMPLES},
+        "expected": {name: text(expected_file(name)) for name in SAMPLES},
     }, indent=1))
 
     for dest in [MOBILE / "flutter" / "assets", MOBILE / "maui" / "Resources" / "Raw" / "samples"]:
@@ -233,7 +255,7 @@ def main() -> int:
         for name in SAMPLES:
             target = dest / "expected" / f"{name}.txt"
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / "expected" / f"{name}.txt", target)
+            shutil.copyfile(expected_file(name), target)
         (dest / "manifest.json").write_text(json.dumps({"samples": manifest, "files": sorted(inputs)}, indent=1), encoding="utf-8")
     print(f"{len(SAMPLES)} samples, {len(inputs)} input files")
     return 0

@@ -46,13 +46,13 @@ String run() {
 
   // arrange sorts by columns; a leading - sorts that column descending.
   printed.writeln('arrange by tissue, then count descending');
-  for (final r in (bl.arrange(genes, 'tissue', ['-count']) as BlTable).toRecords()) {
+  for (final r in bl.arrange(genes, 'tissue', ['-count']).toRecords()) {
     printed.writeln('${r['tissue']} ${r['gene']} ${r['count']}');
   }
 
   // Sorting by one column is arrange again; select keeps columns.
   final shortest =
-      bl.select(bl.arrange(genes, 'length_kb'), 'gene', ['length_kb']) as BlTable;
+      bl.select(bl.arrange(genes, 'length_kb'), 'gene', ['length_kb']);
   printed.writeln('sort_by length_kb, select gene and length_kb: columns ${bl.colnames(shortest)}');
   for (final r in shortest.toRecords()) {
     printed.writeln('${r['gene']} ${fixed(r['length_kb'], 1)}');

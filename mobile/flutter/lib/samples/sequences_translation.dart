@@ -30,7 +30,7 @@ String run() {
   }
 
   // codon_usage() counts the codons of frame +1, stop codons included.
-  final usage = bl.codonUsage(seq) as Map<String, Object?>;
+  final usage = bl.codonUsage(seq);
   for (final codon in usage.keys.toList()..sort()) {
     printed.writeln('codon $codon ${usage[codon]}');
   }

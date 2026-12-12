@@ -21,7 +21,7 @@ String run() {
   final query = File(repo('data/ora_query.txt')).readAsLinesSync();
   final sets = bl.readGmt(repo('data/ora_sets.gmt')) as Map<String, Object?>;
 
-  final results = (bl.enrich(query, sets, background.length) as BlTable).toRecords()
+  final results = bl.enrich(query, sets, background.length).toRecords()
     ..sort((a, b) {
       final c = (a['fdr'] as double).compareTo(b['fdr'] as double);
       return c != 0 ? c : (a['term'] as String).compareTo(b['term'] as String);
