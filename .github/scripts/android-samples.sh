@@ -9,6 +9,8 @@
 set -uo pipefail
 app=$1 out=$2
 code=0 results="$out/biolang-results.json"
+# No "Pixel Launcher isn't responding" over the app on a slow emulator.
+adb shell settings put global hide_error_dialogs 1
 case "$app" in
   flutter)
     title="Flutter" results="$out/log.txt"
