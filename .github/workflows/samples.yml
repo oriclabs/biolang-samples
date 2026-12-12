@@ -294,6 +294,10 @@ jobs:
         continue-on-error: true
         with:
           cache-version: 1
+          # Only what the packages need. The default also installs what they
+          # suggest, and pak cannot solve that for scuttle (it suggests scran,
+          # which depends on scuttle).
+          dependencies: '"hard"'
           packages: |
             any::BiocManager
             any::dplyr
@@ -301,6 +305,7 @@ jobs:
             any::jsonlite
             any::openssl
             any::Matrix
+            any::ape
             bioc::Biostrings
             bioc::pwalign
             bioc::ShortRead
@@ -311,6 +316,8 @@ jobs:
             bioc::cigarillo
             bioc::SingleCellExperiment
             bioc::scuttle
+            bioc::DESeq2
+            bioc::limma
 
       - name: Biopython and the Python packages (the Python references)
         continue-on-error: true
@@ -500,7 +507,9 @@ jobs:
               step "dotnet pack sdk/dotnet/BioLang"
               native_dir="$SRC/sdk/dotnet/BioLang/runtimes/$RID/native"
               mkdir -p "$native_dir"
-              cp "$BIOLANG_LIBRARY" "$native_dir/"
+              # On Windows a native biolang.dll would overwrite the managed
+              # BioLang.dll, so the package wants it under another name.
+              cp "$BIOLANG_LIBRARY" "$native_dir/${LIBRARY/#biolang.dll/biolang_native.dll}"
               dotnet pack "$SRC/sdk/dotnet/BioLang" -c Release -o "$feed"
               how="built from source"; detail="dotnet pack sdk/dotnet/BioLang, oriclabs/biolang@$SRC_REF, with the C library above ($RID only)"
             fi
@@ -546,6 +555,8 @@ jobs:
             dart pub get
             how="source checkout"; detail="sdk/dart of oriclabs/biolang@$SRC_REF, with the C library above as its prebuilt library"
           fi
+          # Runs the package's build hook, and shows all it says if it fails.
+          dart run bin/sequences/basics.dart
           used "Dart SDK" "$how" "$detail"
 
       # ---- Run and judge ----

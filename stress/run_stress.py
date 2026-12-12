@@ -55,7 +55,9 @@ def env() -> dict:
 
 
 def tool(name: str, default: str) -> str:
-    return os.environ.get(name) or shutil.which(default) or default
+    found = os.environ.get(name) or shutil.which(default) or default
+    # On Windows `which` may say dart.EXE, and Dart then starts itself as dart.EXE.exe.
+    return found[:-4] + ".exe" if found.endswith(".EXE") else found
 
 
 def build(sdk: str) -> list[str]:
@@ -70,6 +72,8 @@ def build(sdk: str) -> list[str]:
     if sdk == "dart":
         dart = tool("DART", "dart")
         subprocess.run([dart, "pub", "get"], cwd=STRESS / "dart", env=env(), check=True, capture_output=True)
+        # Only a run inside the package runs the build hook that brings the engine library.
+        subprocess.run([dart, "run", "bin/stress.dart"], cwd=STRESS / "dart", env=env(), capture_output=True)
         return [dart, "run", str(STRESS / "dart" / "bin" / "stress.dart")]
     if sdk == "dotnet":
         args = [tool("DOTNET", "dotnet"), "build", str(STRESS / "dotnet"), "-nologo", "-v:q", "-c", "Release",

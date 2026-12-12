@@ -1,0 +1,9 @@
+query length hsps best_hit identity aligned covered evalue bits strand
+minus 117 1 NC_001422.1:1001-1120 96.67 120 100.0 1.539e-54 197.9 -
+two 105 3 NC_001422.1:3001-3045 100.00 45 42.9 7.543e-20 82.4 +
+protein residues daltons pI charge_pH7 gravy instability extinction
+ubiquitin 76 8564.7 6.56 -0.40 -0.489 36.06 1490
+lysozyme 129 14313.0 9.32 7.77 -0.472 16.09 37970
+primer bases wallace nearest_neighbour
+M13 forward 17 52 58.96
+M13 reverse 17 50 53.31

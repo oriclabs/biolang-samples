@@ -63,7 +63,9 @@ def tool(env: str, default: str) -> str | None:
     value = os.environ.get(env)
     if value:
         return value
-    return shutil.which(default)
+    found = shutil.which(default)
+    # On Windows `which` may say dart.EXE, and Dart then starts itself as dart.EXE.exe.
+    return found[:-4] + ".exe" if found and found.endswith(".EXE") else found
 
 
 def samples() -> list[str]:
@@ -177,8 +179,11 @@ class Runner:
             file = ROOT / "dart" / "bin" / area / f"{sample}.dart"
             if dart and not self.built.get("dart"):
                 self.built["dart"] = "1"
-                subprocess.run([dart, "pub", "get"], cwd=ROOT / "dart", env=self.env,
-                               capture_output=True, text=True)
+                # `dart run` runs the package's build hook, which brings the engine library, only from
+                # inside the package, and then says so on standard output. So one program is run there
+                # first, its output ignored; the samples themselves run from the root, like the others.
+                for step in (["pub", "get"], ["run", "bin/sequences/basics.dart"]):
+                    subprocess.run([dart, *step], cwd=ROOT / "dart", env=self.env, capture_output=True)
             return ([dart, "run", str(file.relative_to(ROOT))] if dart else None), file, "dart not found"
         if impl == "c":
             file = ROOT / "c" / area / f"{sample}.c"
@@ -264,8 +269,11 @@ class Runner:
             return "error", f"timed out after {TIMEOUT} s", None
         out = done.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
         if done.returncode != 0:
-            err = done.stderr.decode("utf-8", "replace").strip().splitlines()[-5:]
-            return "error", f"exit {done.returncode}: " + " / ".join(err)[-300:], out
+            # What went wrong is at the top of a Dart or Go trace and at the end of a Python one.
+            err = " / ".join(done.stderr.decode("utf-8", "replace").strip().splitlines())
+            if len(err) > 600:
+                err = err[:300] + " ... " + err[-300:]
+            return "error", f"exit {done.returncode}: {err}", out
         return None, f"{time.time() - start:.1f} s", out
 
     def judge(self, impl: str, name: str, status, note, out, want: str | None, against: str):

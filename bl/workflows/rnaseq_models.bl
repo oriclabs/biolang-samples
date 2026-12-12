@@ -1,0 +1,47 @@
+# Differential expression with a batch in the design: negative binomial models
+# of the counts (nb_fit) and moderated linear models of their logarithms
+# (gene_lm_fit), both for ~ batch + condition.
+#
+# The two methods see the same 300 genes; 65 of them were simulated with a
+# change. Significant means an adjusted p-value below 0.05.
+
+let counts = read_tsv("data/rnaseq_counts.tsv")
+let samples = read_tsv("data/rnaseq_samples.tsv")
+let names = col(samples, "sample")
+let design = model_matrix(samples, "~ batch + condition", {rows: "sample"})
+println(f"genes {len(counts)} samples {len(samples)}")
+
+# Counts: size factors, dispersions, and a Wald test of the treatment.
+let fit = nb_fit(counts, design)
+println("size factors " + (fit.size_factors |> map(|s| f"{s:.4f}") |> join(" ")))
+let res = nb_test(fit, "conditiontreated").results |> sort_by(|r| r.pvalue)
+let hits = res |> filter(|r| r.padj < 0.05)
+let up = hits |> filter(|r| r.log2fc > 0)
+println(f"negative binomial: up {len(up)} down {len(hits) - len(up)}")
+println("gene log2fc se")
+res |> head(8) |> each(|r| println(f"{r.gene} {r.log2fc:.2f} {r.se:.2f}"))
+
+# Variance-stabilised counts, on a log2 scale, for plots and clustering.
+let top = res[0].gene
+let stable = (vst(fit) |> to_table() |> filter(|r| r.name == top))[0]
+fn mean_of(condition) {
+    samples |> filter(|s| s.condition == condition) |> map(|s| stable[s.sample]) |> mean()
+}
+println(f"{top} stabilised: control {mean_of("control"):.1f} treated {mean_of("treated"):.1f}")
+
+# Logarithms of counts per million: a linear model for each gene, with the
+# variances drawn towards a common value.
+let logcpm = names |> reduce(counts, |t, s| {
+    let total = sum(col(t, s))
+    t |> mutate(s, |r| log2(r[s] / total * 1000000.0 + 1.0))
+})
+let linear = gene_lm_fit(logcpm, design)
+println(f"linear model: prior variance {linear.prior_variance:.4f} with {linear.prior_df:.3f} degrees of freedom")
+let moderated = gene_lm_test(linear, "conditiontreated").results |> sort_by(|r| r.pvalue)
+let found = moderated |> filter(|r| r.padj < 0.05) |> col("gene")
+let counted = col(hits, "gene")
+println(f"significant {len(found)}, also by the count model {found |> filter(|g| contains(counted, g)) |> len()}")
+println("gene log2fc t padj")
+moderated |> head(5) |> each(|r| println(f"{r.gene} {r.log2fc:.4f} {r.stat:.3f} {r.padj:.3e}"))
+let batch = gene_lm_test(linear, "batchb").results |> filter(|r| r.padj < 0.05)
+println(f"genes that differ between the batches {len(batch)}")

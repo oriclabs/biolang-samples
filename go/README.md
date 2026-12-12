@@ -66,6 +66,8 @@ that holds `data/` and `expected/`, so `go run` from inside `go/` works too.
 | formats/vcf | `formats/vcf/main.go` | Variant values kept in the session, lambdas in `Eval`, `to_table()` out to Go and back in, Ti/Tv |
 | formats/intervals | `formats/intervals/main.go` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals built in Go |
 | formats/sam | `formats/sam/main.go` | the SAM table set into the session, AlignedRead values there, flagstat, FLAG bits decoded in Go, MAPQ filters |
+| formats/genbank_alignments | `formats/genbank_alignments/main.go` | records and alignments as maps, each CDS translated, EMBL and Clustal written and read back |
+| formats/blast_protein | `formats/blast_protein/main.go` | BLAST XML as a `biolang.Table`, `ProteinProperties`, `Tm` with nearest-neighbour conditions |
 | tables/verbs | `tables/verbs/main.go` | structs as a `biolang.Table` through filter, mutate, group_by + summarize, arrange, sort_by, select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing/main.go` | joins, pivot_wider / pivot_longer, a nil `*float64` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive/main.go` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `[]float64` |
@@ -75,6 +77,9 @@ that holds `data/` and `expected/`, so `go run` from inside `go/` works too.
 | workflows/diff_expr | `workflows/diff_expr/main.go` | CPM in `Eval`, then a per-gene Welch test with Benjamini-Hochberg (`DiffExpr`), ranked in Go |
 | workflows/variant_annotation | `workflows/variant_annotation/main.go` | an interval tree, a BioLang `fn` called by name per variant, counts per gene in Go |
 | workflows/enrichment | `workflows/enrichment/main.go` | over-representation analysis of GMT gene sets against gene lists read by Go (`Enrich`) |
+| workflows/rnaseq_models | `workflows/rnaseq_models/main.go` | design matrix from a formula, `NbFit` and `NbTest`, `Vst`, `GeneLmFit` on log2 CPM made in Go |
+| workflows/trees | `workflows/trees/main.go` | trees as tables of nodes: rooting, pruning, a `biolang.Matrix` of distances, neighbour joining, Robinson-Foulds |
+| workflows/structures | `workflows/structures/main.go` | a structure as a `biolang.Table` of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots/main.go` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/go/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize/main.go` | a sparse matrix kept in the session, QC tables out to Go, filtering in Go, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/errors_sessions | `core/errors_sessions/main.go` | `*biolang.Error`, two sessions, functions from a .bl file called with `Session.Call()` |

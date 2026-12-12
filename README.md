@@ -17,14 +17,17 @@ taken from BioLang itself.
 The samples cover:
 
 - sequences;
-- the common file formats (FASTA, FASTQ, VCF, BED/GFF, SAM);
+- the common file formats (FASTA, FASTQ, VCF, BED/GFF, SAM, GenBank, Stockholm
+  and Clustal alignments, BLAST results, PDB and mmCIF);
 - tables and statistics;
-- three small workflows (differential expression, variant annotation, enrichment);
+- six small workflows (differential expression gene by gene and by negative
+  binomial and linear models, variant annotation, enrichment, trees, protein
+  structures);
 - single-cell quality control and normalisation;
 - plots;
 - streams, text files, errors and sessions, and provenance.
 
-Three mobile apps run the same samples on a phone: [Flutter](mobile/flutter/README.md)
+Three mobile apps run most of the samples on a phone: [Flutter](mobile/flutter/README.md)
 (Dart), [.NET MAUI](mobile/maui/README.md) and [React Native](mobile/react-native/README.md)
 (JavaScript). See [BioLang on a phone](mobile/README.md).
 
@@ -45,8 +48,10 @@ sample's catalogue entry says why.
 | [core/streams](catalogue/core/streams.json)<br>Streams: take, skip, batches and running totals over a 20,000-read FASTQ | [streams.bl](bl/core/streams.bl) | [streams.py](python/core/streams.py) | [streams.R](r/core/streams.R) | [streams.mjs](javascript/core/streams.mjs) | [Streams.cs](dotnet/Core/Streams.cs) | [main.go](go/core/streams/main.go) | [streams.dart](dart/bin/core/streams.dart) | [streams.c](c/core/streams.c) | [streams.py](biopython/core/streams.py) | [streams.R](bioconductor/core/streams.R) |
 | [core/text_files](catalogue/core/text_files.json)<br>Text and files: lines, wc, grep, cut, uniq_count, paste, paths, write, append and read back | [text_files.bl](bl/core/text_files.bl) | [text_files.py](python/core/text_files.py) | [text_files.R](r/core/text_files.R) | [text_files.mjs](javascript/core/text_files.mjs) | [TextFiles.cs](dotnet/Core/TextFiles.cs) | [main.go](go/core/text_files/main.go) | [text_files.dart](dart/bin/core/text_files.dart) | [text_files.c](c/core/text_files.c) | [text_files.py](biopython/core/text_files.py) | [text_files.R](bioconductor/core/text_files.R) |
 | [core/utilities](catalogue/core/utilities.json)<br>Small builtins: strings, regex, hashes, base64, dates, JSON, records, types, maths, lists, sets, coordinates, ICD-10 | [utilities.bl](bl/core/utilities.bl) | [utilities.py](python/core/utilities.py) | [utilities.R](r/core/utilities.R) | [utilities.mjs](javascript/core/utilities.mjs) | [Utilities.cs](dotnet/Core/Utilities.cs) | [main.go](go/core/utilities/main.go) | [utilities.dart](dart/bin/core/utilities.dart) | [utilities.c](c/core/utilities.c) | [utilities.py](biopython/core/utilities.py) | [utilities.R](bioconductor/core/utilities.R) |
+| [formats/blast_protein](catalogue/formats/blast_protein.json)<br>BLAST hits and the best of each query, protein properties as ProtParam reports them, primer melting temperatures | [blast_protein.bl](bl/formats/blast_protein.bl) | [blast_protein.py](python/formats/blast_protein.py) | [blast_protein.R](r/formats/blast_protein.R) | [blast_protein.mjs](javascript/formats/blast_protein.mjs) | [BlastProtein.cs](dotnet/Formats/BlastProtein.cs) | [main.go](go/formats/blast_protein/main.go) | [blast_protein.dart](dart/bin/formats/blast_protein.dart) | [blast_protein.c](c/formats/blast_protein.c) | [blast_protein.py](biopython/formats/blast_protein.py) | none |
 | [formats/fasta](catalogue/formats/fasta.json)<br>FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back | [fasta.bl](bl/formats/fasta.bl) | [fasta.py](python/formats/fasta.py) | [fasta.R](r/formats/fasta.R) | [fasta.mjs](javascript/formats/fasta.mjs) | [Fasta.cs](dotnet/Formats/Fasta.cs) | [main.go](go/formats/fasta/main.go) | [fasta.dart](dart/bin/formats/fasta.dart) | [fasta.c](c/formats/fasta.c) | [fasta.py](biopython/formats/fasta.py) | [fasta.R](bioconductor/formats/fasta.R) |
 | [formats/fastq](catalogue/formats/fastq.json)<br>FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary | [fastq.bl](bl/formats/fastq.bl) | [fastq.py](python/formats/fastq.py) | [fastq.R](r/formats/fastq.R) | [fastq.mjs](javascript/formats/fastq.mjs) | [Fastq.cs](dotnet/Formats/Fastq.cs) | [main.go](go/formats/fastq/main.go) | [fastq.dart](dart/bin/formats/fastq.dart) | [fastq.c](c/formats/fastq.c) | [fastq.py](biopython/formats/fastq.py) | [fastq.R](bioconductor/formats/fastq.R) |
+| [formats/genbank_alignments](catalogue/formats/genbank_alignments.json)<br>GenBank features and proteins, a Stockholm alignment, and both written in another format and read back | [genbank_alignments.bl](bl/formats/genbank_alignments.bl) | [genbank_alignments.py](python/formats/genbank_alignments.py) | [genbank_alignments.R](r/formats/genbank_alignments.R) | [genbank_alignments.mjs](javascript/formats/genbank_alignments.mjs) | [GenbankAlignments.cs](dotnet/Formats/GenbankAlignments.cs) | [main.go](go/formats/genbank_alignments/main.go) | [genbank_alignments.dart](dart/bin/formats/genbank_alignments.dart) | [genbank_alignments.c](c/formats/genbank_alignments.c) | [genbank_alignments.py](biopython/formats/genbank_alignments.py) | none |
 | [formats/intervals](catalogue/formats/intervals.json)<br>BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths | [intervals.bl](bl/formats/intervals.bl) | [intervals.py](python/formats/intervals.py) | [intervals.R](r/formats/intervals.R) | [intervals.mjs](javascript/formats/intervals.mjs) | [Intervals.cs](dotnet/Formats/Intervals.cs) | [main.go](go/formats/intervals/main.go) | [intervals.dart](dart/bin/formats/intervals.dart) | [intervals.c](c/formats/intervals.c) | [intervals.py](biopython/formats/intervals.py) | [intervals.R](bioconductor/formats/intervals.R) |
 | [formats/sam](catalogue/formats/sam.json)<br>SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates | [sam.bl](bl/formats/sam.bl) | [sam.py](python/formats/sam.py) | [sam.R](r/formats/sam.R) | [sam.mjs](javascript/formats/sam.mjs) | [Sam.cs](dotnet/Formats/Sam.cs) | [main.go](go/formats/sam/main.go) | [sam.dart](dart/bin/formats/sam.dart) | [sam.c](c/formats/sam.c) | [sam.py](biopython/formats/sam.py) | [sam.R](bioconductor/formats/sam.R) |
 | [formats/vcf](catalogue/formats/vcf.json)<br>VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv | [vcf.bl](bl/formats/vcf.bl) | [vcf.py](python/formats/vcf.py) | [vcf.R](r/formats/vcf.R) | [vcf.mjs](javascript/formats/vcf.mjs) | [Vcf.cs](dotnet/Formats/Vcf.cs) | [main.go](go/formats/vcf/main.go) | [vcf.dart](dart/bin/formats/vcf.dart) | [vcf.c](c/formats/vcf.c) | [vcf.py](biopython/formats/vcf.py) | [vcf.R](bioconductor/formats/vcf.R) |
@@ -65,6 +70,9 @@ sample's catalogue entry says why.
 | [visualization/plots](catalogue/visualization/plots.json)<br>Plots: histogram, box plots, scatter with a fitted line, heatmap; the plotted data printed | [plots.bl](bl/visualization/plots.bl) | [plots.py](python/visualization/plots.py) | [plots.R](r/visualization/plots.R) | [plots.mjs](javascript/visualization/plots.mjs) | [Plots.cs](dotnet/Visualization/Plots.cs) | [main.go](go/visualization/plots/main.go) | [plots.dart](dart/bin/visualization/plots.dart) | [plots.c](c/visualization/plots.c) | [plots.py](biopython/visualization/plots.py) | [plots.R](bioconductor/visualization/plots.R) |
 | [workflows/diff_expr](catalogue/workflows/diff_expr.json)<br>Differential expression gene by gene: CPM, Welch t-test, log2 fold change, Benjamini-Hochberg | [diff_expr.bl](bl/workflows/diff_expr.bl) | [diff_expr.py](python/workflows/diff_expr.py) | [diff_expr.R](r/workflows/diff_expr.R) | [diff_expr.mjs](javascript/workflows/diff_expr.mjs) | [DiffExpr.cs](dotnet/Workflows/DiffExpr.cs) | [main.go](go/workflows/diff_expr/main.go) | [diff_expr.dart](dart/bin/workflows/diff_expr.dart) | [diff_expr.c](c/workflows/diff_expr.c) | [diff_expr.py](biopython/workflows/diff_expr.py) | [diff_expr.R](bioconductor/workflows/diff_expr.R) |
 | [workflows/enrichment](catalogue/workflows/enrichment.json)<br>Over-representation analysis: hypergeometric upper tail and Benjamini-Hochberg | [enrichment.bl](bl/workflows/enrichment.bl) | [enrichment.py](python/workflows/enrichment.py) | [enrichment.R](r/workflows/enrichment.R) | n/a | [Enrichment.cs](dotnet/Workflows/Enrichment.cs) | [main.go](go/workflows/enrichment/main.go) | [enrichment.dart](dart/bin/workflows/enrichment.dart) | [enrichment.c](c/workflows/enrichment.c) | [enrichment.py](biopython/workflows/enrichment.py) | [enrichment.R](bioconductor/workflows/enrichment.R) |
+| [workflows/rnaseq_models](catalogue/workflows/rnaseq_models.json)<br>RNA-seq models with a batch in the design: negative binomial fits and Wald tests, variance-stabilised counts, moderated linear models | [rnaseq_models.bl](bl/workflows/rnaseq_models.bl) | [rnaseq_models.py](python/workflows/rnaseq_models.py) | [rnaseq_models.R](r/workflows/rnaseq_models.R) | [rnaseq_models.mjs](javascript/workflows/rnaseq_models.mjs) | [RnaseqModels.cs](dotnet/Workflows/RnaseqModels.cs) | [main.go](go/workflows/rnaseq_models/main.go) | [rnaseq_models.dart](dart/bin/workflows/rnaseq_models.dart) | [rnaseq_models.c](c/workflows/rnaseq_models.c) | none | [rnaseq_models.R](bioconductor/workflows/rnaseq_models.R) |
+| [workflows/structures](catalogue/workflows/structures.json)<br>Protein structures: backbone angles, disulfide bonds, contacts, solvent-accessible surface and the fit of two crystal structures | [structures.bl](bl/workflows/structures.bl) | [structures.py](python/workflows/structures.py) | [structures.R](r/workflows/structures.R) | [structures.mjs](javascript/workflows/structures.mjs) | [Structures.cs](dotnet/Workflows/Structures.cs) | [main.go](go/workflows/structures/main.go) | [structures.dart](dart/bin/workflows/structures.dart) | [structures.c](c/workflows/structures.c) | [structures.py](biopython/workflows/structures.py) | none |
+| [workflows/trees](catalogue/workflows/trees.json)<br>Phylogenetic trees: rooting on an outgroup, pruning, distances, neighbour joining and the Robinson-Foulds distance | [trees.bl](bl/workflows/trees.bl) | [trees.py](python/workflows/trees.py) | [trees.R](r/workflows/trees.R) | [trees.mjs](javascript/workflows/trees.mjs) | [Trees.cs](dotnet/Workflows/Trees.cs) | [main.go](go/workflows/trees/main.go) | [trees.dart](dart/bin/workflows/trees.dart) | [trees.c](c/workflows/trees.c) | [trees.py](biopython/workflows/trees.py) | [trees.R](bioconductor/workflows/trees.R) |
 | [workflows/variant_annotation](catalogue/workflows/variant_annotation.json)<br>Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene | [variant_annotation.bl](bl/workflows/variant_annotation.bl) | [variant_annotation.py](python/workflows/variant_annotation.py) | [variant_annotation.R](r/workflows/variant_annotation.R) | [variant_annotation.mjs](javascript/workflows/variant_annotation.mjs) | [VariantAnnotation.cs](dotnet/Workflows/VariantAnnotation.cs) | [main.go](go/workflows/variant_annotation/main.go) | [variant_annotation.dart](dart/bin/workflows/variant_annotation.dart) | [variant_annotation.c](c/workflows/variant_annotation.c) | [variant_annotation.py](biopython/workflows/variant_annotation.py) | [variant_annotation.R](bioconductor/workflows/variant_annotation.R) |
 <!-- samples:end -->
 
@@ -78,8 +86,10 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the ope
 | core/streams | yes | match | match | match | match | match | match | match | match |
 | core/text_files | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | core/utilities | yes | match | match | match | match | match | match | match | match |
+| formats/blast_protein | biopython only | match | match | match | match | match | match | match | match |
 | formats/fasta | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | formats/fastq | yes | match | match | match | match | match | match | match | match |
+| formats/genbank_alignments | biopython only | match | match | match | match | match | match | match | match |
 | formats/intervals | yes | match | match | match | match | match | match | match | match |
 | formats/sam | yes | match | match | match | match | match | match | match | match |
 | formats/vcf | yes | match | match | match | match (partly n/a) | match | match | match | match |
@@ -98,8 +108,11 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the ope
 | visualization/plots | yes | match | match | match | match | match | match | match | match |
 | workflows/diff_expr | yes | match | match | match | match | match | match | match | match |
 | workflows/enrichment | yes | match | match | match | n/a | match | match | match | match |
+| workflows/rnaseq_models | bioconductor only | match | match | match | match | match | match | match | match |
+| workflows/structures | biopython only | match | match | match | match | match | match | match | match |
+| workflows/trees | yes | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance |
 | workflows/variant_annotation | yes | match | match | match | match | match | match | match | match |
-| **matches** (26 samples) | 25 agree | 26 | 26 | 26 | 25 | 26 | 26 | 26 | 26 |
+| **matches** (31 samples) | 26 agree | 31 | 31 | 31 | 30 | 31 | 31 | 31 | 31 |
 <!-- runall:end -->
 
 Every BioLang implementation now matches the references on every sample it
@@ -264,38 +277,37 @@ samples.
 <!-- coverage:start -->
 | category | builtins | used | samples |
 |---|---:|---:|---|
-| runtime | 518 | 49 | `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/variant_annotation` |
-| stats | 204 | 37 | `core/provenance`, `core/streams`, `formats/fastq`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr` |
-| table | 97 | 24 | `core/text_files`, `core/utilities`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/variant_annotation` |
-| bio | 56 | 23 | `core/errors_sessions`, `core/streams`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/diff_expr`, `workflows/variant_annotation` |
-| plot | 56 | 6 | `visualization/plots` |
-| singlecell | 40 | 8 | `singlecell/qc_normalize` |
-| math | 32 | 12 | `core/errors_sessions`, `core/utilities`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `visualization/plots` |
-| fs | 29 | 9 | `core/text_files`, `formats/fasta`, `formats/fastq`, `singlecell/qc_normalize`, `visualization/plots`, `workflows/enrichment` |
-| list | 24 | 13 | `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `stats/tests`, `visualization/plots` |
-| type | 24 | 8 | `core/utilities`, `sequences/protein`, `tables/joins_pivot_missing` |
-| core | 23 | 6 | `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/variant_annotation` |
-| hof | 23 | 7 | `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/fasta`, `formats/fastq`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/variant_annotation` |
-| string | 16 | 9 | `core/utilities`, `singlecell/qc_normalize`, `stats/multivariate`, `workflows/diff_expr`, `workflows/variant_annotation` |
-| transfer | 15 | 0 | not covered: downloads and uploads files (HTTP, FTP, S3): needs the network |
-| text | 12 | 8 | `core/text_files` |
+| bio | 330 | 81 | `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| stats | 214 | 39 | `core/provenance`, `core/streams`, `formats/fastq`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models` |
+| table | 100 | 24 | `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/variant_annotation` |
+| api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
+| plot | 69 | 6 | `visualization/plots` |
+| singlecell | 59 | 6 | `singlecell/qc_normalize` |
+| matrix | 35 | 12 | `singlecell/qc_normalize`, `stats/multivariate`, `workflows/trees` |
+| data | 33 | 2 | `core/utilities` |
+| list | 33 | 15 | `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `stats/tests`, `visualization/plots`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees` |
+| math | 33 | 13 | `core/errors_sessions`, `core/utilities`, `formats/blast_protein`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `visualization/plots`, `workflows/rnaseq_models`, `workflows/structures` |
+| core | 32 | 6 | `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| hof | 32 | 7 | `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/variant_annotation` |
+| fs | 31 | 9 | `core/text_files`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `singlecell/qc_normalize`, `visualization/plots`, `workflows/enrichment`, `workflows/trees` |
+| type | 30 | 8 | `core/utilities`, `sequences/protein`, `tables/joins_pivot_missing` |
+| coord | 26 | 7 | `core/utilities`, `formats/intervals`, `workflows/variant_annotation` |
+| string | 26 | 12 | `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/genbank_alignments`, `sequences/protein`, `singlecell/qc_normalize`, `stats/multivariate`, `workflows/diff_expr`, `workflows/trees`, `workflows/variant_annotation` |
+| text | 20 | 12 | `core/provenance`, `core/text_files`, `core/utilities` |
+| transfer | 20 | 0 | not covered: downloads and uploads files (HTTP, FTP, S3): needs the network |
+| container | 14 | 0 | not covered: runs tools in Docker or Singularity containers: needs those installed |
+| enrich | 12 | 2 | `workflows/enrichment` |
+| kmer | 12 | 2 | `sequences/kmers_motifs` |
 | datetime | 11 | 5 | `core/utilities` |
-| container | 10 | 0 | not covered: runs tools in Docker or Singularity containers: needs those installed |
-| hash | 9 | 4 | `core/utilities` |
-| api | 8 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
-| kmer | 8 | 1 | `sequences/kmers_motifs` |
+| hash | 11 | 4 | `core/utilities` |
+| stream | 10 | 4 | `core/streams`, `core/utilities` |
 | sparse | 8 | 5 | `singlecell/qc_normalize`, `stats/multivariate` |
-| coord | 7 | 4 | `core/utilities` |
-| matrix | 7 | 3 | `stats/multivariate` |
+| provenance | 7 | 5 | `core/provenance` |
 | clinical | 6 | 2 | `core/utilities` |
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
-| provenance | 5 | 5 | `core/provenance` |
-| stream | 5 | 3 | `core/streams` |
-| enrich | 3 | 2 | `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
-| data | 1 | 1 | `stats/multivariate` |
 
-257 of 1265 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+291 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots

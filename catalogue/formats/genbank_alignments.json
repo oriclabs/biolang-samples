@@ -1,0 +1,42 @@
+{
+  "title": "GenBank features and proteins, a Stockholm alignment, and both written in another format and read back",
+  "builtins": [
+    "read_genbank",
+    "feature_seq",
+    "feature_translate",
+    "write_genbank",
+    "read_alignment",
+    "conservation_scores",
+    "write_alignment",
+    "count_by",
+    "sort_by",
+    "filter",
+    "map",
+    "each",
+    "join",
+    "replace",
+    "len",
+    "mkdir",
+    "println",
+    "chars",
+    "str",
+    "substr",
+    "zip"
+  ],
+  "inputs": [
+    "data/yeast_axl2.gb",
+    "data/tcv_hairpin.sto"
+  ],
+  "reference": "biopython",
+  "notes": [
+    "data/yeast_axl2.gb is GenBank U49845.1, NCBI's own sample record, from E-utilities; NCBI places no restrictions on GenBank records. data/tcv_hairpin.sto is the seed alignment of Rfam family RF00500 (turnip crinkle virus hairpin 5), as downloaded from rfam.org; Rfam is in the public domain (CC0).",
+    "The reference is Biopython alone: Bioconductor no longer has a GenBank reader (genbankr was removed from it), and Biostrings reads Stockholm alignments but writes neither Stockholm nor Clustal.",
+    "Positions are printed 1-based with both ends included, as in the file. read_genbank() gives them so; Biopython's SeqFeature is 0-based and half-open, and the reference adds 1 to the start.",
+    "TCP1-beta is a partial gene (<1..206) with /codon_start=3. feature_translate() starts at that codon by itself; the Biopython version cuts the bases before translating. Both leave the stop codon out.",
+    "BioLang keeps Stockholm's . gaps where Biopython turns every gap into -. This alignment's sequences use only -, so the two agree.",
+    "A column counts as the same when every base in it is the same letter, gaps left out: conservation_scores() is 1 there.",
+    "Rather than write files, which WebAssembly cannot, the JavaScript version reads back the text of genbank_text() and alignment_text(). conservation_scores() is not in that build either, so it compares the columns itself."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

@@ -10,10 +10,11 @@ reproduce.
 R 4.5 or later, then:
 
 ```r
-install.packages(c("BiocManager", "dplyr", "ggplot2", "jsonlite", "openssl", "Matrix"))
+install.packages(c("BiocManager", "dplyr", "ggplot2", "jsonlite", "openssl", "Matrix",
+                   "ape"))
 BiocManager::install(c("Biostrings", "pwalign", "ShortRead", "GenomicRanges",
                        "rtracklayer", "VariantAnnotation", "Rsamtools", "cigarillo",
-                       "SingleCellExperiment", "scuttle"))
+                       "SingleCellExperiment", "scuttle", "DESeq2", "limma"))
 ```
 
 Checked with R 4.6.1 and Bioconductor 3.23:
@@ -35,6 +36,9 @@ Checked with R 4.6.1 and Bioconductor 3.23:
 | jsonlite | 2.0.0 |
 | openssl | 2.4.2 |
 | Matrix | 1.7.5 |
+| ape | 5.8.1 |
+| DESeq2 | 1.52.0 |
+| limma | 3.68.5 |
 
 ## Run
 

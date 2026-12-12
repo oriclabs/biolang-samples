@@ -1,0 +1,30 @@
+{
+  "title": "BLAST hits and the best of each query, protein properties as ProtParam reports them, primer melting temperatures",
+  "builtins": [
+    "read_blast",
+    "protein_properties",
+    "tm",
+    "unique",
+    "col",
+    "filter",
+    "sort_by",
+    "len",
+    "split",
+    "min",
+    "max",
+    "println"
+  ],
+  "inputs": [
+    "data/phage_blastn.xml"
+  ],
+  "reference": "biopython",
+  "notes": [
+    "data/phage_blastn.xml is the result of one blastn search (BLASTN 2.18.0+, database core_nt) on NCBI's website, of two pieces of phage phiX174; one piece is from the minus strand, with a gap. The proteins are human ubiquitin (UniProt P0CG48, one repeat) and hen egg lysozyme without its signal peptide (P00698); the primers are the M13 forward (-20) and reverse sequencing primers.",
+    "The reference is Biopython alone: Bioconductor has no reader of BLAST XML, and the R packages with ProtParam's numbers are not part of it.",
+    "read_blast() keeps BLAST's positions: 1-based, with the start of the subject after its end on the minus strand. Biopython's SearchIO counts from 0 and puts the lower position first. The sample prints the lower position first, and the strand.",
+    "The isoelectric point is exact in protein_properties(); Biopython's search stops within 0.0001 of it.",
+    "Melting temperatures use tm()'s method \"nn\" with the table santalucia_2004, which is Biopython's DNA_NN4. Both strands are at 250 nM: conc and template_conc, which Biopython calls dnac1 and dnac2."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

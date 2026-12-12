@@ -1,0 +1,13 @@
+tips human, chimpanzee, gorilla, orangutan, gibbon, macaque
+human to gibbon 40.0
+rooted on the macaque (macaque:19.0000,(gibbon:20.0000,(orangutan:16.0000,(gorilla:9.0000,(human:6.5000,chimpanzee:6.5000):2.5000):7.0000):4.0000):19.0000);
+without the gibbon (macaque:19.0000,(orangutan:16.0000,(gorilla:9.0000,(human:6.5000,chimpanzee:6.5000):2.5000):7.0000):23.0000);
+genes 6 of 1140 bases
+human to chimpanzee 0.1308
+human to gorilla 0.1409
+human to orangutan 0.1696
+human to gibbon 0.1912
+human to macaque 0.2544
+neighbour joining (macaque:0.0775,(gibbon:0.1125,(orangutan:0.0910,(gorilla:0.0647,(human:0.0697,chimpanzee:0.0611):0.0064):0.0068):0.0039):0.0775);
+groups shared with the primate tree 3 Robinson-Foulds 0
+groups shared with human beside gorilla 2 Robinson-Foulds 2

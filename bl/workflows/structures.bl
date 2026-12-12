@@ -1,0 +1,41 @@
+# Protein structures: the backbone angles, disulfide bonds, contacts and surface
+# of crambin, and how closely two crystal structures of it agree.
+#
+# 1CRN is a PDB file; the other, 3NIR at 0.48 Angstrom, is the first 13 residues
+# of an mmCIF file. Where 3NIR has two positions for an atom, the one labelled A
+# is used. A helix is counted as residues with phi and psi within 30 degrees of
+# -60 and -45. The surface is what a 1.4 Angstrom probe can touch (Shrake and
+# Rupley, 960 points an atom).
+
+# The first residue has no phi, which is NaN.
+fn angle(x) { if is_nan(x) { "NA" } else { f"{x:.1f}" } }
+
+let atoms = read_structure("data/crambin_1crn.pdb")
+let alphas = atoms |> filter(|a| a.atom == "CA")
+println(f"1CRN {len(alphas)} residues {len(atoms)} atoms")
+
+let angles = torsion_angles(atoms)
+println("residue phi psi")
+for r in angles |> head(8) {
+    println(f"{r.resname}{r.resseq} {angle(r.phi)} {angle(r.psi)}")
+}
+let helix = angles |> filter(|r| abs(r.phi + 60) <= 30 && abs(r.psi + 45) <= 30)
+println(f"residues with helix angles {len(helix)}")
+
+# contact_map() gives each pair as two positions in the table, from 0.
+let sulfurs = atoms |> filter(|a| a.atom == "SG")
+for bond in contact_map(sulfurs, 2.5) {
+    println(f"disulfide {sulfurs[bond.i].resseq}-{sulfurs[bond.j].resseq} {bond.distance:.2f}")
+}
+let contacts = contact_map(alphas, 8.0) |> filter(|c| c.j - c.i >= 4)
+println(f"CA pairs within 8 Angstrom, 4 or more residues apart {len(contacts)}")
+
+let surface = solvent_accessibility(atoms)
+for r in surface |> sort_by(|r| -r.sasa) |> head(3) {
+    println(f"exposed {r.resname}{r.resseq} {r.sasa:.1f}")
+}
+println(f"residues with no surface {surface |> filter(|r| r.sasa == 0) |> len()}")
+
+let finer = read_structure("data/crambin_3nir_part.cif") |> filter(|a| a.atom == "CA")
+let fit = superpose(alphas, finer, {pair: "residue"})
+println(f"1CRN on 3NIR {fit.pairs} CA atoms RMSD {fit.rmsd:.3f}")

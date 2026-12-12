@@ -48,6 +48,8 @@ run-all runs these programs with the interpreter named by `PYTHON`, or with
 | formats/vcf | `formats/vcf.py` | VCF records as opaque values, their fields through `to_table()` and `parse_vcf_info()`, SNP/indel counts, Ti/Tv |
 | formats/intervals | `formats/intervals.py` | BED overlaps, merging, coverage, nearest feature, GFF genes as a pandas DataFrame of BED intervals |
 | formats/sam | `formats/sam.py` | SAM rows, AlignedRead values, a `fn` that reads their fields, flagstat, FLAG bits, MAPQ filters |
+| formats/genbank_alignments | `formats/genbank_alignments.py` | records and alignments as dicts, each CDS translated, EMBL and Clustal written and read back |
+| formats/blast_protein | `formats/blast_protein.py` | BLAST XML as a pandas data frame, `protein_properties`, `tm` with nearest-neighbour conditions |
 | tables/verbs | `tables/verbs.py` | a DataFrame through filter, mutate, group_by + summarize, arrange, sort_by, select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.py` | joins, pivot_wider / pivot_longer, None/NaN as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.py` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis |
@@ -57,6 +59,9 @@ run-all runs these programs with the interpreter named by `PYTHON`, or with
 | workflows/diff_expr | `workflows/diff_expr.py` | CPM in pandas, then a per-gene Welch test with Benjamini-Hochberg (`diff_expr`) |
 | workflows/variant_annotation | `workflows/variant_annotation.py` | variants from pandas as Variant values, an interval tree, variant type and Ti/Tv, counts per gene |
 | workflows/enrichment | `workflows/enrichment.py` | over-representation analysis of gene sets parsed from GMT in Python (`enrich`) |
+| workflows/rnaseq_models | `workflows/rnaseq_models.py` | design matrix from a formula, `nb_fit` and `nb_test`, `vst`, `gene_lm_fit` on log2 CPM made in pandas |
+| workflows/trees | `workflows/trees.py` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
+| workflows/structures | `workflows/structures.py` | a structure as a data frame of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.py` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/python/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.py` | a sparse count matrix from pandas rows, cell and gene QC, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/errors_sessions | `core/errors_sessions.py` | `bl.BioLangError`, separate sessions, functions imported from a .bl file and called with `Session.call()` |

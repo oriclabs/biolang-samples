@@ -1,0 +1,13 @@
+sample	batch	condition
+s1	a	control
+s2	a	control
+s3	a	control
+s4	b	control
+s5	b	control
+s6	b	control
+s7	a	treated
+s8	a	treated
+s9	a	treated
+s10	b	treated
+s11	b	treated
+s12	b	treated

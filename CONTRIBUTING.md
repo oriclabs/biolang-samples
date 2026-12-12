@@ -21,7 +21,7 @@ in every folder:
 | JavaScript SDK | `javascript/<area>/<sample>.mjs` | `node javascript/<area>/<sample>.mjs` |
 | .NET SDK | `dotnet/<Area>/<Sample>.cs` | `dotnet run --project dotnet -- <area>/<sample>` |
 | Go SDK | `go/<area>/<sample>/main.go` | `go run ./<area>/<sample>` (in `go/`) |
-| Dart SDK | `dart/bin/<area>/<sample>.dart` | `dart run dart/bin/<area>/<sample>.dart` |
+| Dart SDK | `dart/bin/<area>/<sample>.dart` | `dart run dart/bin/<area>/<sample>.dart` (the first time inside `dart/`, see its README) |
 | C | `c/<area>/<sample>.c` | `c/build/<area>_<sample>` |
 | Biopython | `biopython/<area>/<sample>.py` | `python biopython/<area>/<sample>.py` |
 | Bioconductor | `bioconductor/<area>/<sample>.R` | `Rscript bioconductor/<area>/<sample>.R` |

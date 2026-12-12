@@ -1,0 +1,40 @@
+# GenBank and alignment files: the features of a yeast gene record and the
+# proteins of its coding sequences, then an RNA family's alignment. Each file is
+# written in another format (EMBL, Clustal) and read back.
+#
+# Positions are 1-based with both ends included, as in the GenBank file.
+
+# The protein of each CDS, in the order of the file. feature_translate() starts
+# at the feature's /codon_start, so a partial gene is read in frame.
+fn proteins(record) {
+    record.features |> filter(|f| f.type == "CDS") |> map(|f| feature_translate(record, f))
+}
+
+mkdir("out/bl/formats")
+
+let record = read_genbank("data/yeast_axl2.gb")[0]
+println(f"record {record.id} {record.length} bases of {record.organism}")
+let types = count_by(record.features, "type") |> sort_by(|t| t.key)
+println("features " + (types |> map(|t| f"{t.key} {t.count}") |> join(", ")))
+for f in record.features |> filter(|f| f.type == "CDS") {
+    let protein = feature_translate(record, f)
+    let same = str(protein) == f.qualifiers.translation[0]
+    println(f"CDS {f.qualifiers.product[0]} {f.start}..{f.end} {f.strand} {len(feature_seq(record, f))} bases {len(protein)} residues {substr(str(protein), 0, 10)} as the file says: {same}")
+}
+
+write_genbank(record, "out/bl/formats/yeast_axl2.embl")
+let back = read_genbank("out/bl/formats/yeast_axl2.embl")[0]
+println(f"read back from EMBL: {back.id} {len(back.features)} features")
+println(f"same sequence and proteins: {back.seq == record.seq && proteins(back) == proteins(record)}")
+
+let aln = read_alignment("data/tcv_hairpin.sto")
+println(f"alignment {aln.n_seqs} sequences {aln.length} columns")
+zip(aln.names, aln.sequences) |> each(|row| println(f"{row[0]} {len(replace(row[1], "-", ""))} bases"))
+let same = conservation_scores(aln) |> filter(|score| score == 1.0)
+println(f"columns where every base is the same: {len(same)}")
+let pairs = chars(aln.column_annotations.SS_cons) |> filter(|c| c == "<")
+println(f"base pairs in the consensus structure: {len(pairs)}")
+
+write_alignment(aln, "out/bl/formats/tcv_hairpin.aln")
+let again = read_alignment("out/bl/formats/tcv_hairpin.aln")
+println(f"read back from Clustal, the same: {again.names == aln.names && again.sequences == aln.sequences}")
