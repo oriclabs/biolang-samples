@@ -16,9 +16,10 @@ key_counts <- function(counts) {
   paste(keys[o], n[o], collapse = ", ")
 }
 
-# read_vcf() returns a list of Variant values. R cannot look inside them, but
-# they go back to BioLang unchanged; to_table() gives a data.frame of the
-# fixed columns.
+# read_vcf() returns a list of Variant values. They stay in the session: R
+# holds a bl_value for each, which goes back to BioLang as it is; to_table()
+# gives a data.frame of the fixed columns, and to_record() one variant's
+# fields, INFO among them, as a named list.
 calls <- bl$read_vcf("data/sample_calls.vcf")
 table <- bl$to_table(calls)
 cat(sprintf("records: %d\n", length(calls)))
@@ -32,16 +33,15 @@ cat(sprintf("indels: %d\n", sum(vapply(biallelic, bl$is_indel, logical(1)))))
 multi <- calls[multiallelic]
 cat(sprintf("multi-allelic: %d\n", length(multi)))
 
-# INFO fields are read in BioLang, with a lambda, and come back as records.
-sites <- bl_eval("multi |> map(|v| {chrom: v.chrom, pos: v.pos, ref: v.ref, alt: v.alt, af: v.info.AF})",
-                 bindings = list(multi = multi))
-for (v in sites) {
+fields <- lapply(calls, bl$to_record)
+for (v in fields[multiallelic]) {
   cat(sprintf("%s:%d %s>%s AF=[%s]\n", v$chrom, v$pos, v$ref, v$alt,
-              paste(sprintf("%.2f", v$af), collapse = ", ")))
+              paste(sprintf("%.2f", v$info$AF), collapse = ", ")))
 }
 
-kept <- bl_eval("calls |> filter(|v| v.qual >= 30 && v.info.DP >= 10)",
-                bindings = list(calls = calls))
+depth <- vapply(fields, function(v) v$info$DP, integer(1))
+# A missing QUAL is NA, which the QUAL filter leaves out.
+kept <- calls[!is.na(table$qual) & table$qual >= 30 & depth >= 10]
 kept_table <- bl$to_table(kept)
 cat(sprintf("QUAL >= 30 and DP >= 10: %d\n", length(kept)))
 cat(sprintf("kept: %s\n", paste0(kept_table$chrom, ":", kept_table$pos, collapse = " ")))

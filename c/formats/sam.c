@@ -9,11 +9,9 @@
  * use mapped records only. SAM POS is 1-based; the BED interval of an
  * alignment is [POS - 1, POS - 1 + aligned length).
  *
- * flagstat() and the is_mapped / is_primary / interval fields need
- * AlignedRead values, made from read_sam()'s rows with aligned_read(). An
- * AlignedRead has no wire form (it comes out as {"$opaque": ...} and cannot
- * be sent back), so the reads stay in the session as the variable `reads`,
- * and C gets plain records of the fields it prints.
+ * flagstat() takes AlignedRead values, made from read_sam()'s rows with
+ * aligned_read(). They stay in the session: C gets {"$handle": n, "fields":
+ * {...}} for each, reads its fields here, and sends it back as it is.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +26,10 @@ static int by_value(const void *a, const void *b) {
     long long x = *(const long long *)a, y = *(const long long *)b;
     return (x > y) - (x < y);
 }
+
+/* One of a read's fields, and one of its true / false fields. */
+static const Json *field(const Json *read, const char *name) { return jget(jget(read, "fields"), name); }
+static int flag(const Json *read, const char *name) { return jbool(field(read, name)); }
 
 int main(void) {
     uint64_t bl = open_session();
@@ -44,23 +46,32 @@ int main(void) {
     }
     printf("\n");
 
-    set(bl, "path", path.data);
-    json_free(eval(bl, "let reads = read_sam(path) |> map(|r| aligned_read(r))"));
-    json_free(eval(bl, "let primary = reads |> filter(|r| r.is_primary)"));
-    Json *all = eval(bl, "flagstat(reads)");
-    Json *pairs = eval(bl, "flagstat(primary)");
-    Json *records = eval(bl, "reads |> map(|r| {flag: r.flag, rname: r.rname, mapq: r.mapq, "
-                             "primary: r.is_primary, mapped: r.is_mapped, duplicate: r.is_duplicate})");
-    size_t n = jlen(records);
+    Json *table = callf(bl, "read_sam", "[%s]", path.data);
+    Json *rows = call_on(bl, "from_table", table, "");  /* a list of records */
+    size_t n = jlen(rows);
+    Json **reads = malloc((n ? n : 1) * sizeof *reads);
+    Text every = {0}, primaries = {0};
+    for (size_t i = 0; i < n; i++) {
+        reads[i] = call_on(bl, "aligned_read", jat(rows, i), "");
+        text_printf(&every, i ? "," : "[[");
+        text_json(&every, reads[i]);
+        if (!flag(reads[i], "is_primary")) continue;
+        text_printf(&primaries, primaries.length ? "," : "[[");
+        text_json(&primaries, reads[i]);
+    }
+    text_printf(&every, "]]");
+    text_printf(&primaries, "]]");
+    Json *all = call(bl, "flagstat", every.data);
+    Json *pairs = call(bl, "flagstat", primaries.data);
 
     size_t primary = 0, qc_fail = 0, good = 0, good_unique = 0;
     for (size_t i = 0; i < n; i++) {
-        const Json *r = jat(records, i);
-        primary += jbool(jget(r, "primary"));
-        qc_fail += (jint(jget(r, "flag")) & 512) != 0;
-        if (jbool(jget(r, "primary")) && jbool(jget(r, "mapped")) && jint(jget(r, "mapq")) >= 30) {
+        const Json *r = reads[i];
+        primary += flag(r, "is_primary");
+        qc_fail += (jint(field(r, "flag")) & 512) != 0;
+        if (flag(r, "is_primary") && flag(r, "is_mapped") && jint(field(r, "mapq")) >= 30) {
             good++;
-            good_unique += !jbool(jget(r, "duplicate"));
+            good_unique += !flag(r, "is_duplicate");
         }
     }
     long long total = jint(jget(all, "total")), mapped = jint(jget(all, "mapped"));
@@ -81,10 +92,9 @@ int main(void) {
     Text chroms = {0};
     text_printf(&chroms, "[[");
     for (size_t i = 0, k = 0; i < n; i++) {
-        const Json *r = jat(records, i);
-        if (!jbool(jget(r, "mapped"))) continue;
+        if (!flag(reads[i], "is_mapped")) continue;
         text_printf(&chroms, "%s{\"chrom\":", k++ ? "," : "");
-        text_string(&chroms, jstr(jget(r, "rname")));
+        text_string(&chroms, jstr(field(reads[i], "rname")));
         text_printf(&chroms, "}");
     }
     text_printf(&chroms, "], \"chrom\"]");
@@ -98,16 +108,13 @@ int main(void) {
     printf("primary mapped, MAPQ >= 30: %zu\n", good);
     printf("primary mapped, MAPQ >= 30, not duplicate: %zu\n", good_unique);
 
-    Json *first = eval(bl, "let r = reads[0]\n"
-                           "{qname: r.qname, pos: r.pos, cigar: r.cigar, chrom: r.interval.chrom, "
-                           "start: r.interval.start, end: r.interval.end}");
-    printf("%s SAM POS %lld CIGAR %s -> BED %s:%lld-%lld\n", jstr(jget(first, "qname")), jint(jget(first, "pos")),
-           jstr(jget(first, "cigar")), jstr(jget(first, "chrom")), jint(jget(first, "start")),
-           jint(jget(first, "end")));
+    const Json *first = reads[0], *bed = field(first, "interval");
+    printf("%s SAM POS %lld CIGAR %s -> BED %s:%lld-%lld\n", jstr(field(first, "qname")), jint(field(first, "pos")),
+           jstr(field(first, "cigar")), jstr(jget(bed, "chrom")), jint(jget(bed, "start")), jint(jget(bed, "end")));
 
     printf("flags:\n");
     long long *flags = malloc((n ? n : 1) * sizeof *flags);
-    for (size_t i = 0; i < n; i++) flags[i] = jint(jget(jat(records, i), "flag"));
+    for (size_t i = 0; i < n; i++) flags[i] = jint(field(reads[i], "flag"));
     qsort(flags, n, sizeof *flags, by_value);
     for (size_t i = 0; i < n; i++) {
         if (i && flags[i] == flags[i - 1]) continue;
@@ -120,9 +127,13 @@ int main(void) {
     free(flags);
     free(chroms.data);
     free(path.data);
-    json_free(first);
     json_free(per_chrom);
-    json_free(records);
+    for (size_t i = 0; i < n; i++) json_free(reads[i]);
+    free(reads);
+    free(every.data);
+    free(primaries.data);
+    json_free(rows);
+    json_free(table);
     json_free(pairs);
     json_free(all);
     json_free(header);

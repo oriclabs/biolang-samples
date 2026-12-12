@@ -11,11 +11,9 @@
 // use mapped records only. SAM POS is 1-based; the BED interval of an
 // alignment is [POS - 1, POS - 1 + aligned length).
 //
-// flagstat() and the is_mapped / is_primary / interval fields need
-// AlignedRead values, made from read_sam()'s rows with aligned_read(). An
-// AlignedRead has no Dart form (it comes out as an Opaque, which cannot be
-// sent back), so the reads stay in the session as the variable `reads`;
-// Dart gets plain records of the fields it prints.
+// flagstat() takes AlignedRead values, made from read_sam()'s rows with
+// aligned_read(). They stay in the session: Dart gets an Opaque for each,
+// whose fields can be read here and which goes back to flagstat() as it is.
 
 import '../support.dart';
 
@@ -39,15 +37,11 @@ String run() {
   ];
   printed.writeln('reference sequences: ${sq.join(', ')}');
 
-  bl['path'] = path;
-  bl.eval('let reads = read_sam(path) |> map(|r| aligned_read(r))');
-  bl.eval('let primary = reads |> filter(|r| r.is_primary)');
-  final all = bl.eval('flagstat(reads)') as Map<String, Object?>;
-  final pairs = bl.eval('flagstat(primary)') as Map<String, Object?>;
-  final records = (bl.eval('reads |> map(|r| {qname: r.qname, flag: r.flag, rname: r.rname, '
-          'mapq: r.mapq, primary: r.is_primary, mapped: r.is_mapped, duplicate: r.is_duplicate})') as List)
-      .cast<Map<String, Object?>>();
-  final primary = records.where((r) => r['primary'] == true).toList();
+  final reads = [for (final r in bl.readSam(path).toRecords()) bl.alignedRead(r) as Opaque];
+  final records = [for (final r in reads) r.fields!];
+  final primary = records.where((r) => r['is_primary'] == true).toList();
+  final all = bl.flagstat(reads);
+  final pairs = bl.flagstat([for (final r in reads) if (r.fields!['is_primary'] == true) r]);
 
   printed.writeln('records: ${all['total']}');
   printed.writeln('mapped: ${all['mapped']}');
@@ -62,20 +56,19 @@ String run() {
   printed.writeln('read1 (primary): ${pairs['read1']}');
   printed.writeln('read2 (primary): ${pairs['read2']}');
 
-  final mapped = records.where((r) => r['mapped'] == true).toList();
+  final mapped = records.where((r) => r['is_mapped'] == true).toList();
   final perChrom = (bl.countBy([for (final r in mapped) {'chrom': r['rname']}], 'chrom') as List)
       .cast<Map<String, Object?>>().toList()
     ..sort((a, b) => (a['key'] as String).compareTo(b['key'] as String));
   printed.writeln('mapped per chromosome: ${perChrom.map((r) => '${r['key']} ${r['count']}').join(', ')}');
-  final good = primary.where((r) => r['mapped'] == true && (r['mapq'] as int) >= 30).toList();
+  final good = primary.where((r) => r['is_mapped'] == true && (r['mapq'] as int) >= 30).toList();
   printed.writeln('primary mapped, MAPQ >= 30: ${good.length}');
-  printed.writeln('primary mapped, MAPQ >= 30, not duplicate: ${good.where((r) => r['duplicate'] != true).length}');
+  printed.writeln('primary mapped, MAPQ >= 30, not duplicate: ${good.where((r) => r['is_duplicate'] != true).length}');
 
-  final first = bl.eval('let r = reads[0]\n'
-      '{qname: r.qname, pos: r.pos, cigar: r.cigar, chrom: r.interval.chrom, '
-      'start: r.interval.start, end: r.interval.end}') as Map<String, Object?>;
+  final first = records.first;
+  final bed = first['interval'] as Map;
   printed.writeln('${first['qname']} SAM POS ${first['pos']} CIGAR ${first['cigar']} '
-      '-> BED ${first['chrom']}:${first['start']}-${first['end']}');
+      '-> BED ${bed['chrom']}:${bed['start']}-${bed['end']}');
 
   printed.writeln('flags:');
   final flags = records.map((r) => r['flag'] as int).toSet().toList()..sort();

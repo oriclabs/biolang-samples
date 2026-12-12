@@ -76,19 +76,17 @@ void main() {
   print('kmeans assignments ${clusters.map((c) => order.indexOf(c) + 1).join(' ')}');
   print('kmeans within_ss ${fixed(km['inertia'])}');
 
-  // A 3x4 sparse matrix from (row, col, value) entries, counted from 0. A
-  // SparseMatrix has no Dart form (it comes out as an Opaque, which cannot
-  // be sent back), so it stays in the session as `s`.
-  bl['entries'] = [
+  // A 3x4 sparse matrix from (row, col, value) entries, counted from 0. It
+  // stays in the session; Dart gets an Opaque, a handle to it.
+  final sparse = bl.sparseMatrix(3, 4, [
     {'row': 0, 'col': 1, 'val': 5.0},
     {'row': 1, 'col': 0, 'val': 1.5},
     {'row': 2, 'col': 0, 'val': 4.0},
     {'row': 2, 'col': 3, 'val': 2.0},
-  ];
-  bl.eval('let s = sparse_matrix(3, 4, entries)');
-  print('sparse nnz ${bl.eval('nnz(s)')} row_sums ${fmtRow(bl.eval('sparse_row_sums(s)') as List)} '
-      'col_sums ${fmtRow(bl.eval('sparse_col_sums(s)') as List)}');
-  printMatrix('sparse as dense', bl.eval('to_dense(s)'));
+  ]);
+  print('sparse nnz ${bl.nnz(sparse)} row_sums ${fmtRow(bl.sparseRowSums(sparse))} '
+      'col_sums ${fmtRow(bl.sparseColSums(sparse))}');
+  printMatrix('sparse as dense', bl.toDense(sparse));
 
   bl.close();
 }

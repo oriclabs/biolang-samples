@@ -5,10 +5,9 @@
 // type, and for SNPs whether it is a transition or a transversion; then
 // counts per gene. Variant positions are 1-based (VCF); gene intervals are
 // 0-based, half-open (BED), so the variant at POS covers [POS - 1, POS).
-// variant() makes a Variant value, which has no wire form, so the type and
-// change are worked out by a small BioLang function defined in the session
-// and called by name for each row; the gene lookup and the counting are
-// .NET code.
+// variant() makes a Variant value, which stays in the session: .NET gets a
+// handle to it, a JsonNode that goes back as an argument as it is. Each
+// handle is released once its row is done, so they do not pile up.
 using System.Text.Json.Nodes;
 using BioLang;
 using static BioLangSamples.Common;
@@ -27,23 +26,17 @@ public static class VariantAnnotation
         printed = new StringWriter { NewLine = "\n" };
         using var bl = new Session();
         var tree = bl.IntervalTree(bl.ReadBed(Repo("data", "va_genes.bed")));
-        bl.Eval("""
-            fn classify(chrom, pos, ref, alt) {
-                let v = variant(chrom, pos, ref, alt)
-                let kind = lower(variant_type(v))
-                let change = if kind != "snp" { "-" } else if is_transition(v) { "transition" } else { "transversion" }
-                {kind: kind, change: change}
-            }
-            """).ValueOrThrow();
-
         var annotated = new List<Annotated>();
         foreach (var r in Rows(bl.ReadTsv(Repo("data", "va_variants.tsv"))))
         {
             var (chrom, pos) = ((string)r["chrom"]!, (long)r["pos"]!);
             var hits = Rows(bl.QueryOverlaps(tree, chrom, pos - 1, pos));
             var gene = hits.Count > 0 ? (string)hits[0]["name"]! : "intergenic";
-            var c = bl.Call("classify", chrom, pos, r["ref"], r["alt"]).ValueOrThrow()!;
-            annotated.Add(new Annotated(chrom, pos, (string)r["ref"]!, (string)r["alt"]!, gene, (string)c["kind"]!, (string)c["change"]!));
+            var v = bl.Variant(chrom, pos, r["ref"], r["alt"]);
+            var kind = bl.VariantType(v).ToLowerInvariant();
+            var change = kind != "snp" ? "-" : bl.IsTransition(v) ? "transition" : "transversion";
+            bl.Release(v).ValueOrThrow();
+            annotated.Add(new Annotated(chrom, pos, (string)r["ref"]!, (string)r["alt"]!, gene, kind, change));
         }
 
         printed.WriteLine("chrom pos ref alt gene type change");

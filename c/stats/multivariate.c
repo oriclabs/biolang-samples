@@ -111,24 +111,24 @@ int main(void) {
     printf("\n");
     printf("kmeans within_ss %.4f\n", jnum(jget(km, "inertia")));
 
-    /* A 3x4 sparse matrix from (row, col, value) entries, counted from 0. A
-     * SparseMatrix has no wire form (it comes out as {"$opaque": ...}, which
-     * cannot be sent back), so it stays in the session as `s`. */
-    set(bl, "entries", "[{\"row\": 0, \"col\": 1, \"val\": 5.0}, {\"row\": 1, \"col\": 0, \"val\": 1.5}, "
-                       "{\"row\": 2, \"col\": 0, \"val\": 4.0}, {\"row\": 2, \"col\": 3, \"val\": 2.0}]");
-    json_free(eval(bl, "let s = sparse_matrix(3, 4, entries)"));
-    v = eval(bl, "nnz(s)");
+    /* A 3x4 sparse matrix from (row, col, value) entries, counted from 0. It
+     * stays in the session; C gets {"$handle": n, ...} and sends that back. */
+    Json *sparse = call(bl, "sparse_matrix",
+                        "[3, 4, [{\"row\": 0, \"col\": 1, \"val\": 5.0}, {\"row\": 1, \"col\": 0, \"val\": 1.5}, "
+                        "{\"row\": 2, \"col\": 0, \"val\": 4.0}, {\"row\": 2, \"col\": 3, \"val\": 2.0}]]");
+    v = call_on(bl, "nnz", sparse, "");
     printf("sparse nnz %lld row_sums ", jint(v));
     json_free(v);
-    v = eval(bl, "sparse_row_sums(s)");
+    v = call_on(bl, "sparse_row_sums", sparse, "");
     print_list4(v);
     json_free(v);
     printf(" col_sums ");
-    v = eval(bl, "sparse_col_sums(s)");
+    v = call_on(bl, "sparse_col_sums", sparse, "");
     print_list4(v);
     json_free(v);
     printf("\n");
-    print_matrix("sparse as dense", eval(bl, "to_dense(s)"));
+    print_matrix("sparse as dense", call_on(bl, "to_dense", sparse, ""));
+    json_free(sparse);
 
     json_free(km);
     json_free(pc);
