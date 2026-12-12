@@ -23,7 +23,7 @@ void main() {
 
   // Lines and counts.
   print('lines ${(bl.lines(text) as List).length}');
-  final w = bl.wc(text) as Map<String, Object?>;
+  final w = bl.wc(text);
   print('wc lines ${w['lines']} words ${w['words']} chars ${w['chars']} bytes ${w['bytes']}');
 
   // grep: regular expressions over lines.
