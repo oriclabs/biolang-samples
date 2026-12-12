@@ -1,0 +1,42 @@
+# BLAST results, a protein's properties and primer melting temperatures.
+#
+# The search is blastn's, of two pieces of phage phiX174, saved as XML. Each row
+# is one alignment (HSP); the best of a query is the one with the highest bit
+# score. Positions are 1-based with both ends included, and BLAST gives the
+# subject's start after its end on the minus strand. Melting temperatures are
+# by the nearest-neighbour model (SantaLucia & Hicks 2004 values) at 50 mM
+# sodium, 1.5 mM magnesium, 0.2 mM dNTPs and 250 nM of each strand.
+
+let hits = read_blast("data/phage_blastn.xml")
+println("query length hsps best_hit identity aligned covered evalue bits strand")
+for query in unique(col(hits, "qseqid")) {
+    let hsps = hits |> filter(|h| h.qseqid == query) |> sort_by(|h| -h.bitscore)
+    let best = hsps[0]
+    let accession = split(best.sseqid, "|")[3]
+    let low = min(best.sstart, best.send)
+    let high = max(best.sstart, best.send)
+    let covered = 100.0 * (best.qend - best.qstart + 1) / best.qlen
+    let strand = if best.sstart < best.send { "+" } else { "-" }
+    println(f"{query} {best.qlen} {len(hsps)} {accession}:{low}-{high} {best.pident:.2f} {best.length} {covered:.1f} {best.evalue:.3e} {best.bitscore:.1f} {strand}")
+}
+
+let proteins = [
+    {name: "ubiquitin", seq: protein"MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG"},
+    {name: "lysozyme", seq: protein"KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL"}
+]
+println("protein residues daltons pI charge_pH7 gravy instability extinction")
+for item in proteins {
+    let p = protein_properties(item.seq)
+    println(f"{item.name} {p.length} {p.molecular_weight:.1f} {p.isoelectric_point:.2f} {p.charge:.2f} {p.gravy:.3f} {p.instability_index:.2f} {p.extinction_cystines}")
+}
+
+let primers = [
+    {name: "M13 forward", seq: dna"GTAAAACGACGGCCAGT"},
+    {name: "M13 reverse", seq: dna"CAGGAAACAGCTATGAC"}
+]
+println("primer bases wallace nearest_neighbour")
+for primer in primers {
+    let wallace = tm(primer.seq, {method: "wallace"})
+    let nn = tm(primer.seq, {method: "nn", table: "santalucia_2004", conc: 250, template_conc: 250, mg: 1.5, dntps: 0.2})
+    println(f"{primer.name} {len(primer.seq)} {wallace:.0f} {nn:.2f}")
+}
