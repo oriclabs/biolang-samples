@@ -31,10 +31,7 @@ for (i in seq_along(protein)) {
 }
 
 embl <- "out/r/formats/yeast_axl2.embl"
-# An empty field, such as the structured comment here, comes to R as list() and
-# biolang 1.9.0 sends that back as a List, which write_genbank() does not take
-# in place of a Record: leave the empty fields out.
-invisible(bl$write_genbank(Filter(length, record), embl))
+invisible(bl$write_genbank(record, embl))
 back <- bl$read_genbank(embl)[[1]]
 cat(sprintf("read back from EMBL: %s %d features\n", back$id, length(back$features)))
 same <- identical(back$seq, record$seq) && identical(proteins(back), protein)

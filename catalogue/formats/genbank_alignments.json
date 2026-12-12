@@ -35,8 +35,7 @@
     "TCP1-beta is a partial gene (<1..206) with /codon_start=3. feature_translate() starts at that codon by itself; the Biopython version cuts the bases before translating. Both leave the stop codon out.",
     "BioLang keeps Stockholm's . gaps where Biopython turns every gap into -. This alignment's sequences use only -, so the two agree.",
     "A column counts as the same when every base in it is the same letter, gaps left out: conservation_scores() is 1 there.",
-    "Rather than write files, which WebAssembly cannot, the JavaScript version reads back the text of genbank_text() and alignment_text(). conservation_scores() is not in that build either, so it compares the columns itself.",
-    "The R version leaves out the record's empty fields before writing it: an empty record comes to R as list(), and biolang 1.9.0 sends that back as a List."
+    "Rather than write files, which WebAssembly cannot, the JavaScript version reads back the text of genbank_text() and alignment_text(). conservation_scores() is not in that build either, so it compares the columns itself."
   ],
   "not_applicable": {},
   "failing": {}
