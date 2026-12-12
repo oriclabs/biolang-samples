@@ -294,6 +294,10 @@ jobs:
         continue-on-error: true
         with:
           cache-version: 1
+          # Only what the packages need. The default also installs what they
+          # suggest, and pak cannot solve that for scuttle (it suggests scran,
+          # which depends on scuttle).
+          dependencies: '"hard"'
           packages: |
             any::BiocManager
             any::dplyr
