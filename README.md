@@ -86,8 +86,10 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the ope
 | core/streams | yes | match | match | match | match | match | match | match | match |
 | core/text_files | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | core/utilities | yes | match | match | match | match | match | match | match | match |
+| formats/blast_protein | biopython only | match | match | match | match | match | match | match | match |
 | formats/fasta | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | formats/fastq | yes | match | match | match | match | match | match | match | match |
+| formats/genbank_alignments | biopython only | match | match | match | match | match | match | match | match |
 | formats/intervals | yes | match | match | match | match | match | match | match | match |
 | formats/sam | yes | match | match | match | match | match | match | match | match |
 | formats/vcf | yes | match | match | match | match (partly n/a) | match | match | match | match |
@@ -106,8 +108,11 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the ope
 | visualization/plots | yes | match | match | match | match | match | match | match | match |
 | workflows/diff_expr | yes | match | match | match | match | match | match | match | match |
 | workflows/enrichment | yes | match | match | match | n/a | match | match | match | match |
+| workflows/rnaseq_models | bioconductor only | match | match | match | match | match | match | match | match |
+| workflows/structures | biopython only | match | match | match | match | match | match | match | match |
+| workflows/trees | yes | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance |
 | workflows/variant_annotation | yes | match | match | match | match | match | match | match | match |
-| **matches** (26 samples) | 25 agree | 26 | 26 | 26 | 25 | 26 | 26 | 26 | 26 |
+| **matches** (31 samples) | 26 agree | 31 | 31 | 31 | 30 | 31 | 31 | 31 | 31 |
 <!-- runall:end -->
 
 Every BioLang implementation now matches the references on every sample it

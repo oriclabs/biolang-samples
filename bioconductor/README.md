@@ -36,9 +36,9 @@ Checked with R 4.6.1 and Bioconductor 3.23:
 | jsonlite | 2.0.0 |
 | openssl | 2.4.2 |
 | Matrix | 1.7.5 |
-
-workflows/trees and workflows/rnaseq_models were checked with R 4.5.2, ape
-5.8.1, and DESeq2 1.50.2 and limma 3.66.0 from Bioconductor 3.22.
+| ape | 5.8.1 |
+| DESeq2 | 1.52.0 |
+| limma | 3.68.5 |
 
 ## Run
 
