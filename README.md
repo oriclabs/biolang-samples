@@ -136,6 +136,21 @@ The catalogue entry linked from each sample lists:
   references. Those are kept as they are and marked as known mismatches,
   rather than changed to agree.
 
+## SDK methods or BioLang code?
+
+The samples use each SDK's own methods (`session.GcContent(...)`,
+`bl.read_vcf(...)`), and plain code of the language around them. An SDK can
+also run BioLang code given as text. Use that when the methods cannot do the
+job, or when you have measured that it is faster: a step that works row by row
+inside the engine saves one call per row.
+
+[core/biolang_code](catalogue/core/biolang_code.json) shows how, in every
+language: run code, send data in and get it back, define a BioLang function
+once and call it like any other, and do one table job both ways.
+[core/errors_sessions](catalogue/core/errors_sessions.json) shows errors, and
+names kept apart in sessions. `tools/check_sdk_only.py` fails if any other
+sample runs BioLang code without a listed reason.
+
 ## Running
 
 From the repository root:

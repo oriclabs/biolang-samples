@@ -2,9 +2,9 @@
 
 Each sample uses the `biolang` R package: the BioLang engine called from R.
 The data starts as R vectors, lists, data frames and matrices; builtins are
-called on them with `bl$name(...)`, and code that is naturally BioLang (a
-pipeline with lambdas such as `filter(|r| ...)`, a `fn` definition) runs with
-`bl_eval()`. Every program prints exactly `expected/<area>/<sample>.txt`.
+called on them with `bl$name(...)`. BioLang code can be run too,
+with `bl_eval()`: see [SDK methods or BioLang code?](../README.md#sdk-methods-or-biolang-code).
+Every program prints exactly `expected/<area>/<sample>.txt`.
 
 ## Install
 
@@ -43,19 +43,19 @@ version" warning; it goes to standard error, which is not compared.
 | sequences/alignment | `sequences/alignment.R` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
 | formats/fasta | `formats/fasta.R` | FASTA as a data frame, per-record GC, N50, filtering, writing and reading back |
 | formats/fastq | `formats/fastq.R` | Phred decoding, mean quality, 3' trimming, a quality filter, file statistics |
-| formats/vcf | `formats/vcf.R` | VCF records as opaque values, SNP/indel counts, an INFO filter with a lambda, Ti/Tv |
+| formats/vcf | `formats/vcf.R` | Variant values, their fields with `to_record()`, SNP/indel counts, QUAL and INFO filters, Ti/Tv |
 | formats/intervals | `formats/intervals.R` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals |
 | formats/sam | `formats/sam.R` | SAM as a data frame, AlignedRead values, flagstat, FLAG bits, MAPQ filters |
 | formats/genbank_alignments | `formats/genbank_alignments.R` | records and alignments as lists, each CDS translated, EMBL and Clustal written and read back |
 | formats/blast_protein | `formats/blast_protein.R` | BLAST XML as a data frame, `protein_properties`, `tm` with nearest-neighbour conditions |
-| tables/verbs | `tables/verbs.R` | a data frame through filter, mutate, group_by + summarize, arrange, sort_by, select |
+| tables/verbs | `tables/verbs.R` | a data frame through filter and mutate in R, and group_by, arrange and select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.R` | joins, pivot_wider / pivot_longer, NA as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.R` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis |
 | stats/correlation_regression | `stats/correlation_regression.R` | Pearson, Spearman, Kendall, simple and multiple regression on a data frame |
 | stats/tests | `stats/tests.R` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions |
 | stats/multivariate | `stats/multivariate.R` | R matrices: transpose, product, inverse, solve; PCA, k-means, a sparse matrix |
 | workflows/diff_expr | `workflows/diff_expr.R` | CPM in R, then a per-gene Welch test with Benjamini-Hochberg (diff_expr) |
-| workflows/variant_annotation | `workflows/variant_annotation.R` | an interval tree kept in a session, variant type and Ti/Tv per variant, counts per gene |
+| workflows/variant_annotation | `workflows/variant_annotation.R` | an interval tree, variant type and Ti/Tv per variant, counts per gene |
 | workflows/enrichment | `workflows/enrichment.R` | over-representation analysis of GMT gene sets (enrich) |
 | workflows/rnaseq_models | `workflows/rnaseq_models.R` | design matrix from a formula, `nb_fit` and `nb_test`, `vst`, `gene_lm_fit` on log2 CPM made in R |
 | workflows/trees | `workflows/trees.R` | trees as data frames of nodes: rooting, pruning, a named distance matrix, neighbour joining, Robinson-Foulds |
@@ -63,7 +63,7 @@ version" warning; it goes to standard error, which is not compared.
 | visualization/plots | `visualization/plots.R` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/r/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.R` | a sparse count matrix handle from R rows, cell and gene QC as data frames, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/errors_sessions | `core/errors_sessions.R` | `biolang_error` conditions, separate sessions, functions from a .bl file called with `bl_call()` |
-| core/streams | `core/streams.R` | a lazy FASTQ stream: take, skip, batches, a one-pass reduce |
+| core/streams | `core/streams.R` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities.R` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |
 | core/text_files | `core/text_files.R` | lines, wc, grep with options as named lists, cut, uniq_count, paste, paths, writing, appending and reading a file |
 | core/provenance | `core/provenance.R` | with_provenance records as named lists, provenance chains, checkpoint and resume_checkpoint |
@@ -82,7 +82,7 @@ catalogue entry of each sample says why.
   matrix.
 - Values R has no type for (streams, VCF variants, aligned reads, sparse
   matrices) come back as `bl_value` handles, which go back to BioLang
-  unchanged.
+  unchanged; `bl$to_record(v)` gives a value's fields as a named list.
 
 ## Before 1.9.0 is published / testing a local build
 

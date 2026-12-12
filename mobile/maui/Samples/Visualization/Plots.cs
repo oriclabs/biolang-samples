@@ -66,22 +66,16 @@ public static class Plots
         };
         bl.SaveSvg(bl.StatsRelationshipPlot(dose, response, scatterOptions), $"{output}/scatter.svg");
 
-        // Heatmap of row z-scores of log2(CPM + 1). The CPM step is a reduce
-        // with lambdas, run as BioLang code with Eval.
+        // Heatmap of row z-scores of log2(CPM + 1). CPM is each count over its
+        // sample's total, times one million.
         var counts = bl.ReadTsv(Repo("data", "de_counts.tsv"));
         var samples = bl.Colnames(counts)!.AsArray().Select(c => (string)c!).Where(c => c != "gene").ToList();
-        bl.Set("counts", counts).ValueOrThrow();
-        bl.Set("samples", Wire.From(samples)).ValueOrThrow();
-        var cpm = Rows(bl.Eval("""
-            samples |> reduce(counts, |t, s| {
-                let total = sum(col(t, s))
-                t |> mutate(s, |r| r[s] / total * 1000000.0)
-            })
-            """).ValueOrThrow());
-        var genes = cpm.Select(r => (string)r["gene"]!).ToList();
-        var z = cpm.Select(r =>
+        var totals = samples.ToDictionary(s => s, s => (double)bl.Sum(bl.Col(counts, s))!);
+        var rows = Rows(counts);
+        var genes = rows.Select(r => (string)r["gene"]!).ToList();
+        var z = rows.Select(r =>
         {
-            var logged = samples.Select(s => (double)bl.Log2((double)r[s]! + 1.0)!).ToList();
+            var logged = samples.Select(s => (double)bl.Log2((double)r[s]! / totals[s] * 1e6 + 1.0)!).ToList();
             return bl.Normalize(Wire.From(logged), "zscore")!.AsArray().Select(v => (double)v!).ToList();
         }).ToList();
         printed.WriteLine("heatmap " + string.Join(" ", samples));

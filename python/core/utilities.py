@@ -3,7 +3,6 @@
 # checks, maths, lists, sets, genomic coordinate systems and ICD-10 codes.
 # Dates are fixed (never "now"). Rounding avoids ties: BioLang rounds halves
 # away from zero, Python and R to even. substr and enumerate count from 0.
-# The list functions that take a lambda run as BioLang code with bl.eval().
 
 import biolang as bl
 
@@ -75,20 +74,14 @@ print(f"math log {bl.log(10.0):.4f} log10 {bl.log10(1000.0):.4f} log2 {bl.log2(8
       f"exp {bl.exp(1.0):.4f} sqrt {bl.sqrt(2.0):.4f}")
 print(f"math round {bl.round(3.14159, 2):.2f} {bl.round(-2.71828, 1):.1f} {bl.round(1234.5678, 2):.2f}")
 
-# Lists and higher-order functions: the lambdas are BioLang code, run in a
-# session that holds the Python list.
+# Lists. map, filter, reduce and sort_by take a BioLang function, which a
+# Python function is not, so those four are Python's own here.
 xs = [5, 3, 8, 1, 9, 2]
-with bl.Session() as s:
-    s["xs"] = xs
-    doubled = s.eval("xs |> map(|x| x * 2)")
-    odd = s.eval("xs |> filter(|x| x % 2 == 1)")
-    total = s.eval("xs |> reduce(0, |a, b| a + b)")
-    by_length = s.eval('["kiwi", "fig", "banana"] |> sort_by(|s| len(s))')
-print(f"list map {show(doubled)} filter {show(odd)} reduce {total}")
+print(f"list map {show([x * 2 for x in xs])} filter {show([x for x in xs if x % 2 == 1])} reduce {sum(xs)}")
 letters = ["a", "b", "c"]
 print(f"list zip {show(bl.zip(letters, [1, 2, 3]))} enumerate {show(bl.enumerate(letters))}")
 print(f"list flatten {show(bl.flatten([[1, 2], [3], [], [4, 5]]))} unique {show(bl.unique([3, 1, 3, 2, 1]))}")
-print(f"list sort {show(bl.sort(xs))} sort_by length {show(by_length)}")
+print(f"list sort {show(bl.sort(xs))} sort_by length {show(sorted(["kiwi", "fig", "banana"], key=len))}")
 
 # Sets come back as Python sets, which have no order: sort before printing.
 a = bl.set(["TP53", "BRCA1", "EGFR"])

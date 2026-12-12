@@ -12,9 +12,8 @@ a DNA sequence is `{"$dna":"ACGT"}`, a table
 `{"$table":{"columns":[...],"rows":[[...]]}}`, a matrix
 `{"$matrix":{"nrow":2,"ncol":2,"data":[...]}}`, a set `{"$set":[...]}`, and
 a float is always written with a decimal point (`4.0`, not `4`) so it
-stays a Float. Code that is naturally BioLang (a pipeline with lambdas such
-as `filter(|r| ...)`, a `fn` definition) runs with `bl_eval` on variables
-set with `bl_set`.
+stays a Float. BioLang code can be run too, with `bl_eval`: see
+[SDK methods or BioLang code?](../README.md#sdk-methods-or-biolang-code).
 
 ## The helper in `common/`
 
@@ -89,36 +88,36 @@ program from the repository root.
 | Sample | File | What it shows |
 |---|---|---|
 | sequences/basics | `sequences/basics.c` | `$dna` values, validation (`try_call` on `dna()`), base counts, GC content, complements, transcription, translation |
-| sequences/translation | `sequences/translation.c` | translation to the first stop and, codon by codon in C, through stops; six frames; codon usage keys sorted in C; a TTG start |
+| sequences/translation | `sequences/translation.c` | translation to the first stop codon and, with `to_stop` off, through stops; six frames; codon usage; a TTG start |
 | sequences/kmers_motifs | `sequences/kmers_motifs.c` | k-mer and canonical k-mer counts ranked with qsort, motif positions, restriction sites, ORFs on both strands as structs |
 | sequences/protein | `sequences/protein.c` | `$protein` values, composition, integer peptide masses, linear and cyclic spectra |
 | sequences/alignment | `sequences/alignment.c` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
 | formats/fasta | `formats/fasta.c` | `read_fasta` as a table, per-record GC, N50, filtering in C, records written with `write_fasta` and read back |
 | formats/fastq | `formats/fastq.c` | Phred decoding, mean quality, 3' trimming, a quality filter, `fastq_stats` of FASTQ text read by C |
-| formats/vcf | `formats/vcf.c` | Variant values kept in the session, lambdas in `eval`, plain records back to C, Ti/Tv |
+| formats/vcf | `formats/vcf.c` | Variant values as `$handle` values: their fields read in C, the handles sent back to `is_snp`, `to_table` and `tstv_ratio` |
 | formats/intervals | `formats/intervals.c` | BED overlaps, merging, coverage, nearest feature; tables passed back with `to_wire`; GFF genes as a BED table written in C |
-| formats/sam | `formats/sam.c` | AlignedRead values kept in the session, flagstat, FLAG bits decoded in C, MAPQ filters |
+| formats/sam | `formats/sam.c` | AlignedRead values as `$handle` values, their fields read in C, flagstat, FLAG bits, MAPQ filters |
 | formats/genbank_alignments | `formats/genbank_alignments.c` | records and alignments as JSON, each CDS translated, EMBL and Clustal written and read back |
 | formats/blast_protein | `formats/blast_protein.c` | BLAST XML as a wire table, `protein_properties`, `tm` with nearest-neighbour conditions |
-| tables/verbs | `tables/verbs.c` | an array of structs as a wire table through filter, mutate, group_by + summarize (in `eval`), arrange, sort_by, select |
+| tables/verbs | `tables/verbs.c` | an array of structs through filter and mutate in C, and as a wire table through group_by, arrange and select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.c` | joins, pivot_wider / pivot_longer, JSON `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.c` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `double[]` |
 | stats/correlation_regression | `stats/correlation_regression.c` | Pearson (p-value from `pt`), Spearman, Kendall, simple regression, multiple regression on a table |
 | stats/tests | `stats/tests.c` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions; options as JSON records |
 | stats/multivariate | `stats/multivariate.c` | `$matrix` both ways: transpose, product, inverse, solve; PCA, k-means, a sparse matrix kept in the session |
-| workflows/diff_expr | `workflows/diff_expr.c` | CPM computed in C, then a per-gene Welch test with Benjamini-Hochberg (`diff_expr`), ranked with qsort |
-| workflows/variant_annotation | `workflows/variant_annotation.c` | an interval tree, a BioLang `fn` called by name per variant, counts per gene in C |
+| workflows/diff_expr | `workflows/diff_expr.c` | CPM computed in C, then a per-gene Welch test with Benjamini-Hochberg, ranked in C |
+| workflows/variant_annotation | `workflows/variant_annotation.c` | an interval tree, a Variant handle per row sent back for its type and Ti/Tv, then released; counts per gene in C |
 | workflows/enrichment | `workflows/enrichment.c` | over-representation analysis of GMT gene sets against gene lists read by C (`enrich`) |
 | workflows/rnaseq_models | `workflows/rnaseq_models.c` | design matrix from a formula, `nb_fit` and `nb_test`, `vst`, `gene_lm_fit` on log2 CPM made in C |
 | workflows/trees | `workflows/trees.c` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.c` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.c` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/c/visualization/` |
 | core/errors_sessions | `core/errors_sessions.c` | errors as `{"ok": false}`, two sessions (one read with `bl_get` directly), functions from a .bl file |
-| core/streams | `core/streams.c` | a lazy FASTQ stream kept in the session: take, skip, batches, running totals |
+| core/streams | `core/streams.c` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities.c` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |
 | core/text_files | `core/text_files.c` | text read by C through lines, wc, grep, cut, uniq_count, paste; paths; a file written, appended to and read back |
 | core/provenance | `core/provenance.c` | with_provenance records passed back as parents with `to_wire`, provenance chains, checkpoints |
-| singlecell/qc_normalize | `singlecell/qc_normalize.c` | a sparse count matrix kept in the session: cell and gene QC, filtering chosen in C, normalisation, HVGs, pseudobulk |
+| singlecell/qc_normalize | `singlecell/qc_normalize.c` | a sparse matrix handle, cell and gene QC tables, filtering in C, normalize_total + log1p, vst HVGs, pseudobulk |
 
 formats/fastq, formats/vcf, formats/sam, core/utilities and core/text_files
 print what BioLang itself prints, which differs from the references in one
@@ -131,12 +130,14 @@ implementations.
 - Integers come back as JSON numbers without a fraction (`jint`), floats
   with one (`jnum`); a whole float such as a total of counts may arrive as
   `20772.0`, so `jint` also accepts it.
-- Values with no wire form (streams, VCF variants, aligned reads, sparse
-  matrices, the result of `variant()`) come back as `{"$opaque": ...}` and
-  cannot be sent back. The samples keep them in the session and work on
-  them with `eval`.
-- A C function cannot be passed to BioLang; write the lambda in BioLang and
-  run it with `eval`, or define a `fn` and call it by name.
+- Values with no plain form (streams, VCF variants, aligned reads, sparse
+  matrices) stay in the session and come out as a handle:
+  `{"$handle": n, "type": "Variant", "text": "...", "fields": {...}}`. Read
+  the fields, and send the same JSON (or just `{"$handle": n}`) back as an
+  argument. A handle lasts until the session closes or
+  `bl_handle_release(session, n)`; release them in a loop that makes many.
+- A C function cannot be passed to BioLang, so where a builtin takes a
+  function (`filter`, `mutate`, `map`...) the samples do that step in C.
 - What BioLang prints comes back in each result's `"output"` (the helper
   writes it to stdout); `bl_session_set_output` streams it instead.
 

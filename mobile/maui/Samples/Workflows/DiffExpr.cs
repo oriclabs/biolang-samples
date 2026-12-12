@@ -4,8 +4,8 @@
 // Differential expression with the .NET SDK, gene by gene: counts per
 // million, then a Welch t-test per gene with Benjamini-Hochberg adjustment
 // (diff_expr). log2 fold change = log2((mean treated CPM + 1) / (mean control
-// CPM + 1)). The CPM step is a reduce with lambdas, so it runs as BioLang code
-// with Eval; the group labels and the ranking of the results are .NET code.
+// CPM + 1)). The CPM arithmetic, the group labels and the ranking of the
+// results are .NET code.
 using System.Text.Json.Nodes;
 using BioLang;
 using static BioLangSamples.Common;
@@ -27,14 +27,12 @@ public static class DiffExpr
         var samples = bl.Colnames(counts)!.AsArray().Select(c => (string)c!).Where(c => c != "gene").ToList();
 
         // Counts per million: each count over its sample's total, times one million.
-        bl.Set("counts", counts).ValueOrThrow();
-        bl.Set("samples", Wire.From(samples)).ValueOrThrow();
-        var cpm = bl.Eval("""
-            samples |> reduce(counts, |t, s| {
-                let total = sum(col(t, s))
-                t |> mutate(s, |r| r[s] / total * 1000000.0)
-            })
-            """).ValueOrThrow();
+        var totals = samples.ToDictionary(s => s, s => (double)bl.Sum(bl.Col(counts, s))!);
+        var rows = Rows(counts);
+        foreach (var row in rows)
+            foreach (var s in samples)
+                row[s] = (double)row[s]! / totals[s] * 1e6;
+        var cpm = bl.Table(new JsonArray([.. rows]));
 
         // Groups: 0 = control, 1 = treated, one label per sample column.
         var groups = samples.Select(s => s.StartsWith("treat") ? 1 : 0).ToList();

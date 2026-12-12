@@ -121,5 +121,10 @@ data frames, structs, typed arrays) and use the SDK's own calls on it:
 per-builtin methods in Python (`bl.gc_content`), R (`bl$gc_content`),
 JavaScript (`bl.gcContent`), .NET (`session.GcContent(...)`), Go
 (`s.GcContent(...)`) and Dart (`session.gcContent(...)`); `bl_call` and
-`bl_eval` with JSON text in C. Use `eval` for what is naturally BioLang code
-(a pipeline with lambdas), not to run a whole `.bl` file.
+`bl_eval` with JSON text in C. The samples use
+methods, not BioLang code (`eval`). Where a builtin takes a function and the
+SDK cannot pass one, do that step in the host language. `core/biolang_code`
+and `core/errors_sessions` show BioLang code on purpose; any other sample that
+needs it (the methods cannot do it, or were measured to be slower) goes into a
+small named function with the reason, and into `EXCEPTIONS` in
+`tools/check_sdk_only.py`, which fails otherwise.

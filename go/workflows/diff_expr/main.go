@@ -1,13 +1,12 @@
 // Differential expression with the Go SDK, gene by gene: counts per million,
 // then a Welch t-test per gene with Benjamini-Hochberg adjustment
 // (diff_expr). log2 fold change = log2((mean treated CPM + 1) / (mean
-// control CPM + 1)). The CPM step is a reduce with lambdas, so it runs as
-// BioLang code with Eval; the group labels and the ranking are Go code.
+// control CPM + 1)). The CPM arithmetic, the group labels and the ranking are
+// Go code.
 package main
 
 import (
 	"fmt"
-	"log"
 	"sort"
 	"strings"
 
@@ -32,17 +31,13 @@ func main() {
 	}
 
 	// Counts per million: each count over its sample's total, times one million.
-	if err := s.Set("counts", counts); err != nil {
-		log.Fatal(err)
+	cpm := counts.Records()
+	for _, name := range samples {
+		total := sample.Must(s.Sum(sample.Must(s.Col(counts, name)))).(int64)
+		for _, r := range cpm {
+			r[name] = float64(r[name].(int64)) / float64(total) * 1e6
+		}
 	}
-	if err := s.Set("samples", samples); err != nil {
-		log.Fatal(err)
-	}
-	cpm := sample.Must(s.Eval(`
-		samples |> reduce(counts, |t, s| {
-		    let total = sum(col(t, s))
-		    t |> mutate(s, |r| r[s] / total * 1000000.0)
-		})`))
 
 	// Groups: 0 = control, 1 = treated, one label per sample column.
 	groups := make([]int, len(samples))
@@ -52,7 +47,7 @@ func main() {
 		}
 	}
 	var results []result
-	for _, r := range sample.Must(s.DiffExpr(cpm, groups)).Records() {
+	for _, r := range sample.Must(s.DiffExpr(sample.Must(s.Table(cpm)), groups)).Records() {
 		results = append(results, result{r["gene"].(string), r["log2fc"].(float64), r["pvalue"].(float64), r["padj"].(float64)})
 	}
 	sort.Slice(results, func(i, j int) bool {

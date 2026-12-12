@@ -9,9 +9,9 @@
 // and enumerate count from 0.
 //
 // bl.str() formats a value as BioLang prints it ([a, b], nested lists), so
-// lists are printed with it. Where a builtin takes a function (map, filter,
-// reduce, sort_by) it is given a BioLang one: evalValue of a lambda returns a
-// handle to it, which is passed back like any other value.
+// lists are printed with it. map, filter, reduce and sort_by take a BioLang
+// function, which a JavaScript function is not here, so those four are
+// JavaScript's own.
 
 import { BioLang } from '@biolang/react-native';
 import { fixed } from '../support';
@@ -74,16 +74,15 @@ export async function run() {
   print(`math log ${fixed(bl.log(10.0), 4)} log10 ${fixed(bl.log10(1000.0), 4)} log2 ${fixed(bl.log2(8.0), 4)} exp ${fixed(bl.exp(1.0), 4)} sqrt ${fixed(bl.sqrt(2.0), 4)}`);
   print(`math round ${fixed(bl.round(3.14159, 2), 2)} ${fixed(bl.round(-2.71828, 1), 1)} ${fixed(bl.round(1234.5678, 2), 2)}`);
 
-  // Lists and higher-order functions, with BioLang lambdas.
-  const fn = (source) => bl.evalValue(source);
+  // Lists
   const xs = [5, 3, 8, 1, 9, 2];
-  const odd = bl.filter(xs, fn("|x| x % 2 == 1"));
-  print(`list map ${str(bl.map(xs, fn("|x| x * 2")))} filter ${str(odd)} reduce ${bl.reduce(xs, 0, fn("|a, b| a + b"))}`);
+  const odd = xs.filter((x) => x % 2 === 1);
+  print(`list map ${str(xs.map((x) => x * 2))} filter ${str(odd)} reduce ${xs.reduce((a, b) => a + b)}`);
   const letters = ["a", "b", "c"];
   print(`list zip ${str(bl.zip(letters, [1, 2, 3]))} enumerate ${str(bl.enumerate(letters))}`);
   print(`list flatten ${str(bl.flatten([[1, 2], [3], [], [4, 5]]))} unique ${str(bl.unique([3, 1, 3, 2, 1]))}`);
   const fruit = ["kiwi", "fig", "banana"];
-  print(`list sort ${str(bl.sort(xs))} sort_by length ${str(bl.sortBy(fruit, fn("|s| len(s)")))}`);
+  print(`list sort ${str(bl.sort(xs))} sort_by length ${str(fruit.sort((a, b) => a.length - b.length))}`);
 
   // Sets, printed sorted: a set has no order. collect() makes a set a list.
   const a = bl.set(["TP53", "BRCA1", "EGFR"]);

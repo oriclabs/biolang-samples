@@ -1,13 +1,15 @@
 // The table verbs with the Go SDK on a small gene table held as Go structs:
 // filter, mutate, group_by + summarize, arrange, sort_by and select.
 // The SDK refuses structs, so toTable() turns them into a biolang.Table.
-// Verbs that take a lambda run as BioLang code with Eval on the table put in
-// the session with Set; arrange and select are plain methods.
+// group_by, arrange and select are SDK methods. filter, mutate and summarize
+// take a BioLang function, which a Go function is not, so those steps are
+// plain Go here; the same verbs as one BioLang pipeline are in
+// core/biolang_code.
 package main
 
 import (
 	"fmt"
-	"log"
+	"sort"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
 	biolang "github.com/oriclabs/biolang/sdk/go"
@@ -42,34 +44,29 @@ func main() {
 	defer s.Close()
 	table := toTable(genes)
 	fmt.Printf("rows %v columns %s\n", sample.Must(s.Nrow(table)), sample.List(sample.Must(s.Colnames(table))))
-	if err := s.Set("genes", table); err != nil {
-		log.Fatal(err)
-	}
 
-	// filter keeps the rows the lambda accepts; mutate adds a computed column.
-	expressed := sample.Must(s.Eval(`
-		genes
-		    |> filter(|r| r.count > 50)
-		    |> mutate("per_kb", |r| r.count / r.length_kb)`))
+	// filter and mutate: the genes with count > 50, and a computed column.
 	fmt.Println("filter count > 50, mutate per_kb = count / length_kb")
-	for _, r := range rows(expressed) {
-		fmt.Printf("%v %v %v %s\n", r["gene"], r["tissue"], r["count"], sample.Fixed(r["per_kb"].(float64), 4))
+	for _, g := range genes {
+		if g.count > 50 {
+			fmt.Printf("%s %s %d %s\n", g.name, g.tissue, g.count, sample.Fixed(float64(g.count)/g.lengthKb, 4))
+		}
 	}
 
-	// group_by makes one group per tissue; summarize turns each into one row.
-	byTissue := sample.Must(s.Eval(`
-		genes
-		    |> group_by("tissue")
-		    |> summarize(|tissue, rows| {
-		        tissue: tissue,
-		        n_genes: nrow(rows),
-		        total_count: sum(col(rows, "count")),
-		        mean_length_kb: mean(col(rows, "length_kb")),
-		    })
-		    |> arrange("tissue")`))
+	// group_by gives a Map from tissue to that tissue's rows; one line per
+	// group is the summarize step.
 	fmt.Println("group_by tissue, summarize")
-	for _, r := range rows(byTissue) {
-		fmt.Printf("%v %v %v %s\n", r["tissue"], r["n_genes"], r["total_count"], sample.Fixed(r["mean_length_kb"].(float64), 4))
+	groups := sample.Must(s.GroupBy(table, "tissue")).(map[string]any)
+	tissues := make([]string, 0, len(groups))
+	for tissue := range groups {
+		tissues = append(tissues, tissue)
+	}
+	sort.Strings(tissues)
+	for _, tissue := range tissues {
+		rows := groups[tissue].(biolang.Table)
+		total := sample.Must(s.Sum(sample.Must(s.Col(rows, "count"))))
+		mean := sample.Must(s.Mean(sample.Must(s.Col(rows, "length_kb"))))
+		fmt.Printf("%s %d %v %s\n", tissue, len(rows.Rows), total, sample.Fixed(mean, 4))
 	}
 
 	// arrange sorts by columns; a leading - sorts that column descending.
@@ -78,8 +75,8 @@ func main() {
 		fmt.Printf("%v %v %v\n", r["tissue"], r["gene"], r["count"])
 	}
 
-	// sort_by sorts by a key computed from each row; select keeps columns.
-	sorted := sample.Must(s.Eval("genes |> sort_by(|r| r.length_kb)"))
+	// Sorting by one column is arrange again; select keeps columns.
+	sorted := sample.Must(s.Arrange(table, "length_kb"))
 	shortest := sample.Must(s.Select(sorted, "gene", "length_kb"))
 	fmt.Printf("sort_by length_kb, select gene and length_kb: columns %s\n", sample.List(sample.Must(s.Colnames(shortest))))
 	for _, r := range rows(shortest) {

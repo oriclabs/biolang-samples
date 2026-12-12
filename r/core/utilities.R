@@ -74,12 +74,10 @@ cat(sprintf("math log %.4f log10 %.4f log2 %.4f exp %.4f sqrt %.4f\n", bl$log(10
 cat(sprintf("math round %.2f %.1f %.2f\n", bl$round(3.14159, 2L), bl$round(-2.71828, 1L),
             bl$round(1234.5678, 2L)))
 
-# Lists and higher-order functions. The lambdas are BioLang code, run with
-# bl_eval() on R vectors bound as xs.
+# Lists. map, filter, reduce and sort_by take a BioLang function, which an R
+# function is not, so those four are R's own here.
 xs <- c(5L, 3L, 8L, 1L, 9L, 2L)
-on_xs <- function(code) bl_eval(code, bindings = list(xs = xs))
-cat(sprintf("list map %s filter %s reduce %d\n", show(on_xs("xs |> map(|x| x * 2)")),
-            show(on_xs("xs |> filter(|x| x % 2 == 1)")), on_xs("xs |> reduce(0, |a, b| a + b)")))
+cat(sprintf("list map %s filter %s reduce %d\n", show(xs * 2L), show(xs[xs %% 2L == 1L]), sum(xs)))
 letters3 <- c("a", "b", "c")
 cat(sprintf("list zip %s enumerate %s\n", show_nested(bl$zip(letters3, 1:3)),
             show_nested(bl$enumerate(letters3))))
@@ -88,7 +86,7 @@ cat(sprintf("list flatten %s unique %s\n",
             show(bl$unique(c(3L, 1L, 3L, 2L, 1L)))))
 fruit <- c("kiwi", "fig", "banana")
 cat(sprintf("list sort %s sort_by length %s\n", show(bl$sort(xs)),
-            show(bl_eval("fruit |> sort_by(|s| len(s))", bindings = list(fruit = fruit)))))
+            show(fruit[order(nchar(fruit))])))
 
 # Sets: bl_as_set() makes one; a set has no order, so collect() it to a list
 # and sort it before printing. The sort is R's: a one-element list comes back

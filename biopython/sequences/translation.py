@@ -31,5 +31,5 @@ for codon in sorted(codons):
     print(f"codon {codon} {codons[codon]}")
 
 # With the standard table TTG is leucine. translate(table=11, cds=True) would
-# read the first codon as a start (M); BioLang has no such option.
+# read the first codon as a start (M), as BioLang does with the same options.
 print(f"ttg_start {Seq('TTGAAACTGTAA').translate(to_stop=True)}")

@@ -71,16 +71,17 @@ void main() {
   print('math round ${fixed(bl.round(3.14159, 2), 2)} ${fixed(bl.round(-2.71828, 1), 1)} '
       '${fixed(bl.round(1234.5678, 2), 2)}');
 
-  // Lists and higher-order functions: the lambdas run in the session.
-  bl['xs'] = [5, 3, 8, 1, 9, 2];
-  print('list map ${bl.eval('xs |> map(|x| x * 2)')} filter ${bl.eval('xs |> filter(|x| x % 2 == 1)')} '
-      'reduce ${bl.eval('xs |> reduce(0, |a, b| a + b)')}');
+  // Lists. map, filter, reduce and sort_by take a BioLang function, which a
+  // Dart function is not, so those four are Dart's own here.
+  const xs = [5, 3, 8, 1, 9, 2];
+  print('list map ${xs.map((x) => x * 2).toList()} filter ${xs.where((x) => x.isOdd).toList()} '
+      'reduce ${xs.reduce((a, b) => a + b)}');
   const letters = ['a', 'b', 'c'];
   print('list zip ${bl.zip(letters, [1, 2, 3])} enumerate ${bl.enumerate(letters)}');
   const nested = [[1, 2], [3], [], [4, 5]];
   print('list flatten ${bl.flatten(nested)} unique ${bl.unique([3, 1, 3, 2, 1])}');
-  bl['fruit'] = ['kiwi', 'fig', 'banana'];
-  print('list sort ${bl.sort(bl['xs'])} sort_by length ${bl.eval('fruit |> sort_by(|s| len(s))')}');
+  final fruit = ['kiwi', 'fig', 'banana']..sort((a, b) => a.length.compareTo(b.length));
+  print('list sort ${bl.sort(xs)} sort_by length $fruit');
 
   // Sets: a Dart Set crosses as a BioLang set. A set has no order, so the
   // results are sorted in Dart before printing.
