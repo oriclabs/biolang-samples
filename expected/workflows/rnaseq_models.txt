@@ -1,0 +1,22 @@
+genes 300 samples 12
+size factors 0.9802 1.2534 1.5409 1.4368 0.8761 0.6204 0.8295 0.8116 1.0389 0.9920 0.8759 1.2776
+negative binomial: up 26 down 22
+gene log2fc se
+gene146 3.02 0.15
+gene225 3.04 0.15
+gene248 -3.87 0.19
+gene166 -2.50 0.13
+gene290 2.37 0.13
+gene171 1.88 0.13
+gene230 1.86 0.14
+gene104 -1.86 0.14
+gene146 stabilised: control 11.0 treated 13.9
+linear model: prior variance 0.1148 with 2.229 degrees of freedom
+significant 62, also by the count model 42
+gene log2fc t padj
+gene248 -4.0922 -27.078 4.171e-09
+gene166 -2.7526 -23.016 1.255e-08
+gene146 2.7442 18.074 1.182e-07
+gene225 2.7956 17.514 1.248e-07
+gene290 2.0999 16.367 2.080e-07
+genes that differ between the batches 47
