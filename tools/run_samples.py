@@ -177,8 +177,11 @@ class Runner:
             file = ROOT / "dart" / "bin" / area / f"{sample}.dart"
             if dart and not self.built.get("dart"):
                 self.built["dart"] = "1"
-                subprocess.run([dart, "pub", "get"], cwd=ROOT / "dart", env=self.env,
-                               capture_output=True, text=True)
+                # `dart run` runs the package's build hook, which brings the engine library, only from
+                # inside the package, and then says so on standard output. So one program is run there
+                # first, its output ignored; the samples themselves run from the root, like the others.
+                for step in (["pub", "get"], ["run", "bin/sequences/basics.dart"]):
+                    subprocess.run([dart, *step], cwd=ROOT / "dart", env=self.env, capture_output=True)
             return ([dart, "run", str(file.relative_to(ROOT))] if dart else None), file, "dart not found"
         if impl == "c":
             file = ROOT / "c" / area / f"{sample}.c"

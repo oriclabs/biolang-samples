@@ -36,16 +36,23 @@ argument opens that bundled library; `BioLang.open(path)` opens another.
 From the repository root (programs read `data/` and write to `out/dart/`):
 
 ```
-(cd dart && dart pub get)
+(cd dart && dart pub get && dart run bin/sequences/basics.dart)   # once: brings the engine library
 dart run dart/bin/sequences/basics.dart
 ./run-all.sh --impl dart                                    # all Dart samples
 python tools/run_samples.py --impl dart --sample stats/ -v  # one area, with diffs
 ```
 
+The first `dart run` has to be inside `dart/`: Dart runs a package's build hook
+only there, and from the root in a fresh checkout a program stops with "No asset
+with id 'package:biolang/biolang.dart' found". Do the same after changing the
+version of the package. `run_samples.py` does it by itself.
+
 The programs find the root by walking up to the folder that holds `data/`
-and `expected/`, so `dart run bin/sequences/basics.dart` from inside `dart/`
-works too. Each `dart run` compiles its program first, which takes some
-seconds; `dart compile exe` gives a program that starts at once.
+and `expected/`, so they also run from inside `dart/`, where Dart prints
+"Running build hooks..." before the output. Each `dart run` compiles its
+program first, which takes some seconds; with Dart 3.10 or later,
+`dart build cli -t bin/sequences/basics.dart` (inside `dart/`) gives a program
+that starts at once, with the library next to it.
 
 ## Samples
 
