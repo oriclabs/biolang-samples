@@ -1,0 +1,20 @@
+1CRN 46 residues 327 atoms
+residue phi psi
+THR1 NA 147.7
+THR2 -107.8 144.3
+CYS3 -131.2 133.3
+CYS4 -118.9 151.2
+PRO5 -76.2 -19.0
+SER6 -157.9 166.0
+ILE7 -63.6 -42.1
+VAL8 -55.9 -44.6
+residues with helix angles 22
+disulfide 3-40 2.00
+disulfide 4-32 2.03
+disulfide 16-26 2.05
+CA pairs within 8 Angstrom, 4 or more residues apart 89
+exposed TYR29 167.1
+exposed LEU18 141.1
+exposed PRO36 140.8
+residues with no surface 3
+1CRN on 3NIR 13 CA atoms RMSD 0.097

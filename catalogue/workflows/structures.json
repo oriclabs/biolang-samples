@@ -1,0 +1,31 @@
+{
+  "title": "Protein structures: backbone angles, disulfide bonds, contacts, solvent-accessible surface and the fit of two crystal structures",
+  "builtins": [
+    "read_structure",
+    "torsion_angles",
+    "contact_map",
+    "solvent_accessibility",
+    "superpose",
+    "filter",
+    "sort_by",
+    "head",
+    "len",
+    "is_nan",
+    "abs",
+    "println"
+  ],
+  "inputs": [
+    "data/crambin_1crn.pdb",
+    "data/crambin_3nir_part.cif"
+  ],
+  "reference": "biopython",
+  "notes": [
+    "data/crambin_1crn.pdb holds the ATOM lines of PDB entry 1CRN (crambin at 1.5 Angstrom), and data/crambin_3nir_part.cif the first 13 residues of 3NIR (crambin at 0.48 Angstrom), with every line as it was in the files from files.rcsb.org. PDB data are in the public domain (CC0).",
+    "The reference is Biopython alone: neither Bioconductor nor the R packages used here read structures (bio3d, on CRAN, does, and is not used).",
+    "Where an atom of 3NIR has two positions, both use the one labelled A: read_structure() does by default; Biopython takes the one with the higher occupancy unless told.",
+    "Angles are in degrees; the first residue has no phi. NaN in torsion_angles() is printed as NA.",
+    "The surface is Shrake and Rupley's, with 960 test points an atom, a probe of 1.4 Angstrom and Bondi's radii, the defaults of both. A point that falls on the edge of a neighbouring atom may go either way with rounding (Biopython keeps coordinates in single precision), which could change a residue by about 0.1 square Angstrom; here all 46 residues have the same surface in both."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}
