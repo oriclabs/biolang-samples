@@ -3,68 +3,86 @@
  * fastq() returns a lazy stream; each step pulls only the records it needs.
  * Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
  * Means over many reads are means of the per-read values.
+ * The single pass at the end can be faster in BioLang code: see "SDK methods
+ * or BioLang code?" in the README, and core/biolang_code.
  *
- * A stream has no wire form (it would come out as {"$opaque": ...}, which
- * cannot be sent back), so it lives in the session and the steps over it
- * are BioLang code; C gets the plain results.
+ * The stream stays in the session: C gets {"$handle": n, ...}, sends it back
+ * as it is, and pulls records with stream_take.
  */
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "sample.h"
 
-static void print_ids(const char *label, Json *ids) {
-    printf("%s ", label);
-    print_list(ids);
-    printf("\n");
-    json_free(ids);
+/* The next n records of a stream, as a list. */
+static Json *take(uint64_t bl, const Json *stream, int n) {
+    char more[32];
+    snprintf(more, sizeof more, ", %d", n);
+    return call_on(bl, "stream_take", stream, more);
+}
+
+static void print_ids(const char *label, Json *records) {
+    printf("%s [", label);
+    for (size_t i = 0; i < jlen(records); i++) printf("%s%s", i ? ", " : "", jstr(jget(jat(records, i), "id")));
+    printf("]\n");
+    json_free(records);
+}
+
+/* The mean Phred score of a read's quality string. */
+static double mean_phred(const char *quality) {
+    long sum = 0, n = 0;
+    for (; *quality; quality++, n++) sum += *quality - 33;
+    return (double)sum / (double)n;
 }
 
 int main(void) {
     uint64_t bl = open_session();
     Text path = {0};
     text_string(&path, repo("data/many_reads.fastq"));
-    set(bl, "path", path.data);
 
     /* Take a few records; the stream remembers where it stopped. */
-    json_free(eval(bl, "let reads = fastq(path)"));
-    print_ids("first 3", eval(bl, "stream_take(reads, 3) |> map(|r| r.id)"));
-    print_ids("next 2", eval(bl, "stream_take(reads, 2) |> map(|r| r.id)"));
+    Json *reads = callf(bl, "fastq", "[%s]", path.data);
+    print_ids("first 3", take(bl, reads, 3));
+    print_ids("next 2", take(bl, reads, 2));
 
     /* The last two reads: skip past the rest without keeping them. */
-    print_ids("last 2", eval(bl, "fastq(path) |> stream_skip(19998) |> stream_take(2) |> map(|r| r.id)"));
+    Json *whole = callf(bl, "fastq", "[%s]", path.data);
+    Json *rest = call_on(bl, "stream_skip", whole, ", 19998");
+    print_ids("last 2", take(bl, rest, 2));
 
-    /* Batches of 5000 reads, one batch in memory at a time. */
-    Json *batches = eval(bl, "stream_batch(fastq(path), 5000, |batch| {\n"
-                             "    reads: len(batch),\n"
-                             "    quality: batch |> map(|r| mean_phred(r.quality)) |> mean(),\n"
-                             "    gc: batch |> map(|r| gc_content(r.seq)) |> mean()\n"
-                             "})");
-    for (size_t i = 0; i < jlen(batches); i++) {
-        const Json *b = jat(batches, i);
-        printf("batch %zu reads %lld mean_quality %.4f mean_gc %.4f\n", i + 1, jint(jget(b, "reads")),
-               jnum(jget(b, "quality")), jnum(jget(b, "gc")));
+    /* One pass over the whole file in batches of 5000 reads, one batch in
+     * memory at a time. qc_report() takes a whole batch in one call; the
+     * running totals, and the mean Phred score of each read (a character's
+     * code less 33), are worked out here. */
+    Json *stream = callf(bl, "fastq", "[%s]", path.data);
+    long long count = 0, bases = 0, good = 0;
+    double quality = 0, gc = 0;
+    for (int number = 1;; number++) {
+        Json *batch = take(bl, stream, 5000);
+        size_t n = jlen(batch);
+        if (n == 0) {
+            json_free(batch);
+            break;
+        }
+        Json *qc = call_on(bl, "qc_report", batch, "");
+        double mean_quality = jnum(jget(qc, "mean_quality")), mean_gc = jnum(jget(qc, "gc_mean"));
+        printf("batch %d reads %zu mean_quality %.4f mean_gc %.4f\n", number, n, mean_quality, mean_gc);
+        count += (long long)n;
+        bases += jint(jget(qc, "total_bases"));
+        quality += mean_quality * (double)n;
+        gc += mean_gc * (double)n;
+        for (size_t i = 0; i < n; i++) good += mean_phred(jstr(jget(jat(batch, i), "quality"))) >= 32.0;
+        json_free(qc);
+        json_free(batch);
     }
+    printf("total reads %lld bases %lld\n", count, bases);
+    printf("mean_quality %.4f mean_gc %.4f\n", quality / (double)count, gc / (double)count);
+    printf("reads with mean quality >= 32: %lld\n", good);
 
-    /* One pass over the whole file, keeping running totals only. */
-    Json *totals = eval(bl, "fastq(path) |> reduce({reads: 0, bases: 0, quality: 0.0, gc: 0.0, good: 0}, |t, r| {\n"
-                            "    let q = mean_phred(r.quality)\n"
-                            "    {\n"
-                            "        reads: t.reads + 1,\n"
-                            "        bases: t.bases + r.length,\n"
-                            "        quality: t.quality + q,\n"
-                            "        gc: t.gc + gc_content(r.seq),\n"
-                            "        good: t.good + if q >= 32.0 { 1 } else { 0 }\n"
-                            "    }\n"
-                            "})");
-    long long reads = jint(jget(totals, "reads"));
-    printf("total reads %lld bases %lld\n", reads, jint(jget(totals, "bases")));
-    printf("mean_quality %.4f mean_gc %.4f\n", jnum(jget(totals, "quality")) / (double)reads,
-           jnum(jget(totals, "gc")) / (double)reads);
-    printf("reads with mean quality >= 32: %lld\n", jint(jget(totals, "good")));
-
-    json_free(totals);
-    json_free(batches);
+    json_free(stream);
+    json_free(rest);
+    json_free(whole);
+    json_free(reads);
     free(path.data);
     bl_session_close(bl);
     return 0;

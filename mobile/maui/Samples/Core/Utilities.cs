@@ -4,8 +4,7 @@
 // The small builtins with the .NET SDK, one or two lines each: strings,
 // regular expressions, hashes, base64, dates, JSON, records, type checks,
 // maths, lists, sets, genomic coordinate systems and ICD-10 codes.
-// Each is a method of Session; the few that take a lambda (map, filter,
-// reduce, sort_by) run as BioLang code with Eval. Dates are fixed.
+// Each is a method of Session. Dates are fixed.
 using System.Text.Json.Nodes;
 using BioLang;
 using static BioLangSamples.Common;
@@ -21,7 +20,6 @@ public static class Utilities
     {
         printed = new StringWriter { NewLine = "\n" };
         using var bl = new Session();
-        JsonNode? Eval(string code) => bl.Eval(code).ValueOrThrow();
 
         // Strings
         printed.WriteLine($"upper {bl.Upper(bl.Trim("  brca1 exon 11  "))}");
@@ -72,15 +70,16 @@ public static class Utilities
         printed.WriteLine($"math log {F(bl.Log(10.0))} log10 {F(bl.Log10(1000.0))} log2 {F(bl.Log2(8.0))} exp {F(bl.Exp(1.0))} sqrt {F(bl.Sqrt(2.0))}");
         printed.WriteLine($"math round {F(bl.Round(3.14159, 2), 2)} {F(bl.Round(-2.71828, 1), 1)} {F(bl.Round(1234.5678, 2), 2)}");
 
-        // Lists and higher-order functions
-        bl.Set("xs", Wire.From(new[] { 5, 3, 8, 1, 9, 2 })).ValueOrThrow();
-        printed.WriteLine($"list map {Show(Eval("xs |> map(|x| x * 2)"))} filter {Show(Eval("xs |> filter(|x| x % 2 == 1)"))} reduce {Eval("xs |> reduce(0, |a, b| a + b)")}");
+        // Lists. map, filter, reduce and sort_by take a BioLang function, which a
+        // .NET lambda is not, so those four are LINQ here.
+        int[] xs = [5, 3, 8, 1, 9, 2];
+        printed.WriteLine($"list map {ListText(xs.Select(x => x * 2))} filter {ListText(xs.Where(x => x % 2 == 1))} reduce {xs.Aggregate((a, b) => a + b)}");
         var letters = Wire.From(new[] { "a", "b", "c" });
         printed.WriteLine($"list zip {Show(bl.Zip(letters, Wire.From(new[] { 1, 2, 3 })))} enumerate {Show(bl.Enumerate(letters))}");
         var nested = Wire.From(new[] { new[] { 1, 2 }, new[] { 3 }, Array.Empty<int>(), new[] { 4, 5 } });
         printed.WriteLine($"list flatten {Show(bl.Flatten(nested))} unique {Show(bl.Unique(Wire.From(new[] { 3, 1, 3, 2, 1 })))}");
-        bl.Set("fruit", Wire.From(new[] { "kiwi", "fig", "banana" })).ValueOrThrow();
-        printed.WriteLine($"list sort {Show(bl.Sort(Eval("xs")))} sort_by length {Show(Eval("fruit |> sort_by(|s| len(s))"))}");
+        string[] fruit = ["kiwi", "fig", "banana"];
+        printed.WriteLine($"list sort {Show(bl.Sort(Wire.From(xs)))} sort_by length {ListText(fruit.OrderBy(s => s.Length))}");
 
         // Sets, printed sorted: a set has no order. collect() makes a set a list.
         var a = bl.SetBuiltin(Wire.From(new[] { "TP53", "BRCA1", "EGFR" }));

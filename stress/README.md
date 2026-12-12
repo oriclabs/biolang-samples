@@ -19,6 +19,10 @@ command line and write the same JSON, so `compare.py` can put them side by side.
 | `builtins` | Runs every builtin listed by `bl metadata` (its example where it has one, otherwise a call with arguments chosen from the parameter names) through the SDK, and through `bl run` as the reference. Each case runs in a fresh session with a time limit. Builtins that need the network, an external program or a terminal are skipped, with the reason. |
 | `lifecycle` | Two sessions at once, one session used from two threads, closing twice, use after close, stopping a long evaluation (a loop and a long builtin), deep recursion, opening and closing 500 sessions, and 200 sessions dropped without closing. |
 
+`timings/` is something else: it times SDK methods against BioLang code for the
+tables in the README at the root ("SDK methods or BioLang code?"), with a
+released build. How to run each is in the file itself.
+
 ## Running
 
 The drivers use the SDKs installed for the samples (see the language folders at the

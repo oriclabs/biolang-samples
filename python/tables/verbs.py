@@ -1,9 +1,10 @@
 # The table verbs on a small gene table: filter, mutate, group_by +
 # summarize, arrange / sort_by and select. The table starts as a pandas
-# DataFrame. Verbs that take a lambda run as a BioLang pipeline in a session
-# (the DataFrame is set as a session variable); the others are per-builtin
-# calls that take the DataFrame directly. Results come back with
-# .to_pandas().
+# DataFrame, which a BioLang verb takes as it is; arrange and select give a
+# table back, and .to_pandas() makes it a DataFrame again. filter, mutate and
+# summarize take a BioLang function, which a Python function is not, so those
+# steps are pandas here; the same verbs as one BioLang pipeline are in
+# core/biolang_code.
 
 import pandas as pd
 
@@ -17,46 +18,28 @@ genes = pd.DataFrame({
 })
 print(f"rows {bl.nrow(genes)} columns [{', '.join(bl.colnames(genes))}]")
 
-with bl.Session() as s:
-    s["genes"] = genes  # a pandas DataFrame becomes a BioLang Table
-
-    # filter keeps the rows the lambda accepts; mutate adds a computed column.
-    expressed = s.eval("""
-        genes
-            |> filter(|r| r.count > 50)
-            |> mutate("per_kb", |r| r.count / r.length_kb)
-    """).to_pandas()
-
-    # group_by makes one group per tissue; summarize turns each into one row.
-    # Groups come back keyed by tissue, so they are sorted before printing.
-    by_tissue = s.eval("""
-        genes
-            |> group_by("tissue")
-            |> summarize(|tissue, rows| {
-                tissue: tissue,
-                n_genes: nrow(rows),
-                total_count: sum(col(rows, "count")),
-                mean_length_kb: mean(col(rows, "length_kb")),
-            })
-            |> arrange("tissue")
-    """).to_pandas()
-
-    # sort_by sorts by a key computed from each row; select keeps columns.
-    shortest = s.eval('genes |> sort_by(|r| r.length_kb) |> select("gene", "length_kb")').to_pandas()
-
+# filter and mutate: the genes with count > 50, and a computed column.
+expressed = genes[genes["count"] > 50].copy()
+expressed["per_kb"] = expressed["count"] / expressed["length_kb"]
 print("filter count > 50, mutate per_kb = count / length_kb")
 for r in expressed.itertuples():
     print(f"{r.gene} {r.tissue} {r.count} {r.per_kb:.4f}")
 
+# group_by gives a dict from tissue to that tissue's rows; one line per group
+# is the summarize step.
 print("group_by tissue, summarize")
-for r in by_tissue.itertuples():
-    print(f"{r.tissue} {r.n_genes} {r.total_count} {r.mean_length_kb:.4f}")
+groups = bl.group_by(genes, "tissue")
+for tissue in sorted(groups):
+    rows = groups[tissue]
+    print(f"{tissue} {bl.nrow(rows)} {bl.sum(bl.col(rows, 'count'))} {bl.mean(bl.col(rows, 'length_kb')):.4f}")
 
 # arrange sorts by columns; a leading - sorts that column descending.
 print("arrange by tissue, then count descending")
 for r in bl.arrange(genes, "tissue", "-count").to_pandas().itertuples():
     print(f"{r.tissue} {r.gene} {r.count}")
 
+# Sorting by one column is arrange again; select keeps columns.
+shortest = bl.select(bl.arrange(genes, "length_kb"), "gene", "length_kb").to_pandas()
 print(f"sort_by length_kb, select gene and length_kb: columns [{', '.join(shortest.columns)}]")
 for r in shortest.itertuples():
     print(f"{r.gene} {r.length_kb:.1f}")

@@ -7,6 +7,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "sample.h"
 
@@ -18,13 +19,6 @@ static const Json *c(int slot, const char *name, const char *arguments) {
     static Json *kept[8];
     json_free(kept[slot]);
     kept[slot] = call(bl, name, arguments);
-    return kept[slot];
-}
-
-static const Json *e(int slot, const char *source) {
-    static Json *kept[8];
-    json_free(kept[slot]);
-    kept[slot] = eval(bl, source);
     return kept[slot];
 }
 
@@ -51,6 +45,11 @@ static void print_keys(const Json *record) {
     printf("[");
     for (size_t i = 0; i < n; i++) printf("%s%s", i ? ", " : "", keys[i]);
     printf("]");
+}
+
+static int by_length(const void *a, const void *b) {
+    size_t x = strlen(*(const char *const *)a), y = strlen(*(const char *const *)b);
+    return (x > y) - (x < y);
 }
 
 int main(void) {
@@ -160,13 +159,17 @@ int main(void) {
     printf("math round %.2f %.1f %.2f\n", jnum(c(0, "round", "[3.14159, 2]")), jnum(c(1, "round", "[-2.71828, 1]")),
            jnum(c(2, "round", "[1234.5678, 2]")));
 
-    /* Lists and higher-order functions: the lambdas run in the session. */
-    set(bl, "xs", "[5, 3, 8, 1, 9, 2]");
-    printf("list map ");
-    print_list(e(0, "xs |> map(|x| x * 2)"));
-    printf(" filter ");
-    print_list(e(0, "xs |> filter(|x| x % 2 == 1)"));
-    printf(" reduce %lld\n", jint(e(0, "xs |> reduce(0, |a, b| a + b)")));
+    /* Lists. map, filter, reduce and sort_by take a BioLang function, which a
+     * C function is not, so those four are C loops here. */
+    const int xs[] = {5, 3, 8, 1, 9, 2};
+    int sum = 0;
+    printf("list map [");
+    for (int i = 0; i < 6; i++) printf("%s%d", i ? ", " : "", xs[i] * 2);
+    printf("] filter [");
+    for (int i = 0, shown = 0; i < 6; i++)
+        if (xs[i] % 2 == 1) printf("%s%d", shown++ ? ", " : "", xs[i]);
+    for (int i = 0; i < 6; i++) sum += xs[i];
+    printf("] reduce %d\n", sum);
     printf("list zip ");
     print_list(c(0, "zip", "[[\"a\", \"b\", \"c\"], [1, 2, 3]]"));
     printf(" enumerate ");
@@ -177,12 +180,11 @@ int main(void) {
     printf(" unique ");
     print_list(c(0, "unique", "[[3, 1, 3, 2, 1]]"));
     printf("\n");
-    set(bl, "fruit", "[\"kiwi\", \"fig\", \"banana\"]");
+    const char *fruit[] = {"kiwi", "fig", "banana"};
+    qsort(fruit, 3, sizeof *fruit, by_length);
     printf("list sort ");
     print_list(c(0, "sort", "[[5, 3, 8, 1, 9, 2]]"));
-    printf(" sort_by length ");
-    print_list(e(0, "fruit |> sort_by(|s| len(s))"));
-    printf("\n");
+    printf(" sort_by length [%s, %s, %s]\n", fruit[0], fruit[1], fruit[2]);
 
     /* Sets cross as {"$set": [...]}. */
     const char *sets = "[{\"$set\": [\"TP53\", \"BRCA1\", \"EGFR\"]}, {\"$set\": [\"EGFR\", \"MYC\", \"TP53\"]}]";

@@ -1,0 +1,89 @@
+# Running BioLang code from an SDK, seen from the BioLang side. The SDK
+# versions of this sample send data in, run code, get results back and let
+# go of values that stay in the engine. A script has nothing to send or
+# release, so here the same values are made and read in place.
+# Errors and sessions have a sample of their own: core/errors_sessions.
+
+# 1. Code, and the value of its last expression.
+println("1. run BioLang code")
+println(f"gc content of GGCCATTA {gc_content(dna"GGCCATTA")}")
+
+# 2. The types the SDKs' values arrive as.
+println("2. send data in")
+let count = 42
+let ratio = 0.5
+let name = "O'Brien said \"hi\" {1 + 1}"
+let scores = [5.1, 4.8, 6.2]
+let gene = {name: "TP53", start: 7668402}
+let missing = nil
+let genes = table([
+    {gene: "TP53", tissue: "tumor", count: 120, length_kb: 2.5},
+    {gene: "MYC", tissue: "normal", count: 45, length_kb: 1.5},
+    {gene: "EGFR", tissue: "tumor", count: 300, length_kb: 4.0},
+    {gene: "KRAS", tissue: "normal", count: 80, length_kb: 1.25},
+    {gene: "BRCA1", tissue: "tumor", count: 15, length_kb: 7.1},
+])
+println(f"count {typeof(count)}")
+println(f"ratio {typeof(ratio)}")
+println(f"name {typeof(name)}, {len(name)} characters")
+println(f"scores {typeof(scores)}")
+println(f"gene {typeof(gene)}")
+println(f"missing {typeof(missing)}")
+println(f"genes {typeof(genes)}")
+
+# 3. Reading results.
+println("3. get data out")
+println(f"number {mean(scores):.4f}")
+println(f"text {gene.name}")
+println(f"list {sort(scores)}")
+let longer = {name: gene.name, end: gene.start + 19149}
+println(f"record {longer.name} {longer.end}")
+println(f"missing {missing == nil}")
+let first = head(genes, 1)
+println(f"table {nrow(genes)} rows, first {col(first, "gene")[0]} {col(first, "count")[0]}")
+
+# 4. A function, defined once. 5. The SDKs wrap it in a function of theirs.
+fn reads_per_kb(count, length_kb) {
+    if length_kb <= 0.0 { error("length_kb must be above 0") }
+    count / length_kb
+}
+println("4. define a BioLang function once")
+println(f"reads_per_kb(120, 2.5) {reads_per_kb(120, 2.5):.4f}")
+println("5. wrap it in a function")
+genes |> each(|g| println(f"{g.gene} {reads_per_kb(g.count, g.length_kb):.4f}"))
+
+# 6. A Variant: a value the SDKs keep a handle to. An interval tree is a
+# table, which crosses as data.
+println("6. values that stay in the engine")
+let v = variant("chr1", 150, "A", "G")
+println(f"variant {v.chrom} {v.pos} snp {is_snp(v)} transition {is_transition(v)}")
+let tree = interval_tree(table([
+    {chrom: "chr1", start: 100, end: 200, name: "GENE_A"},
+    {chrom: "chr1", start: 400, end: 900, name: "GENE_B"},
+]))
+let hits = query_overlaps(tree, v.chrom, v.pos - 1, v.pos)
+println(f"interval tree {col(hits, "name")[0]}")
+
+# 7. An error the code raises.
+println("7. an error in the code")
+try {
+    reads_per_kb(120, 0.0)
+} catch e {
+    println(f"caught: {contains(e, "length_kb must be above 0")}")
+}
+
+# 8. One job: reads per kb of the genes with count > 20, averaged per tissue.
+println("8. one job, two ways")
+let kept = mutate(filter(genes, |g| g.count > 20), "per_kb", |g| g.count / g.length_kb)
+let groups = group_by(kept, "tissue")
+println("methods")
+sort(keys(groups)) |> each(|t| println(f"{t} {nrow(groups[t])} {mean(col(groups[t], "per_kb")):.4f}"))
+
+println("pipeline")
+let summary = genes
+    |> filter(|g| g.count > 20)
+    |> mutate("per_kb", |g| g.count / g.length_kb)
+    |> group_by("tissue")
+    |> summarize(|tissue, rows| {tissue: tissue, genes: nrow(rows), mean_per_kb: mean(col(rows, "per_kb"))})
+    |> arrange("tissue")
+summary |> each(|r| println(f"{r.tissue} {r.genes} {r.mean_per_kb:.4f}"))

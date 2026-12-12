@@ -2,16 +2,19 @@
 // type, and for SNPs whether it is a transition or a transversion; then
 // counts per gene. Variant positions are 1-based (VCF); gene intervals are
 // 0-based, half-open (BED), so the variant at POS covers [POS - 1, POS).
-// variant() makes a Variant value, which has no wire form, so the type and
-// change are worked out by a small BioLang function defined in the session
-// and called by name for each row; the gene lookup and the counting are Go.
+// variant() makes a Variant value, which stays in the session: Go gets a
+// handle to it, a biolang.Opaque that goes back as an argument as it is. Each
+// handle is released once its row is done, so they do not pile up.
 package main
 
 import (
 	"fmt"
+	"log"
 	"sort"
+	"strings"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
+	biolang "github.com/oriclabs/biolang/sdk/go"
 )
 
 type annotated struct {
@@ -24,24 +27,26 @@ func main() {
 	defer s.Close()
 
 	tree := sample.Must(s.IntervalTree(sample.Must(s.ReadBed(sample.Path("data", "va_genes.bed")))))
-	sample.Must(s.Eval(`
-		fn classify(chrom, pos, ref, alt) {
-		    let v = variant(chrom, pos, ref, alt)
-		    let kind = lower(variant_type(v))
-		    let change = if kind != "snp" { "-" } else if is_transition(v) { "transition" } else { "transversion" }
-		    {kind: kind, change: change}
-		}`))
 
 	var all []annotated
 	for _, r := range sample.Must(s.ReadTsv(sample.Path("data", "va_variants.tsv"))).Records() {
-		a := annotated{chrom: r["chrom"].(string), pos: r["pos"].(int64), ref: r["ref"].(string), alt: r["alt"].(string), gene: "intergenic"}
+		a := annotated{chrom: r["chrom"].(string), pos: r["pos"].(int64), ref: r["ref"].(string), alt: r["alt"].(string), gene: "intergenic", change: "-"}
 		hits := sample.Must(s.QueryOverlaps(tree, a.chrom, a.pos-1, a.pos))
 		if len(hits.Rows) > 0 {
 			names, _ := hits.Column("name")
 			a.gene = names[0].(string)
 		}
-		c := sample.Must(s.Call("classify", a.chrom, a.pos, a.ref, a.alt)).(map[string]any)
-		a.kind, a.change = c["kind"].(string), c["change"].(string)
+		v := sample.Must(s.Variant(a.chrom, a.pos, a.ref, a.alt)).(biolang.Opaque)
+		a.kind = strings.ToLower(sample.Must(s.VariantType(v)))
+		if a.kind == "snp" {
+			a.change = "transversion"
+			if sample.Must(s.IsTransition(v)) {
+				a.change = "transition"
+			}
+		}
+		if err := s.Release(v); err != nil {
+			log.Fatal(err)
+		}
 		all = append(all, a)
 	}
 

@@ -5,6 +5,7 @@
  * (BED), so the variant at POS covers the BED interval [POS - 1, POS).
  * Only the POS base is looked up, also for indels.
  */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,18 +26,6 @@ int main(void) {
     Json *tree_value = call_on(bl, "interval_tree", genes, "");
     char *tree = to_wire(tree_value);
 
-    /* variant() makes a Variant, which has no wire form (it comes out as
-     * {"$opaque": ...}, which cannot be sent back), so its type and change
-     * are worked out by a BioLang function defined in the session and called
-     * from C. */
-    json_free(eval(bl, "fn classify(chrom, pos, ref, alt) {\n"
-                       "    let v = variant(chrom, pos, ref, alt)\n"
-                       "    let kind = lower(variant_type(v))\n"
-                       "    let change = if kind != \"snp\" { \"-\" } else if is_transition(v) { \"transition\" } "
-                       "else { \"transversion\" }\n"
-                       "    {kind: kind, change: change}\n"
-                       "}"));
-
     text_clear(&path);
     text_string(&path, repo("data/va_variants.tsv"));
     Json *variants = callf(bl, "read_tsv", "[%s]", path.data);
@@ -50,11 +39,21 @@ int main(void) {
         a->pos = jint(jcell(variants, i, "pos"));
         Json *hits = callf(bl, "query_overlaps", "[%s, \"%s\", %lld, %lld]", tree, a->chrom, a->pos - 1, a->pos);
         snprintf(a->gene, sizeof a->gene, "%s", jlen(hits) > 0 ? jstr(jcell(hits, 0, "name")) : "intergenic");
-        Json *c = callf(bl, "classify", "[\"%s\", %lld, \"%s\", \"%s\"]", a->chrom, a->pos, a->ref, a->alt);
-        snprintf(a->kind, sizeof a->kind, "%s", jstr(jget(c, "kind")));
-        snprintf(a->change, sizeof a->change, "%s", jstr(jget(c, "change")));
+        /* variant() makes a Variant, which stays in the session: C gets
+         * {"$handle": n, ...}, which goes back as an argument as it is. Each
+         * handle is released once its row is done, so they do not pile up. */
+        Json *v = callf(bl, "variant", "[\"%s\", %lld, \"%s\", \"%s\"]", a->chrom, a->pos, a->ref, a->alt);
+        Json *type = call_on(bl, "variant_type", v, "");
+        Json *transition = call_on(bl, "is_transition", v, "");
+        for (size_t k = 0; k < strlen(jstr(type)) && k < sizeof a->kind - 1; k++)
+            a->kind[k] = (char)tolower((unsigned char)jstr(type)[k]);
+        snprintf(a->change, sizeof a->change, "%s",
+                 strcmp(a->kind, "snp") != 0 ? "-" : jbool(transition) ? "transition" : "transversion");
+        bl_handle_release(bl, (uint64_t)jint(jget(v, "$handle")));
         json_free(hits);
-        json_free(c);
+        json_free(v);
+        json_free(type);
+        json_free(transition);
     }
 
     printf("chrom pos ref alt gene type change\n");

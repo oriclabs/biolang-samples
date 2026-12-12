@@ -18,35 +18,27 @@ const tree = bl.intervalTree(genes);
 const variants = bl.readCsv("data/va_variants.tsv", { sep: "\t" }).toRows();
 
 // variant() makes a Variant, which stays in the engine as a handle and goes
-// back into variant_type() and is_transition() as is.
+// back into variant_type() and is_transition() as is. Each handle is disposed
+// once its row is done, so they do not pile up.
 const annotated = variants.map((r) => {
   const v = bl.variant(r.chrom, r.pos, r.ref, r.alt);
   const hits = bl.queryOverlaps(tree, r.chrom, r.pos - 1, r.pos);
   const gene = bl.nrow(hits) > 0 ? bl.col(hits, "name")[0] : "intergenic";
   const kind = bl.variantType(v).toLowerCase();
   const change = kind !== "snp" ? "-" : bl.isTransition(v) ? "transition" : "transversion";
+  v.dispose();
   return { chrom: r.chrom, pos: r.pos, ref: r.ref, alt: r.alt, gene, kind, change };
 });
 
 console.log("chrom pos ref alt gene type change");
 for (const a of annotated) console.log(`${a.chrom} ${a.pos} ${a.ref} ${a.alt} ${a.gene} ${a.kind} ${a.change}`);
 
-// Per-gene counts: group_by + summarize with lambdas is BioLang code, run on
-// the annotated rows handed over as a table.
-bl.setValue("annotated", bl.table(annotated));
-const perGene = bl.evalValue(`
-  annotated
-    |> group_by("gene")
-    |> summarize(|gene, rows| {
-        gene: gene,
-        variants: len(rows),
-        snp: rows |> filter(|a| a.kind == "snp") |> len(),
-        indel: rows |> filter(|a| a.kind == "indel") |> len()
-    })
-    |> sort_by(|g| g.gene)
-`);
 console.log("gene variants snp indel");
-for (const g of perGene.toRows()) console.log(`${g.gene} ${g.variants} ${g.snp} ${g.indel}`);
+for (const gene of [...new Set(annotated.map((a) => a.gene))].sort()) {
+  const rows = annotated.filter((a) => a.gene === gene);
+  const count = (kind) => rows.filter((a) => a.kind === kind).length;
+  console.log(`${gene} ${rows.length} ${count("snp")} ${count("indel")}`);
+}
 
 const ti = annotated.filter((a) => a.change === "transition").length;
 const tv = annotated.filter((a) => a.change === "transversion").length;

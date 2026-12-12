@@ -10,10 +10,9 @@
 // is a single-base change counts once, so the A>C,G site adds one
 // transversion and one transition. QUAL "." means the caller gave none.
 //
-// read_vcf() returns Variant values. A Variant has no Dart form (it comes
-// out as an Opaque, which cannot be sent back), so the calls stay in the
-// session as the variable `calls`, and the steps that need Variants
-// (is_snp, is_multiallelic, tstv_ratio, the v.info fields) run there.
+// read_vcf() returns Variant values, which stay in the session: Dart gets an
+// Opaque for each, whose fields can be read here and which goes back to
+// is_snp(), tstv_ratio() and the rest as it is.
 
 import '../support.dart';
 
@@ -29,37 +28,36 @@ String byKey(Object? counts) {
 String run() {
   printed = StringBuffer();
   final bl = openSession();
-  bl['path'] = repo('data/sample_calls.vcf');
-  bl.eval('let calls = read_vcf(path)');
+  final calls = bl.readVcf(repo('data/sample_calls.vcf')).cast<Opaque>();
 
-  printed.writeln('records: ${bl.eval('len(calls)')}');
-  printed.writeln('filter values: ${byKey(bl.eval('count_by(calls, "filter")'))}');
-  printed.writeln('missing QUAL: ${bl.eval('calls |> filter(|v| v.qual == nil) |> len()')}');
+  printed.writeln('records: ${calls.length}');
+  printed.writeln('filter values: ${byKey(bl.countBy(calls, 'filter'))}');
+  printed.writeln('missing QUAL: ${calls.where((v) => v.fields!['qual'] == null).length}');
 
-  bl.eval('let biallelic = calls |> filter(|v| !is_multiallelic(v))');
-  printed.writeln('snps: ${bl.eval('biallelic |> filter(|v| is_snp(v)) |> len()')}');
-  printed.writeln('indels: ${bl.eval('biallelic |> filter(|v| is_indel(v)) |> len()')}');
-  final multi = bl.eval('calls |> filter(|v| is_multiallelic(v)) '
-      '|> map(|v| {chrom: v.chrom, pos: v.pos, ref: v.ref, alt: v.alt, af: v.info.AF})') as List;
+  final biallelic = calls.where((v) => !bl.isMultiallelic(v)).toList();
+  printed.writeln('snps: ${biallelic.where(bl.isSnp).length}');
+  printed.writeln('indels: ${biallelic.where(bl.isIndel).length}');
+  final multi = [for (final v in calls) if (bl.isMultiallelic(v)) v.fields!];
   printed.writeln('multi-allelic: ${multi.length}');
   for (final v in multi) {
-    final af = (v['af'] as List).map((x) => fixed(x, 2)).join(', ');
+    final af = ((v['info'] as Map)['AF'] as List).map((x) => fixed(x, 2)).join(', ');
     printed.writeln('${v['chrom']}:${v['pos']} ${v['ref']}>${v['alt']} AF=[$af]');
   }
 
-  bl.eval('let kept = calls |> filter(|v| v.qual >= 30 && v.info.DP >= 10)');
-  final kept = bl.eval('kept |> map(|v| {chrom: v.chrom, pos: v.pos})') as List;
+  // A missing QUAL is null, which the QUAL filter leaves out.
+  final kept = [
+    for (final v in calls)
+      if ((v.fields!['qual'] as double? ?? 0) >= 30 && ((v.fields!['info'] as Map)['DP'] as int) >= 10) v
+  ];
   printed.writeln('QUAL >= 30 and DP >= 10: ${kept.length}');
-  printed.writeln('kept: ${kept.map((v) => '${v['chrom']}:${v['pos']}').join(' ')}');
+  printed.writeln('kept: ${kept.map((v) => '${v.fields!['chrom']}:${v.fields!['pos']}').join(' ')}');
   printed.writeln('kept per chromosome: ${byKey(bl.countBy(kept, 'chrom'))}');
 
-  // variant_stats takes a table, which does cross into Dart and back.
-  final keptTable = bl.eval('to_table(kept)');
-  final stats = bl.variantStats(keptTable) as Map<String, Object?>;
+  final stats = bl.variantStats(bl.toTable(kept));
   printed.writeln('kept transitions: ${stats['transitions']}');
   printed.writeln('kept transversions: ${stats['transversions']}');
-  printed.writeln('kept ti/tv: ${fixed(bl.eval('tstv_ratio(kept)'))}');
-  printed.writeln('all records ti/tv: ${fixed(bl.eval('tstv_ratio(calls)'))}');
+  printed.writeln('kept ti/tv: ${fixed(bl.tstvRatio(kept))}');
+  printed.writeln('all records ti/tv: ${fixed(bl.tstvRatio(calls))}');
 
   bl.close();
   return printed.toString();

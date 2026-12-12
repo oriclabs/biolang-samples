@@ -45,6 +45,16 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # The samples use SDK methods; only core/biolang_code and
+  # core/errors_sessions run BioLang code. Needs no BioLang, only Python.
+  sdk-only:
+    name: No stray BioLang code in the samples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_sdk_only.py --test
+      - run: python3 tools/check_sdk_only.py
+
   # The version under test, the oriclabs/biolang ref its sources come from,
   # and what the registries and the release already have.
   resolve:

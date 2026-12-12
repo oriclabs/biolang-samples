@@ -1,17 +1,15 @@
 // VCF with the Go SDK: read a small call set, count SNPs, indels and
 // multi-allelic sites, filter on QUAL and the INFO field DP, and compute the
 // transition / transversion ratio.
-// read_vcf() gives Variant values, which have no wire form: they come out of
-// the SDK as biolang.Opaque, which cannot be sent back. So the variants stay
-// in the session, the BioLang steps run there with Eval, and only plain
-// values (counts, records, a table) come out to Go.
+// read_vcf() gives Variant values, which stay in the session: Go gets a
+// handle to each (a biolang.Opaque), whose Fields can be read here and which
+// goes back to is_snp(), tstv_ratio() and the rest as it is.
 // SNPs and indels are counted at biallelic sites; for Ti/Tv every ALT allele
 // that is a single-base change counts once.
 package main
 
 import (
 	"fmt"
-	"log"
 	"sort"
 	"strings"
 
@@ -33,50 +31,63 @@ func counts(value any) string {
 	return strings.Join(parts, ", ")
 }
 
+// fields are a variant's fields, as a map.
+func fields(v any) map[string]any { return v.(biolang.Opaque).Fields }
+
+// keep returns the variants that test accepts.
+func keep(variants []any, test func(v any) bool) []any {
+	var out []any
+	for _, v := range variants {
+		if test(v) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
 func main() {
 	_, s := sample.Open()
 	defer s.Close()
-	eval := func(code string) any { return sample.Must(s.Eval(code)) }
 
-	if err := s.Set("path", sample.Path("data", "sample_calls.vcf")); err != nil {
-		log.Fatal(err)
-	}
-	eval("let calls = read_vcf(path)")
-	fmt.Printf("records: %v\n", eval("len(calls)"))
-	fmt.Printf("filter values: %s\n", counts(eval(`count_by(calls, "filter")`)))
+	calls := sample.Must(s.ReadVcf(sample.Path("data", "sample_calls.vcf")))
+	fmt.Printf("records: %d\n", len(calls))
+	fmt.Printf("filter values: %s\n", counts(sample.Must(s.CountBy(calls, "filter"))))
 	// QUAL "." means the caller gave none.
-	fmt.Printf("missing QUAL: %v\n", eval("calls |> filter(|v| v.qual == nil) |> len()"))
+	noQual := keep(calls, func(v any) bool { return fields(v)["qual"] == nil })
+	fmt.Printf("missing QUAL: %d\n", len(noQual))
 
-	eval("let biallelic = calls |> filter(|v| !is_multiallelic(v))")
-	fmt.Printf("snps: %v\n", eval("biallelic |> filter(|v| is_snp(v)) |> len()"))
-	fmt.Printf("indels: %v\n", eval("biallelic |> filter(|v| is_indel(v)) |> len()"))
-	multi := eval(`calls |> filter(|v| is_multiallelic(v))
-		|> map(|v| {chrom: v.chrom, pos: v.pos, ref: v.ref, alt: v.alt, af: v.info.AF})`).([]any)
+	multi := keep(calls, func(v any) bool { return sample.Must(s.IsMultiallelic(v)) })
+	biallelic := keep(calls, func(v any) bool { return !sample.Must(s.IsMultiallelic(v)) })
+	snps := keep(biallelic, func(v any) bool { return sample.Must(s.IsSnp(v)) })
+	indels := keep(biallelic, func(v any) bool { return sample.Must(s.IsIndel(v)) })
+	fmt.Printf("snps: %d\n", len(snps))
+	fmt.Printf("indels: %d\n", len(indels))
 	fmt.Printf("multi-allelic: %d\n", len(multi))
 	for _, item := range multi {
-		v := item.(map[string]any)
+		v := fields(item)
 		var af []string
-		for _, x := range v["af"].([]any) {
+		for _, x := range v["info"].(map[string]any)["AF"].([]any) {
 			af = append(af, sample.Fixed(x.(float64), 2))
 		}
 		fmt.Printf("%v:%v %v>%v AF=%s\n", v["chrom"], v["pos"], v["ref"], v["alt"], sample.List(af))
 	}
 
-	eval("let kept = calls |> filter(|v| v.qual >= 30 && v.info.DP >= 10)")
-	var kept []string
-	for _, site := range eval(`kept |> map(|v| f"{v.chrom}:{v.pos}")`).([]any) {
-		kept = append(kept, site.(string))
+	// A missing QUAL is nil, which the QUAL filter leaves out.
+	kept := keep(calls, func(v any) bool {
+		qual, ok := fields(v)["qual"].(float64)
+		return ok && qual >= 30 && fields(v)["info"].(map[string]any)["DP"].(int64) >= 10
+	})
+	var sites []string
+	for _, v := range kept {
+		sites = append(sites, fmt.Sprintf("%v:%v", fields(v)["chrom"], fields(v)["pos"]))
 	}
 	fmt.Printf("QUAL >= 30 and DP >= 10: %d\n", len(kept))
-	fmt.Printf("kept: %s\n", strings.Join(kept, " "))
-	fmt.Printf("kept per chromosome: %s\n", counts(eval(`count_by(kept, "chrom")`)))
+	fmt.Printf("kept: %s\n", strings.Join(sites, " "))
+	fmt.Printf("kept per chromosome: %s\n", counts(sample.Must(s.CountBy(kept, "chrom"))))
 
-	// to_table() turns the variants into a plain table, which can leave the
-	// session and go back in as an argument.
-	table := eval("to_table(kept)").(biolang.Table)
-	stats := sample.Must(s.VariantStats(table))
+	stats := sample.Must(s.VariantStats(sample.Must(s.ToTable(kept))))
 	fmt.Printf("kept transitions: %v\n", stats["transitions"])
 	fmt.Printf("kept transversions: %v\n", stats["transversions"])
-	fmt.Printf("kept ti/tv: %s\n", sample.Fixed(eval("tstv_ratio(kept)").(float64), 4))
-	fmt.Printf("all records ti/tv: %s\n", sample.Fixed(eval("tstv_ratio(calls)").(float64), 4))
+	fmt.Printf("kept ti/tv: %s\n", sample.Fixed(sample.Must(s.TstvRatio(kept)), 4))
+	fmt.Printf("all records ti/tv: %s\n", sample.Fixed(sample.Must(s.TstvRatio(calls)), 4))
 }

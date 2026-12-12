@@ -102,8 +102,8 @@ func main() {
 		opts{"fit": true, "title": "Response by dose", "x_label": "dose", "y_label": "response", "note": false}))
 	sample.Must(s.SaveSvg(scatter, out+"/scatter.svg"))
 
-	// Heatmap of row z-scores of log2(CPM + 1). The CPM step is a reduce with
-	// lambdas, run as BioLang code with Eval.
+	// Heatmap of row z-scores of log2(CPM + 1). CPM is each count over its
+	// sample's total, times one million.
 	counts := sample.Must(s.ReadTsv(sample.Path("data", "de_counts.tsv")))
 	var samples []string
 	for _, c := range counts.Columns {
@@ -111,24 +111,17 @@ func main() {
 			samples = append(samples, c)
 		}
 	}
-	if err := s.Set("counts", counts); err != nil {
-		log.Fatal(err)
+	totals := map[string]float64{}
+	for _, name := range samples {
+		totals[name] = float64(sample.Must(s.Sum(sample.Must(s.Col(counts, name)))).(int64))
 	}
-	if err := s.Set("samples", samples); err != nil {
-		log.Fatal(err)
-	}
-	cpm := rows(sample.Must(s.Eval(`
-		samples |> reduce(counts, |t, s| {
-		    let total = sum(col(t, s))
-		    t |> mutate(s, |r| r[s] / total * 1000000.0)
-		})`)))
 	var genes []string
 	var z [][]float64
-	for _, r := range cpm {
+	for _, r := range counts.Records() {
 		genes = append(genes, r["gene"].(string))
 		var logged []float64
 		for _, name := range samples {
-			logged = append(logged, sample.Must(s.Log2(r[name].(float64)+1.0)))
+			logged = append(logged, sample.Must(s.Log2(float64(r[name].(int64))/totals[name]*1e6+1.0)))
 		}
 		var zs []float64
 		for _, v := range sample.Must(s.Normalize(logged, "zscore")) {

@@ -10,10 +10,10 @@ nearly the same methods. The differences that matter here:
   the steps are put back, written as in the Dart samples, and each sample
   prints the whole expected output.
 - A JavaScript function cannot be passed to a builtin. Where a sample does
-  that, the port passes a BioLang function (`bl.evalValue("|x| x * 2")` gives
-  one) or uses the array's own filter().
+  that, the port uses JavaScript's own map(), filter(), reduce() and sort().
 - A value that stays in the engine (an AlignedRead, say) has its fields in
-  `value.fields`, not behind `value.field(name)`.
+  `value.fields`, not behind `value.field(name)`, and is let go with
+  `bl.release(value)`, not `value.dispose()`.
 - There is no `cwd` option and no registerModule(): paths are whole paths,
   made with repo(), and `import` reads the file itself.
 
@@ -79,25 +79,22 @@ console.log(`read back: ${bl.readFasta(`${out}/filtered.fa`).length}`);
         ("// fastq_stats takes the file's text, read here by Node.", "// fastq_stats takes the file's text."),
     ],
     "formats/vcf": [
-        ("""// read_vcf returns Variant values, which stay in the engine: JavaScript gets
-// a handle to the list. Handles are passed back to builtins as they are;
-// a builtin method works as a predicate (bl.filter(calls, bl.isSnp)), and
-// lambdas over variants run as BioLang code with evalValue.
-// variant_stats is not in the WebAssembly build, so the transition and
-// transversion counts of the BioLang version are left out; tstv_ratio is there.
-""", """// read_vcf returns Variant values, which stay in the engine: JavaScript gets
-// an array with a handle to each. Handles are passed back to builtins as they
-// are, so the array's own filter() works with a builtin method as the test.
-// Lambdas over variants can also run as BioLang code with evalValue.
+        ("""// read_vcf returns a list of Variants, which stays in the engine as one
+// handle: it goes back to builtins as it is, and to_table() gives its rows.
+""", """// read_vcf returns a list of Variants, each a handle: they go back to
+// builtins as they are, and to_table() gives their rows.
 """),
-        ("bl.len(bl.filter(biallelic, bl.isSnp))", "biallelic.filter((v) => bl.isSnp(v)).length"),
-        ("bl.len(bl.filter(biallelic, bl.isIndel))", "biallelic.filter((v) => bl.isIndel(v)).length"),
-        ("bl.filter(calls, bl.isMultiallelic)", "calls.filter((v) => bl.isMultiallelic(v))"),
+        ("""// variant_stats is not in the WebAssembly build, so the transition and
+// transversion counts of the BioLang version are left out; tstv_ratio is there.
+""", ""),
         ("console.log(`kept ti/tv:", """// variant_stats takes a table of the calls.
-const stats = bl.variantStats(bl.toTable(kept));
+const stats = bl.variantStats(bl.toTable(kept.flatMap((r) => r.variants)));
 console.log(`kept transitions: ${stats.transitions}`);
 console.log(`kept transversions: ${stats.transversions}`);
 console.log(`kept ti/tv:"""),
+    ],
+    "core/streams": [
+        ("bl.len(bl.filter(batch, (r) => meanPhred(r.quality) >= 32))", "batch.filter((r) => meanPhred(r.quality) >= 32).length"),
     ],
     "formats/intervals": [
         ("""// intervals that overlap or touch.
@@ -136,6 +133,8 @@ const sq = bl.samHeader("data/small_alignments.sam")
         ('bl.readCsv("data/de_counts.tsv", { sep: "\\t" })', 'bl.readTsv("data/de_counts.tsv")'),
     ],
     "workflows/variant_annotation": [
+        ("Each handle is disposed\n// once its row", "Each handle is released\n// once its row"),
+        ("  v.dispose();\n", "  bl.release(v);\n"),
         (READ_TSV, ""),
         ('bl.readCsv("data/va_variants.tsv", { sep: "\\t" })', 'bl.readTsv("data/va_variants.tsv")'),
     ],
@@ -165,6 +164,46 @@ const points = bl.readTsv("data/plot_points.tsv");
 """),
         ('bl.readCsv("data/de_counts.tsv", { sep: "\\t" })', 'bl.readTsv("data/de_counts.tsv")'),
     ],
+    "tables/verbs": [
+        ("""// The table starts as an array of JavaScript objects. A JavaScript function
+// can stand for the function a verb takes: filter, mutate and sort_by call it
+// with a row, summarize with a group's key and its rows. Tables come back as
+// BioTableValue; toRows() gives objects. The same verbs as one BioLang
+// pipeline are in core/biolang_code.
+""", """// The table starts as an array of JavaScript objects. Tables come back as
+// BioTableValue; toRows() gives objects. group_by, arrange and select are SDK
+// methods. filter, mutate and summarize take a BioLang function, which a
+// JavaScript function is not here, so those steps are plain JavaScript; the
+// same verbs as one BioLang pipeline are in core/biolang_code.
+"""),
+        ("// filter keeps the rows the function accepts; mutate adds a computed column.\n",
+         "// filter and mutate: the genes with count > 50, and a computed column.\n"),
+        ('bl.mutate(bl.filter(genes, (r) => r.count > 50), "per_kb", (r) => r.count / r.length_kb)',
+         """genes.toRows().filter((r) => r.count > 50)
+  .map((r) => ({ ...r, per_kb: r.count / r.length_kb }))"""),
+        ("of expressed.toRows())", "of expressed)"),
+        ("""// group_by makes one group per tissue; summarize turns each into one row.
+// Groups come back keyed by tissue, so sort them before printing.
+const byTissue = bl.arrange(bl.summarize(bl.groupBy(genes, "tissue"), (tissue, rows) => ({
+  tissue,
+  n_genes: rows.toRows().length,
+  total_count: rows.toRows().reduce((sum, r) => sum + r.count, 0),
+  mean_length_kb: rows.toRows().reduce((sum, r) => sum + r.length_kb, 0) / rows.toRows().length,
+})), "tissue");
+""", """// group_by gives a Map from tissue to that tissue's rows; one line per group
+// is the summarize step.
+const groups = bl.groupBy(genes, "tissue");
+"""),
+        ("for (const r of byTissue.toRows()) console.log(`${r.tissue} ${r.n_genes} ${r.total_count} ${fixed(r.mean_length_kb, 4)}`);\n",
+         """for (const tissue of [...groups.keys()].sort()) {
+  const rows = groups.get(tissue);
+  console.log(`${tissue} ${bl.nrow(rows)} ${bl.sum(bl.col(rows, "count"))} ${fixed(bl.mean(bl.col(rows, "length_kb")), 4)}`);
+}
+"""),
+        ("// sort_by sorts by a key computed from each row; select keeps columns.\n",
+         "// Sorting by one column is arrange again; select keeps columns.\n"),
+        ("bl.sortBy(genes, (r) => r.length_kb)", 'bl.arrange(genes, "length_kb")'),
+    ],
     "core/errors_sessions": [
         ("""// 3. The functions of data/gc_tools.bl, imported into session a and called
 //    with DNA values made in JavaScript. import does not read files: Node
@@ -180,16 +219,15 @@ a.evalValue(`import "${repo("data/gc_tools.bl")}"`);
         ("""// lists are printed with it. JavaScript functions can be passed where a
 // builtin takes a function (map, filter, reduce, sort_by); they run
 // synchronously and must not call back into the same session.
-""", """// lists are printed with it. Where a builtin takes a function (map, filter,
-// reduce, sort_by) it is given a BioLang one: evalValue of a lambda returns a
-// handle to it, which is passed back like any other value.
+""", """// lists are printed with it. map, filter, reduce and sort_by take a BioLang
+// function, which a JavaScript function is not here, so those four are
+// JavaScript's own.
 """),
-        ("// Lists and higher-order functions, with JavaScript functions as the lambdas.\n",
-         "// Lists and higher-order functions, with BioLang lambdas.\nconst fn = (source) => bl.evalValue(source);\n"),
-        ("bl.filter(xs, (x) => x % 2 === 1)", 'bl.filter(xs, fn("|x| x % 2 == 1"))'),
-        ("bl.map(xs, (x) => x * 2)", 'bl.map(xs, fn("|x| x * 2"))'),
-        ("bl.reduce(xs, 0, (a, b) => a + b)", 'bl.reduce(xs, 0, fn("|a, b| a + b"))'),
-        ("bl.sortBy(fruit, (s) => s.length)", 'bl.sortBy(fruit, fn("|s| len(s)"))'),
+        ("// Lists and higher-order functions, with JavaScript functions as the lambdas.\n", "// Lists\n"),
+        ("bl.filter(xs, (x) => x % 2 === 1)", "xs.filter((x) => x % 2 === 1)"),
+        ("bl.map(xs, (x) => x * 2)", "xs.map((x) => x * 2)"),
+        ("bl.reduce(xs, 0, (a, b) => a + b)", "xs.reduce((a, b) => a + b)"),
+        ("bl.sortBy(fruit, (s) => s.length)", "fruit.sort((a, b) => a.length - b.length)"),
     ],
     "core/text_files": [
         ("""// Text handling on a small tab-separated run log: lines, word counts, grep

@@ -4,6 +4,10 @@
 # from it as a list of dicts. Each step pulls only the records it needs.
 # Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
 # Means over many reads are means of the per-read values.
+# The single pass at the end is about twice as fast in BioLang code: see
+# "SDK methods or BioLang code?" in the README, and core/biolang_code.
+
+from statistics import fmean
 
 import biolang as bl
 
@@ -19,22 +23,22 @@ last = bl.stream_take(bl.stream_skip(bl.fastq(PATH), 19998), 2)
 print(f"last 2 [{', '.join(r['id'] for r in last)}]")
 
 # One pass over the whole file in batches of 5000 reads, one batch in memory
-# at a time, keeping running totals across the batches.
+# at a time. qc_report() takes a whole batch in one call; the running totals,
+# and the mean Phred score of each read (a character's code less 33), are
+# worked out here.
 stream = bl.fastq(PATH)
-totals = {"reads": 0, "bases": 0, "quality": 0.0, "gc": 0.0, "good": 0}
-number = 0
+number = reads = bases = good = 0
+quality = gc = 0.0
 while batch := bl.stream_take(stream, 5000):
     number += 1
-    quality = [bl.mean_phred(r["quality"]) for r in batch]
-    gc = [bl.gc_content(r["seq"]) for r in batch]
-    print(f"batch {number} reads {len(batch)} mean_quality {bl.mean(quality):.4f} mean_gc {bl.mean(gc):.4f}")
-    for r, q, g in zip(batch, quality, gc):
-        totals["reads"] += 1
-        totals["bases"] += r["length"]
-        totals["quality"] += q
-        totals["gc"] += g
-        totals["good"] += q >= 32.0
+    qc = bl.qc_report(batch)
+    print(f"batch {number} reads {len(batch)} mean_quality {qc['mean_quality']:.4f} mean_gc {qc['gc_mean']:.4f}")
+    reads += len(batch)
+    bases += qc["total_bases"]
+    quality += qc["mean_quality"] * len(batch)
+    gc += qc["gc_mean"] * len(batch)
+    good += sum(1 for r in batch if fmean(r["quality"].encode()) - 33 >= 32.0)
 
-print(f"total reads {totals['reads']} bases {totals['bases']}")
-print(f"mean_quality {totals['quality'] / totals['reads']:.4f} mean_gc {totals['gc'] / totals['reads']:.4f}")
-print(f"reads with mean quality >= 32: {totals['good']}")
+print(f"total reads {reads} bases {bases}")
+print(f"mean_quality {quality / reads:.4f} mean_gc {gc / reads:.4f}")
+print(f"reads with mean quality >= 32: {good}")

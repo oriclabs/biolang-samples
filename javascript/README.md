@@ -3,9 +3,8 @@
 Each sample uses the `biolang` npm package: the BioLang engine compiled to
 WebAssembly, called from JavaScript in Node or in a browser. The data starts
 as JavaScript arrays, objects and strings; builtins are called on them as
-methods of a session (`bl.gcContent(...)`), and code that is naturally
-BioLang (a pipeline with lambdas such as `filter(|r| ...)`, a `fn`
-definition) runs with `bl.evalValue()` on variables set with `bl.setValue()`.
+methods of a session (`bl.gcContent(...)`). BioLang code can be run too,
+with `bl.evalValue()`: see [SDK methods or BioLang code?](../README.md#sdk-methods-or-biolang-code).
 Every program prints `expected/<area>/<sample>.txt`.
 
 The WebAssembly build has 1,041 of BioLang's 1,265 builtins (the list is
@@ -76,12 +75,12 @@ import map to the published copy:
 | sequences/alignment | `sequences/alignment.mjs` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
 | formats/fasta | `formats/fasta.mjs` | FASTA rows as objects, per-record GC, totals, N50, filtering in JavaScript; no writing (see below) |
 | formats/fastq | `formats/fastq.mjs` | Phred decoding, mean quality, 3' trimming, a quality filter, statistics of FASTQ text read by Node |
-| formats/vcf | `formats/vcf.mjs` | Variant values as handles, builtin methods as predicates, lambdas in `evalValue`, Ti/Tv |
+| formats/vcf | `formats/vcf.mjs` | Variants as table rows and as handles, SNP/indel counts, QUAL and INFO filters, Ti/Tv |
 | formats/intervals | `formats/intervals.mjs` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals built in JavaScript |
 | formats/sam | `formats/sam.mjs` | SAM rows, AlignedRead handles and their fields, flagstat, FLAG bits, MAPQ filters |
 | formats/genbank_alignments | `formats/genbank_alignments.mjs` | records and alignments as objects, each CDS translated, EMBL and Clustal as text and back (no files, see below) |
 | formats/blast_protein | `formats/blast_protein.mjs` | BLAST XML as rows, `proteinProperties`, `tm` with nearest-neighbour conditions |
-| tables/verbs | `tables/verbs.mjs` | an array of objects as a table through filter, mutate, group_by + summarize, arrange, sort_by, select |
+| tables/verbs | `tables/verbs.mjs` | an array of objects as a table through filter, mutate, group_by + summarize, arrange, sort_by, select, with JavaScript functions |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.mjs` | joins, pivot_wider / pivot_longer, `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.mjs` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis |
 | stats/correlation_regression | `stats/correlation_regression.mjs` | Pearson, Spearman, Kendall, simple regression, multiple regression on a table of arrays |
@@ -94,8 +93,9 @@ import map to the published copy:
 | workflows/structures | `workflows/structures.mjs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.mjs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVG text from BioLang saved by Node in `out/javascript/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.mjs` | a sparse matrix handle, cell and gene QC tables, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
+| core/biolang_code | `core/biolang_code.mjs` | `evalValue`, `setValue` and `callValue`: JavaScript data in, results out, a BioLang `fn` as a JavaScript function, a handle disposed, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `core/errors_sessions.mjs` | BioLang errors as exceptions, two separate sessions, a `.bl` file registered as a module and imported |
-| core/streams | `core/streams.mjs` | a FASTQ stream handle: take, skip, batches, and a running total pulled from JavaScript |
+| core/streams | `core/streams.mjs` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities.mjs` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists with JavaScript lambdas, sets, coordinates, ICD-10 |
 | core/text_files | `core/text_files.mjs` | lines, wc, grep with options as objects, cut, uniq_count, paste; no paths or files (see below) |
 | core/provenance | `core/provenance.mjs` | with_provenance records as objects, provenance chains, checkpoint; no saved checkpoint to resume (see below) |

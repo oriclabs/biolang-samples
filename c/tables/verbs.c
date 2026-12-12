@@ -1,9 +1,11 @@
 /*
  * The table verbs on a small gene table: filter, mutate, group_by +
  * summarize, arrange / sort_by and select. Each verb takes a table and
- * returns a new one, so they chain with |>. The table starts as a C array of
- * structs, written as a wire table; the steps that take a lambda run as
- * BioLang code in the session.
+ * returns a new one. The table starts as a C array of structs, written as a
+ * wire table. group_by, arrange and select are called by name. filter, mutate
+ * and summarize take a BioLang function, which a C function is not, so those
+ * steps are C loops here; the same verbs as one BioLang pipeline are in
+ * core/biolang_code.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +40,6 @@ int main(void) {
         text_printf(&t, "]");
     }
     text_printf(&t, "]}}");
-    set(bl, "genes", t.data);
 
     Json *rows = callf(bl, "nrow", "[%s]", t.data);
     printf("rows %lld columns ", jint(rows));
@@ -46,28 +47,33 @@ int main(void) {
     print_list(columns);
     printf("\n");
 
-    /* filter keeps the rows the lambda accepts; mutate adds a computed column. */
-    Json *expressed = eval(bl, "genes |> filter(|r| r.count > 50) |> mutate(\"per_kb\", |r| r.count / r.length_kb)");
+    /* filter and mutate: the genes with count > 50, and a computed column. */
     printf("filter count > 50, mutate per_kb = count / length_kb\n");
-    for (size_t i = 0; i < jlen(expressed); i++)
-        printf("%s %s %lld %.4f\n", jstr(jcell(expressed, i, "gene")), jstr(jcell(expressed, i, "tissue")),
-               jint(jcell(expressed, i, "count")), jnum(jcell(expressed, i, "per_kb")));
+    for (size_t i = 0; i < sizeof genes / sizeof *genes; i++)
+        if (genes[i].count > 50)
+            printf("%s %s %lld %.4f\n", genes[i].gene, genes[i].tissue, genes[i].count,
+                   (double)genes[i].count / genes[i].length_kb);
 
-    /* group_by makes one group per tissue; summarize turns each into one row.
-     * Groups come back keyed by tissue, so sort them before printing. */
-    Json *by_tissue = eval(bl, "genes\n"
-                               "  |> group_by(\"tissue\")\n"
-                               "  |> summarize(|tissue, rows| {\n"
-                               "      tissue: tissue,\n"
-                               "      n_genes: nrow(rows),\n"
-                               "      total_count: sum(col(rows, \"count\")),\n"
-                               "      mean_length_kb: mean(col(rows, \"length_kb\")),\n"
-                               "  })\n"
-                               "  |> arrange(\"tissue\")");
+    /* group_by gives {"$map": {tissue: that tissue's rows, ...}}; one line per
+     * group is the summarize step. */
     printf("group_by tissue, summarize\n");
-    for (size_t i = 0; i < jlen(by_tissue); i++)
-        printf("%s %lld %lld %.4f\n", jstr(jcell(by_tissue, i, "tissue")), jint(jcell(by_tissue, i, "n_genes")),
-               jint(jcell(by_tissue, i, "total_count")), jnum(jcell(by_tissue, i, "mean_length_kb")));
+    Json *groups = callf(bl, "group_by", "[%s, \"tissue\"]", t.data);
+    const Json *by_tissue = jfields(groups);
+    const char *tissues[8];
+    size_t n_tissues = by_tissue->count < 8 ? by_tissue->count : 8;
+    for (size_t i = 0; i < n_tissues; i++) tissues[i] = by_tissue->keys[i];
+    sort_strings(tissues, n_tissues);
+    for (size_t i = 0; i < n_tissues; i++) {
+        const Json *rows_in = jget(groups, tissues[i]);
+        Json *counts = call_on(bl, "col", rows_in, ", \"count\"");
+        Json *lengths = call_on(bl, "col", rows_in, ", \"length_kb\"");
+        Json *total = call_on(bl, "sum", counts, ""), *mean = call_on(bl, "mean", lengths, "");
+        printf("%s %zu %lld %.4f\n", tissues[i], jlen(rows_in), jint(total), jnum(mean));
+        json_free(counts);
+        json_free(lengths);
+        json_free(total);
+        json_free(mean);
+    }
 
     /* arrange sorts by columns; a leading - sorts that column descending. */
     printf("arrange by tissue, then count descending\n");
@@ -76,8 +82,8 @@ int main(void) {
         printf("%s %s %lld\n", jstr(jcell(arranged, i, "tissue")), jstr(jcell(arranged, i, "gene")),
                jint(jcell(arranged, i, "count")));
 
-    /* sort_by sorts by a key computed from each row; select keeps columns. */
-    Json *sorted = eval(bl, "genes |> sort_by(|r| r.length_kb)");
+    /* Sorting by one column is arrange again; select keeps columns. */
+    Json *sorted = callf(bl, "arrange", "[%s, \"length_kb\"]", t.data);
     char *sorted_wire = to_wire(sorted);
     Json *shortest = callf(bl, "select", "[%s, \"gene\", \"length_kb\"]", sorted_wire);
     char *shortest_wire = to_wire(shortest);
@@ -95,8 +101,7 @@ int main(void) {
     json_free(shortest);
     json_free(sorted);
     json_free(arranged);
-    json_free(by_tissue);
-    json_free(expressed);
+    json_free(groups);
     json_free(columns);
     json_free(rows);
     bl_session_close(bl);

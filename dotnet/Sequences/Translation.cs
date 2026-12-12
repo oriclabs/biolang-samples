@@ -1,7 +1,6 @@
 // Translation in detail with the .NET SDK: stopping at the first stop codon,
 // translating through stop codons, the six reading frames, codon usage, and
-// a TTG start codon. Translating through stops is a pipeline with lambdas, so
-// it runs as BioLang code with Eval on a sequence put in the session with Set.
+// a TTG start codon.
 using System.Text.Json.Nodes;
 using BioLang;
 using static BioLangSamples.Common;
@@ -20,20 +19,9 @@ public static class Translation
         // translate() ends at the first stop codon and leaves the stop out.
         Console.WriteLine($"translation_to_stop {Letters(bl.Translate(seq))}");
 
-        // Codon by codon: a stop codon translates to an empty protein, written
-        // as "*"; the last, incomplete codon is dropped.
-        bl.Set("seq", seq).ValueOrThrow();
-        var through = bl.Eval("""
-            seq
-                |> chunk(3)
-                |> filter(|c| seq_len(c) == 3)
-                |> map(|c| {
-                    let aa = str(translate(c))
-                    if aa == "" then "*" else aa
-                })
-                |> join("")
-            """).ValueOrThrow();
-        Console.WriteLine($"translation_through_stops {through}");
+        // With to_stop off it reads on: a stop codon is written as "*", and the
+        // last, incomplete codon is dropped.
+        Console.WriteLine($"translation_through_stops {Letters(bl.Translate(seq, new JsonObject { ["to_stop"] = false }))}");
 
         // Frames +1..+3 on the sequence and -1..-3 on its reverse complement,
         // each translated up to its first stop codon.

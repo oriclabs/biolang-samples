@@ -18,25 +18,20 @@ String run() {
   final genes = bl.readBed(repo('data/va_genes.bed'));
   final tree = bl.intervalTree(genes);
 
-  // variant() makes a Variant, which has no Dart form (it comes out as an
-  // Opaque, which cannot be sent back), so its type and change are worked
-  // out by a BioLang function defined in the session and called from Dart.
-  bl.eval('''
-    fn classify(chrom, pos, ref, alt) {
-      let v = variant(chrom, pos, ref, alt)
-      let kind = lower(variant_type(v))
-      let change = if kind != "snp" { "-" } else if is_transition(v) { "transition" } else { "transversion" }
-      {kind: kind, change: change}
-    }''');
-
+  // variant() makes a Variant, which stays in the session: Dart gets an
+  // Opaque, which goes back as an argument as it is. Each one is released once
+  // its row is done, so they do not pile up.
   final annotated = [
     for (final r in (bl.readTsv(repo('data/va_variants.tsv')) as BlTable).toRecords())
       () {
         final pos = r['pos'] as int;
         final hits = bl.queryOverlaps(tree, r['chrom'], pos - 1, pos) as BlTable;
         final gene = hits.length > 0 ? hits.column('name')[0] : 'intergenic';
-        final c = bl.call('classify', [r['chrom'], pos, r['ref'], r['alt']]) as Map;
-        return {...r, 'gene': gene, 'kind': c['kind'], 'change': c['change']};
+        final v = bl.variant(r['chrom'], pos, r['ref'], r['alt']) as Opaque;
+        final kind = bl.variantType(v).toLowerCase();
+        final change = kind != 'snp' ? '-' : (bl.isTransition(v) ? 'transition' : 'transversion');
+        bl.release(v);
+        return {...r, 'gene': gene, 'kind': kind, 'change': change};
       }()
   ];
 

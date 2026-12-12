@@ -41,8 +41,8 @@ each difference:
 - it has the native engine, so samples read and write files, and the steps
   the WebAssembly build has to leave out are back (workflows/enrichment is
   one whole sample of them);
-- a JavaScript function cannot be passed to a builtin; a BioLang lambda can
-  (`bl.evalValue('|x| x > 1')`);
+- a JavaScript function cannot be passed to a builtin, so `map()`, `filter()`
+  and the like are JavaScript's own;
 - a record value has `.fields.x`, not `.field('x')`;
 - there is no `cwd` option and no `registerModule()`: paths are whole, and
   `import` reads the module's file.

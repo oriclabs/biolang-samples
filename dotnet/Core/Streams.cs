@@ -1,8 +1,10 @@
 // Streams with the .NET SDK: read a FASTQ file record by record instead of
-// loading it. fastq() returns a lazy stream, which has no wire form: it stays
-// in the session, and each step that pulls records runs there with Eval.
-// Only the results (ids, batch summaries, totals) come out to .NET.
+// loading it. fastq() returns a lazy stream, which stays in the session: .NET
+// gets a handle to it and pulls records with StreamTake. Each step reads only
+// the records it needs.
 // Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
+// The single pass at the end is about twice as fast in BioLang code: see
+// "SDK methods or BioLang code?" in the README, and core/biolang_code.
 using System.Text.Json.Nodes;
 using BioLang;
 using static BioLangSamples.Common;
@@ -15,48 +17,37 @@ public static class Streams
     public static void Run()
     {
         using var bl = new Session();
-        bl.Set("path", Repo("data", "many_reads.fastq")).ValueOrThrow();
-        JsonNode? Eval(string code) => bl.Eval(code).ValueOrThrow();
+        var path = Repo("data", "many_reads.fastq");
 
         // Take a few records; the stream remembers where it stopped.
-        Eval("let reads = fastq(path)");
-        Console.WriteLine($"first 3 {ListText(Eval("stream_take(reads, 3) |> map(|r| r.id)")!.AsArray())}");
-        Console.WriteLine($"next 2 {ListText(Eval("stream_take(reads, 2) |> map(|r| r.id)")!.AsArray())}");
+        var reads = bl.Fastq(path);
+        Console.WriteLine($"first 3 {Ids(bl.StreamTake(reads, 3))}");
+        Console.WriteLine($"next 2 {Ids(bl.StreamTake(reads, 2))}");
 
         // The last two reads: skip past the rest without keeping them.
-        var last = Eval("fastq(path) |> stream_skip(19998) |> stream_take(2) |> map(|r| r.id)")!.AsArray();
-        Console.WriteLine($"last 2 {ListText(last)}");
+        Console.WriteLine($"last 2 {Ids(bl.StreamTake(bl.StreamSkip(bl.Fastq(path), 19998), 2))}");
 
-        // Batches of 5000 reads, one batch in memory at a time.
-        var batches = Eval("""
-            stream_batch(fastq(path), 5000, |batch| {
-                reads: len(batch),
-                quality: batch |> map(|r| mean_phred(r.quality)) |> mean(),
-                gc: batch |> map(|r| gc_content(r.seq)) |> mean()
-            })
-            """)!.AsArray();
-        for (var i = 0; i < batches.Count; i++)
+        // One pass over the whole file in batches of 5000 reads, one batch in memory
+        // at a time. qc_report() takes a whole batch in one call; the running totals,
+        // and the mean Phred score of each read (a character's code less 33), are
+        // worked out here.
+        var stream = bl.Fastq(path);
+        long number = 0, count = 0, bases = 0, good = 0;
+        double quality = 0, gc = 0;
+        for (var batch = bl.StreamTake(stream, 5000); batch.Count > 0; batch = bl.StreamTake(stream, 5000))
         {
-            var b = batches[i]!;
-            Console.WriteLine($"batch {i + 1} reads {b["reads"]} mean_quality {Fixed((double)b["quality"]!, 4)} mean_gc {Fixed((double)b["gc"]!, 4)}");
+            var qc = bl.QcReport(batch);
+            Console.WriteLine($"batch {++number} reads {batch.Count} mean_quality {Fixed((double)qc["mean_quality"]!, 4)} mean_gc {Fixed((double)qc["gc_mean"]!, 4)}");
+            count += batch.Count;
+            bases += (long)qc["total_bases"]!;
+            quality += (double)qc["mean_quality"]! * batch.Count;
+            gc += (double)qc["gc_mean"]! * batch.Count;
+            good += batch.Count(r => ((string)r!["quality"]!).Average(c => c - 33) >= 32.0);
         }
-
-        // One pass over the whole file, keeping running totals only.
-        var totals = Eval("""
-            fastq(path) |> reduce({reads: 0, bases: 0, quality: 0.0, gc: 0.0, good: 0}, |t, r| {
-                let q = mean_phred(r.quality)
-                {
-                    reads: t.reads + 1,
-                    bases: t.bases + r.length,
-                    quality: t.quality + q,
-                    gc: t.gc + gc_content(r.seq),
-                    good: t.good + if q >= 32.0 { 1 } else { 0 }
-                }
-            })
-            """)!;
-        var reads = (long)totals["reads"]!;
-        Console.WriteLine($"total reads {reads} bases {totals["bases"]}");
-        Console.WriteLine($"mean_quality {Fixed((double)totals["quality"]! / reads, 4)} mean_gc {Fixed((double)totals["gc"]! / reads, 4)}");
-        Console.WriteLine($"reads with mean quality >= 32: {totals["good"]}");
+        Console.WriteLine($"total reads {count} bases {bases}");
+        Console.WriteLine($"mean_quality {Fixed(quality / count, 4)} mean_gc {Fixed(gc / count, 4)}");
+        Console.WriteLine($"reads with mean quality >= 32: {good}");
     }
+
+    static string Ids(JsonArray records) => ListText(records.Select(r => r!["id"]));
 }

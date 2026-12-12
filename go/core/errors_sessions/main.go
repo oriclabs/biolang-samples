@@ -1,7 +1,8 @@
 // Errors and sessions with the Go SDK: a failed call returns a
 // *biolang.Error; each Session has its own names, so what session a defines
 // is not seen by session b; and functions from a .bl file, run in a session,
-// are called by name with Go values.
+// are called by name with Go values. core/biolang_code shows how to send data
+// to BioLang code and get it back.
 package main
 
 import (

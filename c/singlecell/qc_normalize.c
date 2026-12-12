@@ -9,10 +9,10 @@
  * (both from the QC on all cells), then genes detected in >= 3 of the kept
  * cells.
  *
- * A SparseMatrix has no wire form (it comes out as {"$opaque": ...}, which
- * cannot be sent back), so the matrices stay in the session; C builds the
- * entries, chooses the cells and genes to keep, and prints. Totals and sums
- * of counts come back as floats and are printed as integers.
+ * The sparse matrix stays in the session: C gets {"$handle": n, ...}, which
+ * goes back to each step as it is. C builds the entries, chooses the cells
+ * and genes to keep, and prints. Totals and sums of counts come back as
+ * floats and are printed as integers.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,13 +34,15 @@ static void print_names(const char **names, const int *chosen, size_t n) {
     printf("]");
 }
 
-static void set_ints(const char *name, const int *xs, size_t n) {
-    Text t = {0};
-    text_printf(&t, "[");
-    for (size_t i = 0; i < n; i++) text_printf(&t, i ? ",%d" : "%d", xs[i]);
-    text_printf(&t, "]");
-    set(bl, name, t.data);
-    free(t.data);
+/* select_rows or select_cols: the chosen rows or columns of a matrix. */
+static Json *choose(const char *name, const Json *matrix, const int *xs, size_t n) {
+    Text more = {0};
+    text_printf(&more, ", [");
+    for (size_t i = 0; i < n; i++) text_printf(&more, i ? ",%d" : "%d", xs[i]);
+    text_printf(&more, "]");
+    Json *chosen = call_on(bl, name, matrix, more.data);
+    free(more.data);
+    return chosen;
 }
 
 static int contains(const int *xs, size_t n, int x) {
@@ -77,36 +79,40 @@ int main(void) {
                     index_of(genes, n_genes, jstr(jcell(table, i, "gene"))), jint(jcell(table, i, "count")));
     text_printf(&entries, "]");
     text_strings(&names, genes, n_genes);
-    set(bl, "entries", entries.data);
-    set(bl, "genes", names.data);
-    json_free(evalf(bl, "let counts = sparse_matrix(%zu, %zu, entries)", n_cells, n_genes));
+    Json *counts = callf(bl, "sparse_matrix", "[%zu, %zu, %s]", n_cells, n_genes, entries.data);
+    Text qc_options = {0};
+    text_printf(&qc_options, ", %s, \"MT-\"", names.data);
 
     /* The sparse matrix itself. */
-    Json *nnz = eval(bl, "nnz(counts)");
-    Json *total = eval(bl, "sum(sparse_row_sums(counts))");
+    Json *nnz = call_on(bl, "nnz", counts, "");
+    Json *cell_totals = call_on(bl, "sparse_row_sums", counts, "");
+    Json *total = call_on(bl, "sum", cell_totals, "");
     printf("cells %zu genes %zu nonzero %lld density %.4f total %lld\n", n_cells, n_genes, jint(nnz),
            (double)jint(nnz) / (double)(n_cells * n_genes), jint(total));
-    Json *dense = eval(bl, "row(to_dense(counts), 0)");
+    Json *matrix = call_on(bl, "to_dense", counts, "");
+    Json *dense = call_on(bl, "row", matrix, ", 0");
     printf("dense %s [", cell_names[0]);
     for (size_t j = 0; j < jlen(dense); j++) printf(j ? ", %lld" : "%lld", jint(jat(dense, j)));
     printf("]\n");
 
     /* Per-cell and per-gene QC on all cells. cell_qc and gene_qc give one row
      * per cell / gene, in matrix order; sparse_col_sums gives each gene's total. */
-    Json *cqc = eval(bl, "cell_qc(counts, genes, \"MT-\")");
+    Json *cqc = call_on(bl, "cell_qc", counts, qc_options.data);
     printf("cell qc: cell total genes pct_mt\n");
     int *keep_cells = malloc(n_cells * sizeof *keep_cells), *removed_cells = malloc(n_cells * sizeof *removed_cells);
     size_t n_keep = 0, n_removed = 0;
     for (size_t i = 0; i < jlen(cqc); i++) {
         int cell = (int)jint(jcell(cqc, i, "cell_idx"));
-        double counts = jnum(jcell(cqc, i, "total_counts")), mito = jnum(jcell(cqc, i, "pct_mito"));
-        printf("%s %lld %lld %.4f\n", cell_names[cell], (long long)counts, jint(jcell(cqc, i, "n_genes")), mito);
+        double depth = jnum(jcell(cqc, i, "total_counts")), mito = jnum(jcell(cqc, i, "pct_mito"));
+        printf("%s %lld %lld %.4f\n", cell_names[cell], (long long)depth, jint(jcell(cqc, i, "n_genes")), mito);
         /* Filtering, in C: cells first. */
-        if (counts >= 100 && mito < 15) keep_cells[n_keep++] = cell;
+        if (depth >= 100 && mito < 15) keep_cells[n_keep++] = cell;
         else removed_cells[n_removed++] = cell;
     }
-    Json *gqc = eval(bl, "gene_qc(counts, genes)");
-    Json *gene_totals = eval(bl, "sparse_col_sums(counts)");
+    Text gene_names = {0};
+    text_printf(&gene_names, ", %s", names.data);
+    Json *gqc = call_on(bl, "gene_qc", counts, gene_names.data);
+    Json *gene_totals = call_on(bl, "sparse_col_sums", counts, "");
     printf("gene qc: gene total cells mean pct_dropout\n");
     for (size_t i = 0; i < jlen(gqc); i++) {
         long long j = jint(jcell(gqc, i, "gene_idx"));
@@ -115,27 +121,25 @@ int main(void) {
     }
 
     /* Then genes counted in the kept cells. */
-    set_ints("keep_cells", keep_cells, n_keep);
-    json_free(eval(bl, "let by_cell = select_rows(counts, keep_cells)"));
-    Json *kept_qc = eval(bl, "gene_qc(by_cell)");
+    Json *by_cell = choose("select_rows", counts, keep_cells, n_keep);
+    Json *kept_qc = call_on(bl, "gene_qc", by_cell, "");
     int *keep_genes = malloc(n_genes * sizeof *keep_genes), *removed_genes = malloc(n_genes * sizeof *removed_genes);
     size_t n_keep_genes = 0, n_removed_genes = 0;
     for (size_t i = 0; i < jlen(kept_qc); i++)
         if (jint(jcell(kept_qc, i, "n_cells")) >= 3) keep_genes[n_keep_genes++] = (int)jint(jcell(kept_qc, i, "gene_idx"));
     for (size_t j = 0; j < n_genes; j++)
         if (!contains(keep_genes, n_keep_genes, (int)j)) removed_genes[n_removed_genes++] = (int)j;
-    set_ints("keep_genes", keep_genes, n_keep_genes);
-    json_free(eval(bl, "let kept = select_cols(by_cell, keep_genes)"));
+    Json *kept = choose("select_cols", by_cell, keep_genes, n_keep_genes);
     printf("filter cells kept %zu of %zu removed ", n_keep, n_cells);
     print_names(cell_names, removed_cells, n_removed);
     printf("\nfilter genes kept %zu of %zu removed ", n_keep_genes, n_genes);
     print_names(genes, removed_genes, n_removed_genes);
-    Json *kept_nnz = eval(bl, "nnz(kept)");
+    Json *kept_nnz = call_on(bl, "nnz", kept, "");
     printf("\nfiltered nonzero %lld\n", jint(kept_nnz));
 
     /* normalize_total to 10,000 per cell, then natural log1p. */
-    json_free(eval(bl, "let normed = normalize_total(kept, 10000.0)"));
-    Json *sums = eval(bl, "sparse_row_sums(normed)");
+    Json *normed = call_on(bl, "normalize_total", kept, ", 10000.0");
+    Json *sums = call_on(bl, "sparse_row_sums", normed, "");
     double lo = jnum(jat(sums, 0)), hi = lo;
     for (size_t i = 1; i < jlen(sums); i++) {
         double s = jnum(jat(sums, i));
@@ -143,14 +147,15 @@ int main(void) {
         if (s > hi) hi = s;
     }
     printf("normalized row sums min %.4f max %.4f\n", lo, hi);
-    Json *log_sums = eval(bl, "sparse_col_sums(log1p_transform(normed))");
+    Json *logged = call_on(bl, "log1p_transform", normed, "");
+    Json *log_sums = call_on(bl, "sparse_col_sums", logged, "");
     printf("log1p mean per gene\n");
     for (size_t j = 0; j < n_keep_genes; j++)
         printf("%s %.4f\n", genes[keep_genes[j]], jnum(jat(log_sums, j)) / (double)n_keep);
 
     /* Highly variable genes, Seurat's vst on the filtered raw counts. The
      * selected set is printed sorted by name. */
-    Json *hvg = eval(bl, "highly_variable_genes(kept, 10, \"vst\")");
+    Json *hvg = call_on(bl, "highly_variable_genes", kept, ", 10, \"vst\"");
     const char *hvg_names[64];
     size_t n_hvg = jlen(hvg) < 64 ? jlen(hvg) : 64;
     for (size_t i = 0; i < n_hvg; i++) hvg_names[i] = genes[keep_genes[jint(jat(hvg, i))]];
@@ -162,8 +167,8 @@ int main(void) {
     /* Pseudobulk: summed raw counts per group and sample. pseudobulk_aggregate
      * returns genes x groups, columns named group__sample in sorted order. */
     Text groups = {0}, samples = {0};
-    text_printf(&groups, "[");
-    text_printf(&samples, "[");
+    text_printf(&groups, ", [");
+    text_printf(&samples, ", [");
     for (size_t i = 0; i < n_keep; i++) {
         if (i) {
             text_printf(&groups, ",");
@@ -174,9 +179,8 @@ int main(void) {
     }
     text_printf(&groups, "]");
     text_printf(&samples, "]");
-    set(bl, "groups", groups.data);
-    set(bl, "samples", samples.data);
-    Json *pb = eval(bl, "pseudobulk_aggregate(kept, groups, samples)");
+    text_printf(&groups, "%s", samples.data);
+    Json *pb = call_on(bl, "pseudobulk_aggregate", kept, groups.data);
     const Json *labels = jget(jget(pb, "$table"), "columns");
     printf("pseudobulk gene");
     for (size_t c = 0; c < jlen(labels); c++) {
@@ -197,7 +201,8 @@ int main(void) {
         printf("\n");
     }
 
-    Json *all[] = {cells, table, nnz, total, dense, cqc, gqc, gene_totals, kept_qc, kept_nnz, sums, log_sums, hvg, pb};
+    Json *all[] = {cells, table,   counts,  nnz,      cell_totals, total, matrix, dense,    cqc, gqc, gene_totals,
+                   by_cell, kept_qc, kept, kept_nnz, normed,      sums,  logged, log_sums, hvg, pb};
     for (size_t i = 0; i < sizeof all / sizeof *all; i++) json_free(all[i]);
     free(gene_text);
     free(cell_names);
@@ -207,6 +212,8 @@ int main(void) {
     free(removed_genes);
     free(entries.data);
     free(names.data);
+    free(qc_options.data);
+    free(gene_names.data);
     free(groups.data);
     free(samples.data);
     free(path.data);

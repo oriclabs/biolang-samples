@@ -2,54 +2,51 @@
 // fastq() returns a lazy stream; each step pulls only the records it needs.
 // Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
 // Means over many reads are means of the per-read values.
+// The single pass at the end can be faster in BioLang code: see "SDK methods
+// or BioLang code?" in the README, and core/biolang_code.
 //
-// A stream has no Dart form (it would come out as an Opaque, which cannot
-// be sent back), so it lives in the session and the steps over it are
-// BioLang code; Dart gets the plain results.
+// The stream stays in the session: Dart gets an Opaque, a handle to it, and
+// pulls records with streamTake, which gives a list of maps.
 
 import 'package:biolang_samples/samples.dart';
 
+/// The mean Phred score of a read's quality string.
+double meanPhred(String quality) => quality.codeUnits.fold(0, (sum, c) => sum + c - 33) / quality.length;
+
 void main() {
   final bl = openSession();
-  bl['path'] = repo('data/many_reads.fastq');
+  final path = repo('data/many_reads.fastq');
+  List<Object?> ids(List<Object?> records) => [for (final r in records) (r as Map)['id']];
 
   // Take a few records; the stream remembers where it stopped.
-  bl.eval('let reads = fastq(path)');
-  print('first 3 ${bl.eval('stream_take(reads, 3) |> map(|r| r.id)')}');
-  print('next 2 ${bl.eval('stream_take(reads, 2) |> map(|r| r.id)')}');
+  final reads = bl.fastq(path);
+  print('first 3 ${ids(bl.streamTake(reads, 3))}');
+  print('next 2 ${ids(bl.streamTake(reads, 2))}');
 
   // The last two reads: skip past the rest without keeping them.
-  print('last 2 ${bl.eval('fastq(path) |> stream_skip(19998) |> stream_take(2) |> map(|r| r.id)')}');
+  print('last 2 ${ids(bl.streamTake(bl.streamSkip(bl.fastq(path), 19998), 2))}');
 
-  // Batches of 5000 reads, one batch in memory at a time.
-  final batches = bl.eval('''
-    stream_batch(fastq(path), 5000, |batch| {
-        reads: len(batch),
-        quality: batch |> map(|r| mean_phred(r.quality)) |> mean(),
-        gc: batch |> map(|r| gc_content(r.seq)) |> mean()
-    })''') as List;
-  for (var i = 0; i < batches.length; i++) {
-    final b = batches[i] as Map;
-    print('batch ${i + 1} reads ${b['reads']} mean_quality ${fixed(b['quality'])} mean_gc ${fixed(b['gc'])}');
+  // One pass over the whole file in batches of 5000 reads, one batch in memory
+  // at a time. qc_report() takes a whole batch in one call; the running totals,
+  // and the mean Phred score of each read (a character's code less 33), are
+  // worked out here.
+  final stream = bl.fastq(path);
+  var number = 0, count = 0, bases = 0, good = 0;
+  var quality = 0.0, gc = 0.0;
+  for (var batch = bl.streamTake(stream, 5000); batch.isNotEmpty; batch = bl.streamTake(stream, 5000)) {
+    final qc = bl.qcReport(batch);
+    final meanQuality = qc['mean_quality'] as double, meanGc = qc['gc_mean'] as double;
+    number++;
+    print('batch $number reads ${batch.length} mean_quality ${fixed(meanQuality)} mean_gc ${fixed(meanGc)}');
+    count += batch.length;
+    bases += qc['total_bases'] as int;
+    quality += meanQuality * batch.length;
+    gc += meanGc * batch.length;
+    good += batch.where((r) => meanPhred((r as Map)['quality'] as String) >= 32.0).length;
   }
-
-  // One pass over the whole file, keeping running totals only.
-  final totals = bl.eval('''
-    fastq(path) |> reduce({reads: 0, bases: 0, quality: 0.0, gc: 0.0, good: 0}, |t, r| {
-        let q = mean_phred(r.quality)
-        {
-            reads: t.reads + 1,
-            bases: t.bases + r.length,
-            quality: t.quality + q,
-            gc: t.gc + gc_content(r.seq),
-            good: t.good + if q >= 32.0 { 1 } else { 0 }
-        }
-    })''') as Map<String, Object?>;
-  final reads = totals['reads'] as int;
-  print('total reads $reads bases ${totals['bases']}');
-  print('mean_quality ${fixed((totals['quality'] as double) / reads)} '
-      'mean_gc ${fixed((totals['gc'] as double) / reads)}');
-  print('reads with mean quality >= 32: ${totals['good']}');
+  print('total reads $count bases $bases');
+  print('mean_quality ${fixed(quality / count)} mean_gc ${fixed(gc / count)}');
+  print('reads with mean quality >= 32: $good');
 
   bl.close();
 }

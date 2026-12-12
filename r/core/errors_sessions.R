@@ -1,5 +1,6 @@
 # BioLang errors as R conditions, variables that stay in a session, and
 # functions loaded from a .bl file into a session and called from R.
+# core/biolang_code shows how to send data to BioLang code and get it back.
 suppressPackageStartupMessages(library(biolang))
 
 show <- function(x) paste0("[", paste(x, collapse = ", "), "]")

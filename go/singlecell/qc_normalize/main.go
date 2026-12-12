@@ -2,10 +2,10 @@
 // count matrix: per-cell and per-gene QC metrics, filtering, normalize_total
 // + log1p, highly variable genes (Seurat's vst) and a pseudobulk by group and
 // sample. The non-zero (cell, gene, count) entries become a sparse matrix,
-// cells x genes. A sparse matrix has no wire form (it would come out as a
-// biolang.Opaque), so it stays in the session and the steps that take it run
-// there with Eval; what they return (lists, QC tables, the pseudobulk table)
-// comes out to Go, where the filters and the printing are done.
+// cells x genes. It stays in the session: Go gets a handle to it (a
+// biolang.Opaque), which goes back to each step as it is. The lists and
+// tables those steps return are Go values, and the filters and the printing
+// are Go code.
 //
 // Filters: cells with total counts >= 100 and percent mitochondrial < 15
 // (both from the QC on all cells), then genes detected in >= 3 of the kept
@@ -14,23 +14,15 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"slices"
 	"strings"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
-	biolang "github.com/oriclabs/biolang/sdk/go"
 )
 
 func main() {
 	_, s := sample.Open()
 	defer s.Close()
-	eval := func(code string) any { return sample.Must(s.Eval(code)) }
-	set := func(name string, value any) {
-		if err := s.Set(name, value); err != nil {
-			log.Fatal(err)
-		}
-	}
 
 	genes := strs(sample.Must(s.ReadLines(sample.Path("data", "sc_genes.txt"))))
 	cells := sample.Must(s.ReadTsv(sample.Path("data", "sc_cells.tsv"))).Records()
@@ -47,30 +39,26 @@ func main() {
 		})
 	}
 	nCells, nGenes := len(cellNames), len(genes)
-	set("entries", entries)
-	set("genes", genes)
-	set("n_cells", nCells)
-	set("n_genes", nGenes)
-	eval("let counts = sparse_matrix(n_cells, n_genes, entries)")
+	counts := sample.Must(s.SparseMatrix(nCells, nGenes, entries))
 
 	// The sparse matrix itself.
-	nonzero := eval("nnz(counts)").(int64)
-	total := sample.Must(s.Sum(eval("sparse_row_sums(counts)"))).(float64)
+	nonzero := sample.Must(s.Nnz(counts))
+	total := sample.Must(s.Sum(sample.Must(s.SparseRowSums(counts)))).(float64)
 	fmt.Printf("cells %d genes %d nonzero %d density %s total %d\n", nCells, nGenes, nonzero,
 		sample.Fixed(float64(nonzero)/float64(nCells*nGenes), 4), int64(total))
-	firstRow := floats(sample.Must(s.Row(eval("to_dense(counts)"), 0)))
+	firstRow := floats(sample.Must(s.Row(sample.Must(s.ToDense(counts)), 0)))
 	fmt.Printf("dense %s %s\n", cellNames[0], sample.List(ints(firstRow)))
 
 	// Per-cell and per-gene QC on all cells. cell_qc and gene_qc give one row
 	// per cell / gene, in matrix order; sparse_col_sums gives each gene's total.
-	cqc := eval(`cell_qc(counts, genes, "MT-")`).(biolang.Table).Records()
+	cqc := sample.Must(s.CellQc(counts, genes, "MT-")).Records()
 	fmt.Println("cell qc: cell total genes pct_mt")
 	for _, r := range cqc {
 		fmt.Printf("%s %d %d %s\n", cellNames[r["cell_idx"].(int64)], int64(r["total_counts"].(float64)), r["n_genes"],
 			sample.Fixed(r["pct_mito"].(float64), 4))
 	}
-	gqc := eval("gene_qc(counts, genes)").(biolang.Table).Records()
-	geneTotals := floats(eval("sparse_col_sums(counts)"))
+	gqc := sample.Must(s.GeneQc(counts, genes)).Records()
+	geneTotals := floats(sample.Must(s.SparseColSums(counts)))
 	fmt.Println("gene qc: gene total cells mean pct_dropout")
 	for _, r := range gqc {
 		j := r["gene_idx"].(int64)
@@ -85,25 +73,25 @@ func main() {
 			keepCells = append(keepCells, r["cell_idx"].(int64))
 		}
 	}
-	set("keep_cells", keepCells)
-	for _, r := range eval("let by_cell = select_rows(counts, keep_cells)\ngene_qc(by_cell)").(biolang.Table).Records() {
+	byCell := sample.Must(s.SelectRows(counts, keepCells))
+	for _, r := range sample.Must(s.GeneQc(byCell)).Records() {
 		if r["n_cells"].(int64) >= 3 {
 			keepGenes = append(keepGenes, r["gene_idx"].(int64))
 		}
 	}
-	set("keep_genes", keepGenes)
-	eval("let kept = select_cols(by_cell, keep_genes)")
+	kept := sample.Must(s.SelectCols(byCell, keepGenes))
 	keptCells := pick(cellNames, keepCells)
 	keptGenes := pick(genes, keepGenes)
 	fmt.Printf("filter cells kept %d of %d removed %s\n", len(keepCells), nCells, sample.List(without(cellNames, keptCells)))
 	fmt.Printf("filter genes kept %d of %d removed %s\n", len(keepGenes), nGenes, sample.List(without(genes, keptGenes)))
-	fmt.Printf("filtered nonzero %v\n", eval("nnz(kept)"))
+	fmt.Printf("filtered nonzero %v\n", sample.Must(s.Nnz(kept)))
 
 	// normalize_total to 10,000 per cell, then natural log1p.
-	sums := eval("let normed = normalize_total(kept, 10000.0)\nsparse_row_sums(normed)")
+	normed := sample.Must(s.NormalizeTotal(kept, 10000.0))
+	sums := sample.Must(s.SparseRowSums(normed))
 	fmt.Printf("normalized row sums min %s max %s\n", sample.Fixed(sample.Must(s.Min(sums)).(float64), 4),
 		sample.Fixed(sample.Must(s.Max(sums)).(float64), 4))
-	logSums := floats(eval("sparse_col_sums(log1p_transform(normed))"))
+	logSums := floats(sample.Must(s.SparseColSums(sample.Must(s.Log1pTransform(normed)))))
 	fmt.Println("log1p mean per gene")
 	for j, gene := range keptGenes {
 		fmt.Printf("%s %s\n", gene, sample.Fixed(logSums[j]/float64(len(keptCells)), 4))
@@ -112,7 +100,7 @@ func main() {
 	// Highly variable genes, Seurat's vst on the filtered raw counts. The
 	// selected set is printed sorted by name.
 	var hvg []string
-	for _, j := range eval(`highly_variable_genes(kept, 10, "vst")`).([]any) {
+	for _, j := range sample.Must(s.HighlyVariableGenes(kept, 10, "vst")) {
 		hvg = append(hvg, keptGenes[j.(int64)])
 	}
 	fmt.Printf("hvg top 10 %s\n", sample.List(strs(sample.Must(s.Sort(hvg)))))
@@ -124,16 +112,14 @@ func main() {
 		groups = append(groups, cells[i]["group"].(string))
 		samples = append(samples, cells[i]["sample"].(string))
 	}
-	set("groups", groups)
-	set("samples", samples)
-	pb := eval("pseudobulk_aggregate(kept, groups, samples)")
+	pb := sample.Must(s.PseudobulkAggregate(kept, groups, samples))
 	labels := strs(sample.Must(s.Colnames(pb)))
 	shown := make([]string, len(labels))
 	for i, l := range labels {
 		shown[i] = strings.ReplaceAll(l, "__", "/")
 	}
 	fmt.Println("pseudobulk gene " + strings.Join(shown, " "))
-	for j, r := range pb.(biolang.Table).Records() {
+	for j, r := range pb.Records() {
 		values := make([]string, len(labels))
 		for i, l := range labels {
 			values[i] = fmt.Sprint(int64(r[l].(float64)))

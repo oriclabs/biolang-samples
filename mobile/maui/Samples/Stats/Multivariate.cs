@@ -70,18 +70,14 @@ public static class Multivariate
         printed.WriteLine($"kmeans within_ss {Fixed((double)km["inertia"]!, 4)}");
 
         // A 3x4 sparse matrix from (row, col, value) entries, counted from 0.
-        // The sparse matrix itself has no wire form, so it stays in the session.
+        // The sparse matrix stays in the session; .NET gets a handle to it.
         var entries = new JsonArray(
             Entry(0, 1, 5.0), Entry(1, 0, 1.5), Entry(2, 0, 4.0), Entry(2, 3, 2.0));
-        bl.Set("entries", entries).ValueOrThrow();
-        var sparse = bl.Eval("""
-            let s = sparse_matrix(3, 4, entries)
-            {nnz: nnz(s), row_sums: sparse_row_sums(s), col_sums: sparse_col_sums(s), dense: to_dense(s)}
-            """).ValueOrThrow()!;
-        var rowSums = sparse["row_sums"]!.AsArray().Select(v => (double)v!);
-        var colSums = sparse["col_sums"]!.AsArray().Select(v => (double)v!);
-        printed.WriteLine($"sparse nnz {sparse["nnz"]} row_sums {Row(rowSums)} col_sums {Row(colSums)}");
-        PrintMatrix("sparse as dense", sparse["dense"]);
+        var sparse = bl.SparseMatrix(3, 4, entries);
+        var rowSums = bl.SparseRowSums(sparse).Select(v => (double)v!);
+        var colSums = bl.SparseColSums(sparse).Select(v => (double)v!);
+        printed.WriteLine($"sparse nnz {bl.Nnz(sparse)} row_sums {Row(rowSums)} col_sums {Row(colSums)}");
+        PrintMatrix("sparse as dense", bl.ToDense(sparse));
         return printed.ToString();
     }
 

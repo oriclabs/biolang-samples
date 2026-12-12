@@ -10,10 +10,10 @@
 // is a single-base change counts once, so the A>C,G site adds one
 // transversion and one transition. QUAL "." means the caller gave none.
 //
-// read_vcf returns Variant values, which stay in the engine: JavaScript gets
-// an array with a handle to each. Handles are passed back to builtins as they
-// are, so the array's own filter() works with a builtin method as the test.
-// Lambdas over variants can also run as BioLang code with evalValue.
+// read_vcf returns a list of Variants, each a handle: they go back to
+// builtins as they are, and to_table() gives their rows.
+// INFO is text there, which parse_vcf_info() reads. variant() makes a handle
+// to one Variant, here one for each ALT allele, for the builtins that take one.
 
 import { BioLang } from '@biolang/react-native';
 import { fixed, repo } from '../support';
@@ -26,38 +26,38 @@ export async function run() {
   const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
   const calls = bl.readVcf(repo("data/sample_calls.vcf"));
-  print(`records: ${bl.len(calls)}`);
+  const rows = bl.toTable(calls).toRows().map((r) => ({
+    ...r,
+    info: bl.parseVcfInfo(r.info),
+    variants: r.alt.split(",").map((alt) => bl.variant(r.chrom, r.pos, r.ref, alt)),
+  }));
+  print(`records: ${rows.length}`);
   const filterCounts = bl.countBy(calls, "filter").sort(byKey).map((r) => `${r.key} ${r.count}`);
   print(`filter values: ${filterCounts.join(", ")}`);
 
-  bl.setValue("calls", calls);
-  print(`missing QUAL: ${bl.evalValue("calls |> filter(|v| v.qual == nil) |> len()")}`);
+  print(`missing QUAL: ${rows.filter((r) => r.qual === null).length}`);
 
-  const biallelic = bl.evalValue("calls |> filter(|v| !is_multiallelic(v))");
-  print(`snps: ${biallelic.filter((v) => bl.isSnp(v)).length}`);
-  print(`indels: ${biallelic.filter((v) => bl.isIndel(v)).length}`);
-  const multi = calls.filter((v) => bl.isMultiallelic(v));
-  print(`multi-allelic: ${bl.len(multi)}`);
-  // to_table gives plain rows, but with INFO as text; the parsed INFO record
-  // is read in BioLang.
-  bl.setValue("multi", multi);
-  const sites = bl.evalValue("multi |> map(|v| {chrom: v.chrom, pos: v.pos, ref: v.ref, alt: v.alt, af: v.info.AF})");
-  for (const v of sites) {
-    print(`${v.chrom}:${v.pos} ${v.ref}>${v.alt} AF=[${v.af.map((x) => fixed(x, 2)).join(", ")}]`);
+  const biallelic = rows.filter((r) => r.variants.length === 1);
+  print(`snps: ${biallelic.filter((r) => bl.isSnp(r.variants[0])).length}`);
+  print(`indels: ${biallelic.filter((r) => bl.isIndel(r.variants[0])).length}`);
+  const multi = rows.filter((r) => r.variants.length > 1);
+  print(`multi-allelic: ${multi.length}`);
+  for (const r of multi) {
+    print(`${r.chrom}:${r.pos} ${r.ref}>${r.alt} AF=[${r.info.AF.map((x) => fixed(x, 2)).join(", ")}]`);
   }
 
-  const kept = bl.evalValue("calls |> filter(|v| v.qual >= 30 && v.info.DP >= 10)");
-  print(`QUAL >= 30 and DP >= 10: ${bl.len(kept)}`);
-  const keptRows = bl.toTable(kept).toRows();
-  print(`kept: ${keptRows.map((v) => `${v.chrom}:${v.pos}`).join(" ")}`);
-  const perChrom = bl.countBy(kept, "chrom").sort(byKey).map((r) => `${r.key} ${r.count}`);
+  // A missing QUAL is null, which the QUAL filter leaves out.
+  const kept = rows.filter((r) => r.qual !== null && r.qual >= 30 && r.info.DP >= 10);
+  print(`QUAL >= 30 and DP >= 10: ${kept.length}`);
+  print(`kept: ${kept.map((r) => `${r.chrom}:${r.pos}`).join(" ")}`);
+  const perChrom = bl.countBy(bl.table(kept.map((r) => ({ chrom: r.chrom }))), "chrom").sort(byKey).map((r) => `${r.key} ${r.count}`);
   print(`kept per chromosome: ${perChrom.join(", ")}`);
 
   // variant_stats takes a table of the calls.
-  const stats = bl.variantStats(bl.toTable(kept));
+  const stats = bl.variantStats(bl.toTable(kept.flatMap((r) => r.variants)));
   print(`kept transitions: ${stats.transitions}`);
   print(`kept transversions: ${stats.transversions}`);
-  print(`kept ti/tv: ${fixed(bl.tstvRatio(kept), 4)}`);
+  print(`kept ti/tv: ${fixed(bl.tstvRatio(kept.flatMap((r) => r.variants)), 4)}`);
   print(`all records ti/tv: ${fixed(bl.tstvRatio(calls), 4)}`);
 
   bl.dispose();

@@ -8,7 +8,6 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"math"
 	"slices"
 	"sort"
@@ -132,19 +131,15 @@ func main() {
 	fmt.Printf("kmeans within_ss %s\n", sample.Fixed(km["inertia"].(float64), 4))
 
 	// A 3x4 sparse matrix from (row, col, value) entries, counted from 0.
-	// The sparse matrix itself has no wire form, so it stays in the session.
+	// The sparse matrix stays in the session; Go gets a handle to it.
 	entries := []map[string]any{
 		{"row": 0, "col": 1, "val": 5.0},
 		{"row": 1, "col": 0, "val": 1.5},
 		{"row": 2, "col": 0, "val": 4.0},
 		{"row": 2, "col": 3, "val": 2.0},
 	}
-	if err := s.Set("entries", entries); err != nil {
-		log.Fatal(err)
-	}
-	sparse := sample.Must(s.Eval(`
-		let s = sparse_matrix(3, 4, entries)
-		{nnz: nnz(s), row_sums: sparse_row_sums(s), col_sums: sparse_col_sums(s), dense: to_dense(s)}`)).(map[string]any)
-	fmt.Printf("sparse nnz %v row_sums %s col_sums %s\n", sparse["nnz"], row(floats(sparse["row_sums"])), row(floats(sparse["col_sums"])))
-	printMatrix("sparse as dense", sparse["dense"])
+	sparse := sample.Must(s.SparseMatrix(3, 4, entries))
+	fmt.Printf("sparse nnz %d row_sums %s col_sums %s\n", sample.Must(s.Nnz(sparse)),
+		row(floats(sample.Must(s.SparseRowSums(sparse)))), row(floats(sample.Must(s.SparseColSums(sparse)))))
+	printMatrix("sparse as dense", sample.Must(s.ToDense(sparse)))
 }

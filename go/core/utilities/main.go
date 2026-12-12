@@ -1,13 +1,12 @@
 // The small builtins with the Go SDK, one or two lines each: strings,
 // regular expressions, hashes, base64, dates, JSON, records, type checks,
 // maths, lists, sets, genomic coordinate systems and ICD-10 codes.
-// Each is a method of *Session; the few that take a lambda (map, filter,
-// reduce, sort_by) run as BioLang code with Eval. Dates are fixed.
+// Each is a method of *Session. Dates are fixed.
 package main
 
 import (
 	"fmt"
-	"log"
+	"slices"
 
 	"github.com/oriclabs/biolang-samples/go/internal/sample"
 	biolang "github.com/oriclabs/biolang/sdk/go"
@@ -52,7 +51,6 @@ func main() {
 	defer s.Close()
 	m := func(v any, err error) any { return sample.Must(v, err) }
 	f := func(v any, err error) string { return sample.Fixed(sample.Must(v, err).(float64), 4) }
-	eval := func(code string) any { return sample.Must(s.Eval(code)) }
 
 	// Strings
 	fmt.Printf("upper %v\n", m(s.Upper(m(s.Trim("  brca1 exon 11  ")))))
@@ -108,18 +106,25 @@ func main() {
 	fmt.Printf("math round %s %s %s\n", sample.Fixed(m(s.Round(3.14159, 2)).(float64), 2),
 		sample.Fixed(m(s.Round(-2.71828, 1)).(float64), 1), sample.Fixed(m(s.Round(1234.5678, 2)).(float64), 2))
 
-	// Lists and higher-order functions
-	if err := s.Set("xs", []int{5, 3, 8, 1, 9, 2}); err != nil {
-		log.Fatal(err)
+	// Lists. map, filter, reduce and sort_by take a BioLang function, which a
+	// Go function is not, so those four are plain Go here.
+	xs := []int{5, 3, 8, 1, 9, 2}
+	var doubled, odd []int
+	total := 0
+	for _, x := range xs {
+		doubled = append(doubled, x*2)
+		if x%2 == 1 {
+			odd = append(odd, x)
+		}
+		total += x
 	}
-	fmt.Printf("list map %s filter %s reduce %v\n", show(eval("xs |> map(|x| x * 2)")), show(eval("xs |> filter(|x| x % 2 == 1)")), eval("xs |> reduce(0, |a, b| a + b)"))
+	fmt.Printf("list map %s filter %s reduce %v\n", sample.List(doubled), sample.List(odd), total)
 	letters := []string{"a", "b", "c"}
 	fmt.Printf("list zip %s enumerate %s\n", show(m(s.Zip(letters, []int{1, 2, 3}))), show(m(s.Enumerate(letters))))
 	fmt.Printf("list flatten %s unique %s\n", show(m(s.Flatten([][]int{{1, 2}, {3}, {}, {4, 5}}))), show(m(s.Unique([]int{3, 1, 3, 2, 1}))))
-	if err := s.Set("fruit", []string{"kiwi", "fig", "banana"}); err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("list sort %s sort_by length %s\n", show(m(s.Sort(eval("xs")))), show(eval("fruit |> sort_by(|s| len(s))")))
+	fruit := []string{"kiwi", "fig", "banana"}
+	slices.SortStableFunc(fruit, func(a, b string) int { return len(a) - len(b) })
+	fmt.Printf("list sort %s sort_by length %s\n", show(m(s.Sort(xs))), sample.List(fruit))
 
 	// Sets, printed sorted: a set has no order. collect() makes a set a list.
 	a := m(s.SetBuiltin([]string{"TP53", "BRCA1", "EGFR"}))

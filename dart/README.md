@@ -5,10 +5,10 @@ the BioLang engine's C library, bundled with the program by the package's
 build hook and called through `dart:ffi`. The data starts as Dart lists,
 maps, strings and the package's value classes (`Dna`, `Protein`, `BlTable`,
 `Matrix`); builtins are called on it as methods of a `Session`
-(`session.gcContent(const Dna('ATGC'))`, returning `Object?`), and code that
-is naturally BioLang (a pipeline with lambdas such as `filter(|r| ...)`, a
-`fn` definition) runs with `session.eval(...)` on variables set with
-`session['name'] = value`. Every program prints `expected/<area>/<sample>.txt`.
+(`session.gcContent(const Dna('ATGC'))`, returning `Object?`). BioLang code
+can be run too, with `session.eval(...)`: see
+[SDK methods or BioLang code?](../README.md#sdk-methods-or-biolang-code).
+Every program prints `expected/<area>/<sample>.txt`.
 
 The folder is one package (`biolang_samples`); each sample is a program in
 `bin/<area>/<sample>.dart`. `lib/samples.dart` opens a session, finds the
@@ -59,36 +59,37 @@ that starts at once, with the library next to it.
 | Sample | File | What it shows |
 |---|---|---|
 | sequences/basics | `bin/sequences/basics.dart` | `Dna` values, validation (a `BioLangException` from `dna()`), base counts, GC content, complements, transcription, translation |
-| sequences/translation | `bin/sequences/translation.dart` | translation to the first stop and, codon by codon in Dart, through stops; six frames; codon usage; a TTG start |
+| sequences/translation | `bin/sequences/translation.dart` | translation to the first stop codon and, with `to_stop` off, through stops; six frames; codon usage; a TTG start |
 | sequences/kmers_motifs | `bin/sequences/kmers_motifs.dart` | k-mer and canonical k-mer counts ranked in Dart, motif positions, restriction sites, ORFs on both strands as Dart records |
 | sequences/protein | `bin/sequences/protein.dart` | `Protein` values, composition, integer peptide masses, linear and cyclic spectra |
 | sequences/alignment | `bin/sequences/alignment.dart` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
 | formats/fasta | `bin/formats/fasta.dart` | `read_fasta` as a `BlTable`, per-record GC, N50, filtering in Dart, records written with `write_fasta` and read back |
 | formats/fastq | `bin/formats/fastq.dart` | Phred decoding, mean quality, 3' trimming, a quality filter, `fastq_stats` of FASTQ text read by Dart |
-| formats/vcf | `bin/formats/vcf.dart` | Variant values kept in the session, lambdas in `eval`, `to_table()` out to Dart and into `variant_stats`, Ti/Tv |
+| formats/vcf | `bin/formats/vcf.dart` | Variant values as `Opaque` handles: their fields read in Dart, the handles sent back to `is_snp`, `to_table` and `tstv_ratio` |
 | formats/intervals | `bin/formats/intervals.dart` | BED overlaps, merging, coverage, nearest feature, GFF genes as a BED `BlTable` built in Dart |
-| formats/sam | `bin/formats/sam.dart` | AlignedRead values kept in the session, flagstat, FLAG bits decoded in Dart, MAPQ filters |
+| formats/sam | `bin/formats/sam.dart` | AlignedRead values as `Opaque` handles, their fields read in Dart, flagstat, FLAG bits, MAPQ filters |
 | formats/genbank_alignments | `bin/formats/genbank_alignments.dart` | records and alignments as maps, each CDS translated, EMBL and Clustal written and read back |
 | formats/blast_protein | `bin/formats/blast_protein.dart` | BLAST XML as a `BlTable`, `proteinProperties`, `tm` with nearest-neighbour conditions |
-| tables/verbs | `bin/tables/verbs.dart` | `BlTable.fromRecords` through filter, mutate, group_by + summarize (in `eval`), arrange, sort_by, select |
+| tables/verbs | `bin/tables/verbs.dart` | `BlTable.fromRecords` through filter and mutate in Dart, and group_by, arrange and select |
 | tables/joins_pivot_missing | `bin/tables/joins_pivot_missing.dart` | joins, pivot_wider / pivot_longer, Dart `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `bin/stats/descriptive.dart` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `List<double>` |
 | stats/correlation_regression | `bin/stats/correlation_regression.dart` | Pearson (p-value from `pt`), Spearman, Kendall, simple regression, multiple regression on a `BlTable` |
 | stats/tests | `bin/stats/tests.dart` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions; options as maps |
 | stats/multivariate | `bin/stats/multivariate.dart` | `Matrix` both ways: transpose, product, inverse, solve; PCA, k-means, a sparse matrix kept in the session |
-| workflows/diff_expr | `bin/workflows/diff_expr.dart` | CPM computed in Dart, then a per-gene Welch test with Benjamini-Hochberg (`diffExpr`), ranked in Dart |
-| workflows/variant_annotation | `bin/workflows/variant_annotation.dart` | an interval tree, a BioLang `fn` called by name per variant, counts per gene in Dart |
+| workflows/diff_expr | `bin/workflows/diff_expr.dart` | CPM computed in Dart, then a per-gene Welch test with Benjamini-Hochberg, ranked in Dart |
+| workflows/variant_annotation | `bin/workflows/variant_annotation.dart` | an interval tree, a Variant handle per row sent back for its type and Ti/Tv, then released; counts per gene in Dart |
 | workflows/enrichment | `bin/workflows/enrichment.dart` | over-representation analysis of GMT gene sets against gene lists read by Dart (`enrich`) |
 | workflows/rnaseq_models | `bin/workflows/rnaseq_models.dart` | design matrix from a formula, `nbFit` and `nbTest`, `vst`, `geneLmFit` on log2 CPM made in Dart |
 | workflows/trees | `bin/workflows/trees.dart` | trees as tables of nodes: rooting, pruning, a `Matrix` of distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `bin/workflows/structures.dart` | a structure as a `BlTable` of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `bin/visualization/plots.dart` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dart/visualization/` |
+| core/biolang_code | `bin/core/biolang_code.dart` | `eval`, `session['x'] = ...` and `call`: Dart data in, results out, a BioLang function as a Dart function, a handle released, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `bin/core/errors_sessions.dart` | `BioLangException`, two sessions, functions from a .bl file called with `Session.call()` |
-| core/streams | `bin/core/streams.dart` | a lazy FASTQ stream kept in the session: take, skip, batches, running totals |
+| core/streams | `bin/core/streams.dart` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `bin/core/utilities.dart` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |
 | core/text_files | `bin/core/text_files.dart` | text read by Dart through lines, wc, grep, cut, uniq_count, paste; paths; a file written, appended to and read back |
 | core/provenance | `bin/core/provenance.dart` | with_provenance records as Dart maps passed back as parents, provenance chains, checkpoints |
-| singlecell/qc_normalize | `bin/singlecell/qc_normalize.dart` | a sparse count matrix kept in the session: cell and gene QC, filtering chosen in Dart, normalisation, HVGs, pseudobulk |
+| singlecell/qc_normalize | `bin/singlecell/qc_normalize.dart` | a sparse matrix handle, cell and gene QC tables, filtering in Dart, normalize_total + log1p, vst HVGs, pseudobulk |
 
 formats/fastq, formats/vcf, formats/sam, core/utilities and core/text_files
 print what BioLang itself prints, which differs from the references in one
@@ -105,11 +106,12 @@ implementations.
 - Going in, `4.0` stays a Float and `4` an Int; a `Map` with string keys is
   a record and a `Set` a set.
 - Values with no Dart form (streams, VCF variants, aligned reads, sparse
-  matrices, the result of `variant()`) come back as `Opaque` and cannot be
-  sent back. The samples keep them in the session and work on them with
-  `eval`, or turn them into a plain value with a builtin (`to_table()`).
-- A Dart function cannot be passed to BioLang; write the lambda in BioLang
-  and run it with `eval`, or define a `fn` and call it with `call`.
+  matrices) stay in the session and come out as an `Opaque`, a handle with
+  the value's `type`, `text` and, when it has them, `fields`. Pass it back as
+  an argument as it is. It lasts until the session closes or
+  `session.release(value)`; release them in a loop that makes many.
+- A Dart function cannot be passed to BioLang, so where a builtin takes a
+  function (`filter`, `mutate`, `map`...) the samples do that step in Dart.
 
 ## Before 1.9.0 is published / testing a local build
 

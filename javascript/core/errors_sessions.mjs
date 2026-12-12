@@ -1,6 +1,7 @@
 // BioLang errors as JavaScript exceptions, variables that stay inside one
 // session, and functions loaded from a .bl file into a session and called
-// with JavaScript values.
+// with JavaScript values. core/biolang_code shows how to send data to BioLang
+// code and get it back.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
