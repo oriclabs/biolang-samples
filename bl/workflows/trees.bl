@@ -1,0 +1,34 @@
+# Trees: root a primate tree on its outgroup, remove a species, measure distances
+# between species, then build a neighbour-joining tree from the cytochrome b
+# genes and compare its groups with those of the first tree.
+#
+# The branch lengths of data/primates.nwk are ages in millions of years. The
+# new root goes half way along the macaque's branch. Distances between the genes
+# are Kimura's (1980), and the Robinson-Foulds distance is the number of groups
+# that only one of the two trees has.
+
+let primates = read_text("data/primates.nwk") |> trim() |> nw_parse()
+println(f"tips {join(tree_leaves(primates), ", ")}")
+println(f"human to gibbon {patristic_distance(primates, "human", "gibbon"):.1f}")
+# tree_ladderize() puts the smaller branch first at each node.
+let rooted = tree_reroot(primates, "macaque") |> tree_ladderize()
+println(f"rooted on the macaque {to_newick(rooted)}")
+println(f"without the gibbon {tree_prune(rooted, "gibbon") |> to_newick()}")
+
+let genes = read_alignment("data/primate_cytb.fa")
+println(f"genes {genes.n_seqs} of {genes.length} bases")
+let distances = distance_matrix(genes, {model: "k80"})
+for i in 1..genes.n_seqs {
+    println(f"human to {genes.names[i]} {matrix_at(distances, 0, i):.4f}")
+}
+let joined = neighbor_joining(distances)
+println(f"neighbour joining {tree_reroot(joined, "macaque") |> tree_ladderize() |> to_newick()}")
+
+let trees = [
+    {name: "the primate tree", tree: primates},
+    {name: "human beside gorilla", tree: "(((human,gorilla),chimpanzee),orangutan,(gibbon,macaque));"}
+]
+for t in trees {
+    let rf = robinson_foulds(joined, t.tree)
+    println(f"groups shared with {t.name} {rf.shared} Robinson-Foulds {rf.distance}")
+}

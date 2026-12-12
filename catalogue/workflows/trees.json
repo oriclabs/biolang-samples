@@ -1,0 +1,35 @@
+{
+  "title": "Phylogenetic trees: rooting on an outgroup, pruning, distances, neighbour joining and the Robinson-Foulds distance",
+  "builtins": [
+    "read_text",
+    "nw_parse",
+    "tree_leaves",
+    "patristic_distance",
+    "tree_reroot",
+    "tree_prune",
+    "tree_ladderize",
+    "to_newick",
+    "read_alignment",
+    "distance_matrix",
+    "neighbor_joining",
+    "robinson_foulds",
+    "trim",
+    "join",
+    "println",
+    "matrix_at"
+  ],
+  "inputs": [
+    "data/primates.nwk",
+    "data/primate_cytb.fa"
+  ],
+  "notes": [
+    "data/primates.nwk is written by hand: the accepted tree of six primates, with rounded ages in millions of years as branch lengths, rooted at the human and chimpanzee's ancestor so that the sample has something to root. data/primate_cytb.fa holds their mitochondrial cytochrome b genes, 1140 bases each without gaps, written from RefSeq by data/fetch_primate_cytb.py; NCBI places no restrictions on RefSeq records.",
+    "Where the new root goes on the outgroup's branch is a choice. tree_reroot() puts it half way; ape's root(resolve.root = TRUE) and Biopython's root_with_outgroup() put it at one end, and both references move it half way.",
+    "The trees are printed as Newick with the smaller branch first at each node: tree_ladderize(), ape's ladderize(right = FALSE), Biopython's ladderize().",
+    "Distances between the genes are Kimura's two-parameter distances: distance_matrix(..., {model: \"k80\"}) and ape's dist.dna(model = \"K80\"). Biopython has no such model; its version writes the formula out and gives the matrix to its neighbour joining.",
+    "Biopython has no Robinson-Foulds distance either; its version compares the sets of tips on each side of the inner branches. ape's is dist.topo(method = \"PH85\").",
+    "distance_matrix() is not in the WebAssembly build, so the JavaScript version writes Kimura's formula out and gives the matrix to neighbor_joining()."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}
