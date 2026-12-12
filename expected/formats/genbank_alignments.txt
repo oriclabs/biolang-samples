@@ -1,0 +1,16 @@
+record U49845.1 5028 bases of Saccharomyces cerevisiae
+features CDS 3, gene 2, mRNA 3, source 1
+CDS TCP1-beta 1..206 + 206 bases 67 residues SSIYNGISTS as the file says: true
+CDS Axl2p 687..3158 + 2472 bases 823 residues MTQLQISLLL as the file says: true
+CDS Rev7p 3300..4037 - 738 bases 245 residues MNRWVEKWLR as the file says: true
+read back from EMBL: U49845.1 9 features
+same sequence and proteins: true
+alignment 5 sequences 46 columns
+X05193.1/1360-1404 45 bases
+M29290.1/257-302 46 bases
+X12750.1/269-313 45 bases
+AY312063.1/3963-4007 45 bases
+M22445.2/3960-4004 45 bases
+columns where every base is the same: 44
+base pairs in the consensus structure: 12
+read back from Clustal, the same: true
