@@ -3,6 +3,8 @@
 // gets a handle to it and pulls records with StreamTake. Each step reads only
 // the records it needs.
 // Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
+// The single pass at the end is about twice as fast in BioLang code: see
+// "SDK methods or BioLang code?" in the README, and core/biolang_code.
 using System.Text.Json.Nodes;
 using BioLang;
 using static BioLangSamples.Common;

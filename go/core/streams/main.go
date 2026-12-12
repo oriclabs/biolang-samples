@@ -3,6 +3,8 @@
 // gets a handle to it (a biolang.Opaque) and pulls records with StreamTake.
 // Each step reads only the records it needs.
 // Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
+// The single pass at the end can be faster in BioLang code: see "SDK methods
+// or BioLang code?" in the README, and core/biolang_code.
 package main
 
 import (

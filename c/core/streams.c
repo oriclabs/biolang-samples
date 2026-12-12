@@ -3,6 +3,8 @@
  * fastq() returns a lazy stream; each step pulls only the records it needs.
  * Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
  * Means over many reads are means of the per-read values.
+ * The single pass at the end can be faster in BioLang code: see "SDK methods
+ * or BioLang code?" in the README, and core/biolang_code.
  *
  * The stream stays in the session: C gets {"$handle": n, ...}, sends it back
  * as it is, and pulls records with stream_take.

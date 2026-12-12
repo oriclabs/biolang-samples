@@ -4,6 +4,8 @@
 # from it as a list of dicts. Each step pulls only the records it needs.
 # Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
 # Means over many reads are means of the per-read values.
+# The single pass at the end is about twice as fast in BioLang code: see
+# "SDK methods or BioLang code?" in the README, and core/biolang_code.
 
 from statistics import fmean
 

@@ -1,0 +1,26 @@
+# The BioLang side of the two jobs timed here.
+
+# Section 8 of core/biolang_code: reads per kb of the genes with count > 20,
+# averaged for each tissue.
+fn per_kb_by_tissue(genes) {
+    genes
+        |> filter(|g| g.count > 20)
+        |> mutate("per_kb", |g| g.count / g.length_kb)
+        |> group_by("tissue")
+        |> summarize(|tissue, rows| {tissue: tissue, genes: nrow(rows), mean_per_kb: mean(col(rows, "per_kb"))})
+        |> arrange("tissue")
+}
+
+# The single pass of core/streams: a record of figures for each batch of 5000.
+fn batch_figures(path) {
+    stream_batch(fastq(path), 5000, |batch| {
+        let quality = batch |> map(|r| mean_phred(r.quality))
+        {
+            reads: len(batch),
+            bases: batch |> map(|r| r.length) |> sum(),
+            quality: mean(quality),
+            gc: batch |> map(|r| gc_content(r.seq)) |> mean(),
+            good: quality |> filter(|q| q >= 32.0) |> len()
+        }
+    })
+}

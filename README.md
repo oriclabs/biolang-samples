@@ -142,8 +142,8 @@ The catalogue entry linked from each sample lists:
 The samples use each SDK's own methods (`session.GcContent(...)`,
 `bl.read_vcf(...)`), and plain code of the language around them. An SDK can
 also run BioLang code given as text. Use that when the methods cannot do the
-job, or when you have measured that it is faster: a step that works row by row
-inside the engine saves one call per row.
+job, or when you have measured that it is faster. The times below say when that
+is likely.
 
 [core/biolang_code](catalogue/core/biolang_code.json) shows how, in every
 language: run code, send data in and get it back, define a BioLang function
@@ -151,6 +151,49 @@ once and call it like any other, and do one table job both ways.
 [core/errors_sessions](catalogue/core/errors_sessions.json) shows errors, and
 names kept apart in sessions. `tools/check_sdk_only.py` fails if any other
 sample runs BioLang code without a listed reason.
+
+Both ways were timed for two jobs, in milliseconds. The table job is the last
+section of core/biolang_code: keep some rows, add a column, and take a mean for
+each of four groups.
+
+| table job | rows | SDK methods | BioLang code |
+|---|---:|---:|---:|
+| Python | 1,000 | 2.9 | 3.1 |
+| Python | 100,000 | 254 | 291 |
+| Python | 1,000,000 | 3012 | 3346 |
+| .NET | 1,000 | 4.8 | 3.2 |
+| .NET | 100,000 | 275 | 276 |
+| .NET | 1,000,000 | 2653 | 2946 |
+| Go | 1,000 | 4.1 | 3.1 |
+| Go | 100,000 | 360 | 303 |
+| Go | 1,000,000 | 3503 | 3093 |
+
+The stream job is the single pass of core/streams over 20,000 reads.
+
+| stream job | methods, a call for each figure of each read | methods, a call for each batch | BioLang code |
+|---|---:|---:|---:|
+| Python | 596 | 114 | 59 |
+| .NET | 725 | 144 | 62 |
+
+- For the table there is little between them, as most of the time goes into
+  sending the rows, which both do. At
+  1,000,000 rows the code was about 12% faster in Go, and about 11% slower in
+  Python and .NET.
+- For the stream, what costs is the number of calls. A method that takes a
+  whole batch (`qc_report`) is about five times as fast as a call for each
+  read. BioLang code is twice as fast again, because the reads never leave the
+  engine.
+
+So use methods, and give them whole tables and batches. Consider BioLang code
+where a loop would call the engine once per row, or where data that the engine
+reads from a file need not come out.
+
+Measured on 2026-12-13 with `stress/timings/`: medians of five runs (three for
+1,000,000 rows) after one that is not counted, and both ways checked to give the
+same answer. Machine: Dell XPS 8950, Intel Core i9-12900K, 32 GB, Windows 11
+x64. Build: the release build of BioLang 1.9.0 made by its "SDK builds" workflow
+on 2026-12-12 (commit 5e8f7812), before the release itself; Python 3.13,
+.NET 8, Go 1.27.
 
 ## Running
 
