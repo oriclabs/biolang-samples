@@ -20,6 +20,7 @@ public sealed class MainPage : ContentPage
     readonly VerticalStackLayout _checkLines = new() { Spacing = 2 };
     readonly VerticalStackLayout _list = new();
     bool _busy;
+    static bool _autoRunStarted;
 
     public MainPage()
     {
@@ -63,7 +64,11 @@ public sealed class MainPage : ContentPage
         foreach (var info in _samples.Samples) _list.Add(Row(info));
         _summary.Text = $"{_samples.Samples.Count} samples";
         _runAll.IsEnabled = true;
-        if (AutoRun.Requested) await AutoRunAll();
+        if (AutoRun.Requested && !_autoRunStarted)
+        {
+            _autoRunStarted = true;
+            await AutoRunAll();
+        }
     }
 
     View Row(SampleInfo info)
@@ -165,7 +170,9 @@ public sealed class MainPage : ContentPage
             {
                 // One sample's result stays on the screen, for a picture of it.
                 var page = new DetailPage(picture);
-                await Navigation.PushAsync(page, false);
+                // In the window there is now: Android may have replaced this page's.
+                var window = Application.Current?.Windows.LastOrDefault();
+                await (window?.Page?.Navigation ?? Navigation).PushAsync(page, false);
                 await page.Drawn;
                 ResultLog.Write("RESULT shown " + SampleList.Picture);
             }

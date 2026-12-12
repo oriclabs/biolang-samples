@@ -45,8 +45,19 @@ public sealed class SampleSet
         return await reader.ReadToEndAsync();
     }
 
-    /// <summary>Copies the data files from the app package to the app's cache folder.</summary>
-    public static async Task<SampleSet> LoadAsync()
+    static Task<SampleSet>? _loading;
+
+    /// <summary>
+    /// Copies the data files from the app package to the app's cache folder, once: Android may make
+    /// a second window while the first is still loading, and the two would write the same files.
+    /// </summary>
+    public static Task<SampleSet> LoadAsync()
+    {
+        if (_loading is null || _loading.IsFaulted) _loading = CopyAsync();
+        return _loading;
+    }
+
+    static async Task<SampleSet> CopyAsync()
     {
         var manifest = JsonNode.Parse(await ReadAsset("samples/manifest.json"))!;
         var root = Path.Combine(FileSystem.CacheDirectory, "biolang_samples").Replace('\\', '/');
