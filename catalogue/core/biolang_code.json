@@ -1,0 +1,35 @@
+{
+  "title": "Running BioLang code from an SDK: data in, results out, a BioLang function called like any other, and one table job both ways",
+  "builtins": [
+    "gc_content",
+    "typeof",
+    "mean",
+    "sort",
+    "table",
+    "filter",
+    "mutate",
+    "group_by",
+    "summarize",
+    "arrange",
+    "nrow",
+    "col",
+    "variant",
+    "is_snp",
+    "is_transition",
+    "interval_tree",
+    "query_overlaps",
+    "error"
+  ],
+  "inputs": [],
+  "notes": [
+    "This sample is about the SDKs, so it has no Biopython or Bioconductor version; the BioLang versions are compared with each other.",
+    "Values go to BioLang as variables or arguments, never pasted into the code. They arrive as they are, whatever quotes or braces they hold, and text from a file or a user can never run as code.",
+    "The BioLang version is a script, so there is nothing to send, bring back or release: sections 2 and 3 make and read the same values in place, and section 6 uses the variant directly. Section 8 does not have a second way either, since methods and pipeline are the same calls in BioLang; it runs the verbs one by one, and then as one pipeline.",
+    "A BioLang table has no handle: it crosses as data each time it is an argument or a result. Sending it once and doing all the steps in one piece of code saves those crossings; the README has measured times.",
+    "Python and R free a value that stays in the engine when the variable holding it is gone; the other SDKs have a release call, and closing the session frees everything.",
+    "Errors, and names kept apart in sessions, are in core/errors_sessions."
+  ],
+  "reference": "none",
+  "not_applicable": {},
+  "failing": {}
+}

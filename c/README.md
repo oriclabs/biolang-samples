@@ -112,6 +112,7 @@ program from the repository root.
 | workflows/trees | `workflows/trees.c` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.c` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.c` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/c/visualization/` |
+| core/biolang_code | `core/biolang_code.c` | `bl_eval`, `bl_set` and `bl_call`: JSON in, results out, a BioLang function as a C function, a handle released, an error caught, one table job by calls and as a pipeline |
 | core/errors_sessions | `core/errors_sessions.c` | errors as `{"ok": false}`, two sessions (one read with `bl_get` directly), functions from a .bl file |
 | core/streams | `core/streams.c` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities.c` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |

@@ -3,6 +3,7 @@
 # A .bl script runs as one session, so the two "sessions" here are two
 # functions: names made inside one are not seen by the other or at the top.
 # The SDK versions of this sample use real sessions instead.
+# core/biolang_code shows how the SDKs send data to BioLang code.
 
 import "data/gc_tools.bl" as gc
 

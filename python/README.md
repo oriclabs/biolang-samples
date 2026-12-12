@@ -64,6 +64,7 @@ run-all runs these programs with the interpreter named by `PYTHON`, or with
 | workflows/structures | `workflows/structures.py` | a structure as a data frame of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.py` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/python/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.py` | a sparse count matrix from pandas rows, cell and gene QC, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
+| core/biolang_code | `core/biolang_code.py` | `eval`, `session["x"] = ...` and `call`: Python and pandas data in, results out, a BioLang `fn` as a Python function, a Variant kept in the engine, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `core/errors_sessions.py` | `bl.BioLangError`, separate sessions, functions imported from a .bl file and called with `Session.call()` |
 | core/streams | `core/streams.py` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities.py` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |

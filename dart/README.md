@@ -83,6 +83,7 @@ that starts at once, with the library next to it.
 | workflows/trees | `bin/workflows/trees.dart` | trees as tables of nodes: rooting, pruning, a `Matrix` of distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `bin/workflows/structures.dart` | a structure as a `BlTable` of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `bin/visualization/plots.dart` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dart/visualization/` |
+| core/biolang_code | `bin/core/biolang_code.dart` | `eval`, `session['x'] = ...` and `call`: Dart data in, results out, a BioLang function as a Dart function, a handle released, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `bin/core/errors_sessions.dart` | `BioLangException`, two sessions, functions from a .bl file called with `Session.call()` |
 | core/streams | `bin/core/streams.dart` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `bin/core/utilities.dart` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |

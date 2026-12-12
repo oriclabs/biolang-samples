@@ -1,5 +1,5 @@
 {
- "run_date": "2026-12-12",
+ "run_date": "2026-12-13",
  "versions": {
   "bl": "1.9.0",
   "sdks": {
@@ -21,6 +21,40 @@
   "os": "Windows 11 x64"
  },
  "samples": [
+  {
+   "area": "core",
+   "name": "biolang-code",
+   "path": "catalogue/core/biolang_code.json",
+   "note": "Running BioLang code from an SDK: data in, results out, a BioLang function called like any other, and one table job both ways",
+   "reference": "none",
+   "references_agree": null,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
   {
    "area": "core",
    "name": "errors-sessions",
@@ -1093,6 +1127,7 @@
   {
    "category": "bio",
    "samples": [
+    "biolang-code",
     "errors-sessions",
     "streams",
     "blast-protein",
@@ -1118,6 +1153,7 @@
   {
    "category": "stats",
    "samples": [
+    "biolang-code",
     "provenance",
     "streams",
     "fastq",
@@ -1137,6 +1173,7 @@
   {
    "category": "table",
    "samples": [
+    "biolang-code",
     "blast-protein",
     "fasta",
     "fastq",
@@ -1188,6 +1225,7 @@
   {
    "category": "list",
    "samples": [
+    "biolang-code",
     "provenance",
     "streams",
     "text-files",
@@ -1230,6 +1268,7 @@
   {
    "category": "core",
    "samples": [
+    "biolang-code",
     "errors-sessions",
     "provenance",
     "streams",
@@ -1266,6 +1305,7 @@
   {
    "category": "hof",
    "samples": [
+    "biolang-code",
     "errors-sessions",
     "provenance",
     "streams",
@@ -1320,6 +1360,7 @@
   {
    "category": "coord",
    "samples": [
+    "biolang-code",
     "utilities",
     "intervals",
     "variant-annotation"

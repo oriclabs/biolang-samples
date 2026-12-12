@@ -1,6 +1,7 @@
 # BioLang errors as Python exceptions, variables that stay inside one
 # session, and functions loaded from a .bl file into a session and called
-# with Python values.
+# with Python values. core/biolang_code shows how to send data to BioLang code
+# and get it back.
 
 import biolang as bl
 

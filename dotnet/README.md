@@ -74,6 +74,7 @@ run from inside `dotnet/`: `Common.Root` walks up to the folder that holds
 | workflows/structures | `Workflows/Structures.cs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `Visualization/Plots.cs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dotnet/visualization/` |
 | singlecell/qc_normalize | `Singlecell/QcNormalize.cs` | a sparse matrix handle, cell and gene QC tables, filtering in .NET, normalize_total + log1p, vst HVGs, pseudobulk |
+| core/biolang_code | `Core/BiolangCode.cs` | `Eval`, `Set` and `Call`: .NET data in, results out, a BioLang function as a method, a handle released, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `Core/ErrorsSessions.cs` | `BioLangException`, two sessions, functions from a .bl file called with `Session.Call()` |
 | core/streams | `Core/Streams.cs` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `Core/Utilities.cs` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |

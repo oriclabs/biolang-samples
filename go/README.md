@@ -83,6 +83,7 @@ that holds `data/` and `expected/`, so `go run` from inside `go/` works too.
 | workflows/structures | `workflows/structures/main.go` | a structure as a `biolang.Table` of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots/main.go` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/go/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize/main.go` | a sparse matrix handle, cell and gene QC tables, filtering in Go, normalize_total + log1p, vst HVGs, pseudobulk |
+| core/biolang_code | `core/biolang_code/main.go` | `Eval`, `Set` and `Call`: Go data in, results out, a BioLang function as a Go function, a handle released, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `core/errors_sessions/main.go` | `*biolang.Error`, two sessions, functions from a .bl file called with `Session.Call()` |
 | core/streams | `core/streams/main.go` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities/main.go` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |

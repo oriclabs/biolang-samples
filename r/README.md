@@ -62,6 +62,7 @@ version" warning; it goes to standard error, which is not compared.
 | workflows/structures | `workflows/structures.R` | a structure as a data frame of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.R` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/r/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.R` | a sparse count matrix handle from R rows, cell and gene QC as data frames, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
+| core/biolang_code | `core/biolang_code.R` | `bl_eval`, `bl_assign` and `bl_call`: R data in, results out, a BioLang `fn` as an R function, a Variant kept in the engine, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `core/errors_sessions.R` | `biolang_error` conditions, separate sessions, functions from a .bl file called with `bl_call()` |
 | core/streams | `core/streams.R` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities.R` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |

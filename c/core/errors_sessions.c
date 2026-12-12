@@ -3,7 +3,8 @@
  * functions loaded from a .bl file into a session.
  * A call that fails answers {"ok": false, "error": {"kind", "message"}};
  * each session has its own variables and functions, so a name set in one
- * is not seen by another.
+ * is not seen by another. core/biolang_code shows how to send data to BioLang
+ * code and get it back.
  */
 #include <stdio.h>
 #include <stdlib.h>

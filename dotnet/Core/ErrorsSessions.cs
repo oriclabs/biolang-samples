@@ -1,7 +1,8 @@
 // Errors and sessions with the .NET SDK: a failed call throws a
 // BioLangException; each Session has its own names, so what session a
 // defines is not seen by session b; and functions from a .bl file, run in a
-// session, are called by name with .NET values.
+// session, are called by name with .NET values. core/biolang_code shows how to
+// send data to BioLang code and get it back.
 using System.Text.Json.Nodes;
 using BioLang;
 using static BioLangSamples.Common;
