@@ -1,0 +1,29 @@
+{
+  "title": "Comparing species, the tenth tutorial: which ape is our closest relative, in seven steps",
+  "builtins": [
+    "read_fasta",
+    "hamming_distance",
+    "translate",
+    "read_alignment",
+    "distance_matrix",
+    "neighbor_joining",
+    "tree_reroot",
+    "tree_ladderize",
+    "to_newick",
+    "phylo_tree",
+    "save_svg"
+  ],
+  "inputs": [
+    "data/primate_cytb.fa"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/primate_cytb.fa holds the mitochondrial cytochrome b genes of six primates, 1140 bases each without gaps, written from RefSeq by data/fetch_primate_cytb.py; NCBI places no restrictions on RefSeq records.",
+    "The distance is the share of bases that differ. The tree is made by neighbour joining and rooted on the macaque; it is printed without its branch lengths, the smaller branch first.",
+    "The expected output comes from Biopython, and from Biostrings and ape.",
+    "The JavaScript package has no distance_matrix, so that version fills the matrix from hamming_distance. It cannot write files either, so Node writes the picture."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: workflows/trees builds the same tree on a phone."
+}

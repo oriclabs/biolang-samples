@@ -104,7 +104,7 @@ Next, find the pathways those steroid genes share, in
 [C](c/workflows/pathways.c) or
 [BioLang](bl/workflows/pathways.bl).
 
-Last, draw those genes: a histogram, a volcano plot, a heatmap and a box plot, in
+Then draw those genes: a histogram, a volcano plot, a heatmap and a box plot, in
 [Python](python/visualization/steroid_plots.py),
 [R](r/visualization/steroid_plots.R),
 [JavaScript](javascript/visualization/steroid_plots.mjs),
@@ -113,6 +113,16 @@ Last, draw those genes: a histogram, a volcano plot, a heatmap and a box plot, i
 [Dart](dart/bin/visualization/steroid_plots.dart),
 [C](c/visualization/steroid_plots.c) or
 [BioLang](bl/visualization/steroid_plots.bl).
+
+Last, find our closest relative among the apes from one gene, in
+[Python](python/sequences/apes.py),
+[R](r/sequences/apes.R),
+[JavaScript](javascript/sequences/apes.mjs),
+[C#](dotnet/Sequences/Apes.cs),
+[Go](go/sequences/apes/main.go),
+[Dart](dart/bin/sequences/apes.dart),
+[C](c/sequences/apes.c) or
+[BioLang](bl/sequences/apes.bl).
 
 ## What the samples cover
 
@@ -161,6 +171,7 @@ sample's catalogue entry says why.
 | [formats/sam](catalogue/formats/sam.json)<br>SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates | [sam.bl](bl/formats/sam.bl) | [sam.py](python/formats/sam.py) | [sam.R](r/formats/sam.R) | [sam.mjs](javascript/formats/sam.mjs) | [Sam.cs](dotnet/Formats/Sam.cs) | [main.go](go/formats/sam/main.go) | [sam.dart](dart/bin/formats/sam.dart) | [sam.c](c/formats/sam.c) | [sam.py](biopython/formats/sam.py) | [sam.R](bioconductor/formats/sam.R) |
 | [formats/vcf](catalogue/formats/vcf.json)<br>VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv | [vcf.bl](bl/formats/vcf.bl) | [vcf.py](python/formats/vcf.py) | [vcf.R](r/formats/vcf.R) | [vcf.mjs](javascript/formats/vcf.mjs) | [Vcf.cs](dotnet/Formats/Vcf.cs) | [main.go](go/formats/vcf/main.go) | [vcf.dart](dart/bin/formats/vcf.dart) | [vcf.c](c/formats/vcf.c) | [vcf.py](biopython/formats/vcf.py) | [vcf.R](bioconductor/formats/vcf.R) |
 | [sequences/alignment](catalogue/sequences/alignment.json)<br>Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance | [alignment.bl](bl/sequences/alignment.bl) | [alignment.py](python/sequences/alignment.py) | [alignment.R](r/sequences/alignment.R) | [alignment.mjs](javascript/sequences/alignment.mjs) | [Alignment.cs](dotnet/Sequences/Alignment.cs) | [main.go](go/sequences/alignment/main.go) | [alignment.dart](dart/bin/sequences/alignment.dart) | [alignment.c](c/sequences/alignment.c) | [alignment.py](biopython/sequences/alignment.py) | [alignment.R](bioconductor/sequences/alignment.R) |
+| [sequences/apes](catalogue/sequences/apes.json)<br>Comparing species, the tenth tutorial: which ape is our closest relative, in seven steps | [apes.bl](bl/sequences/apes.bl) | [apes.py](python/sequences/apes.py) | [apes.R](r/sequences/apes.R) | [apes.mjs](javascript/sequences/apes.mjs) | [Apes.cs](dotnet/Sequences/Apes.cs) | [main.go](go/sequences/apes/main.go) | [apes.dart](dart/bin/sequences/apes.dart) | [apes.c](c/sequences/apes.c) | [apes.py](biopython/sequences/apes.py) | [apes.R](bioconductor/sequences/apes.R) |
 | [sequences/basics](catalogue/sequences/basics.json)<br>DNA literal, validation, base counts, GC content, complements, transcription and translation | [basics.bl](bl/sequences/basics.bl) | [basics.py](python/sequences/basics.py) | [basics.R](r/sequences/basics.R) | [basics.mjs](javascript/sequences/basics.mjs) | [Basics.cs](dotnet/Sequences/Basics.cs) | [main.go](go/sequences/basics/main.go) | [basics.dart](dart/bin/sequences/basics.dart) | [basics.c](c/sequences/basics.c) | [basics.py](biopython/sequences/basics.py) | [basics.R](bioconductor/sequences/basics.R) |
 | [sequences/haemoglobin](catalogue/sequences/haemoglobin.json)<br>Proteins, the seventh tutorial: haemoglobin and the one change behind sickle cell, in nine steps | [haemoglobin.bl](bl/sequences/haemoglobin.bl) | [haemoglobin.py](python/sequences/haemoglobin.py) | [haemoglobin.R](r/sequences/haemoglobin.R) | [haemoglobin.mjs](javascript/sequences/haemoglobin.mjs) | [Haemoglobin.cs](dotnet/Sequences/Haemoglobin.cs) | [main.go](go/sequences/haemoglobin/main.go) | [haemoglobin.dart](dart/bin/sequences/haemoglobin.dart) | [haemoglobin.c](c/sequences/haemoglobin.c) | [haemoglobin.py](biopython/sequences/haemoglobin.py) | [haemoglobin.R](bioconductor/sequences/haemoglobin.R) |
 | [sequences/hello_genomics](catalogue/sequences/hello_genomics.json)<br>Hello Genomics: the ten steps of the first tutorial, from a DNA sequence to a small report | [hello_genomics.bl](bl/sequences/hello_genomics.bl) | [hello_genomics.py](python/sequences/hello_genomics.py) | [hello_genomics.R](r/sequences/hello_genomics.R) | [hello_genomics.mjs](javascript/sequences/hello_genomics.mjs) | [HelloGenomics.cs](dotnet/Sequences/HelloGenomics.cs) | [main.go](go/sequences/hello_genomics/main.go) | [hello_genomics.dart](dart/bin/sequences/hello_genomics.dart) | [hello_genomics.c](c/sequences/hello_genomics.c) | [hello_genomics.py](biopython/sequences/hello_genomics.py) | [hello_genomics.R](bioconductor/sequences/hello_genomics.R) |
@@ -448,11 +459,11 @@ samples.
 <!-- coverage:start -->
 | category | builtins | used | samples |
 |---|---:|---:|---|
-| bio | 330 | 92 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/haemoglobin`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| bio | 330 | 92 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/apes`, `sequences/basics`, `sequences/haemoglobin`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
 | stats | 214 | 41 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `formats/patient_variants`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `visualization/steroid_plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/pathways`, `workflows/rnaseq_models`, `workflows/steroid_genes` |
 | table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/haemoglobin`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `visualization/steroid_plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/pathways`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/variant_annotation` |
 | api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
-| plot | 69 | 7 | `visualization/plots`, `visualization/steroid_plots` |
+| plot | 69 | 8 | `sequences/apes`, `visualization/plots`, `visualization/steroid_plots` |
 | singlecell | 59 | 6 | `singlecell/qc_normalize` |
 | matrix | 35 | 12 | `singlecell/qc_normalize`, `stats/multivariate`, `workflows/trees` |
 | data | 33 | 2 | `core/utilities` |
@@ -478,7 +489,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-316 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+317 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots
