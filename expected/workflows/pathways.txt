@@ -1,0 +1,14 @@
+genes measured 14981
+turned down 227
+pathways 2874
+genes in a pathway 7985, turned down 144
+pathways to test 1567
+found 10 of 74, by chance 1.3
+p 0.0000007
+significant 14
+Signaling by GPCR: 24 of 321, adjusted p 0.000004
+GPCR ligand binding: 15 of 134, adjusted p 0.000011
+Class A/1 (Rhodopsin-like receptors): 12 of 91, adjusted p 0.000036
+Interleukin-4 and Interleukin-13 signaling: 10 of 74, adjusted p 0.000247
+GPCR downstream signalling: 19 of 286, adjusted p 0.000247
+saved 14 pathways
