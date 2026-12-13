@@ -87,8 +87,8 @@ catalogue entry of each sample says why.
 - Values Python has no type for (streams, VCF variants, aligned reads,
   intervals, sparse matrices) come back as `bl.Value` handles, which go back
   to BioLang as they are. A value's fields read as attributes (`v.pos`,
-  `v.info["DP"]`). A stream is not a Python iterator: pull records with
-  `bl.stream_take()`.
+  `v.info["DP"]`). A `for` loop goes through a stream one record at a
+  time, and `bl.stream_take()` pulls many at once, which is faster.
 - A Python function cannot be passed to BioLang, so where a builtin takes a
   function (`filter`, `mutate`, `map`...) the samples do that step in Python
   or pandas.
