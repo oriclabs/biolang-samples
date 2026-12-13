@@ -316,6 +316,7 @@ jobs:
             any::openssl
             any::Matrix
             any::ape
+            any::igraph
             bioc::Biostrings
             bioc::pwalign
             bioc::ShortRead
