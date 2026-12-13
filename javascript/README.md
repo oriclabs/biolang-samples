@@ -69,6 +69,7 @@ import map to the published copy:
 | Sample | File | What it shows |
 |---|---|---|
 | sequences/hello_genomics | `sequences/hello_genomics.mjs` | Start here: the ten steps of the [first tutorial](https://biolang.dev/docs/tutorials/hello-genomics.html), from a DNA sequence to a small report |
+| formats/fastq_qc | `formats/fastq_qc.mjs` | Then this: the nine steps of the [second tutorial](https://biolang.dev/docs/tutorials/fastq-pipeline.html): check, trim, filter and save sequencing reads |
 | sequences/basics | `sequences/basics.mjs` | `bl.dna()`, validation, base counts, GC content, complements, transcription, translation |
 | sequences/translation | `sequences/translation.mjs` | translation to and through stop codons, six frames, codon usage, a TTG start |
 | sequences/kmers_motifs | `sequences/kmers_motifs.mjs` | k-mer and canonical k-mer counts, motif positions, restriction sites, ORFs on both strands |

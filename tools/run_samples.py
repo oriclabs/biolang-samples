@@ -488,6 +488,7 @@ def main() -> int:
             print(f"{name}: written from {' and '.join(refs)}")
         return 1 if bad else 0
 
+    OUT.mkdir(exist_ok=True)  # some samples write their files here
     results: dict[str, dict] = {}
     for name in names:
         meta = catalogue(name)
@@ -526,7 +527,6 @@ def main() -> int:
             agree = "not run"
         results[name] = {"reference": agree, "refs": refs, "results": row}
 
-    OUT.mkdir(exist_ok=True)
     shown = [i for i in BIOLANG if i in impls]
     lines = ["| sample | Biopython and Bioconductor agree | " + " | ".join(shown) + " |",
              "|---|---|" + "---|" * len(shown)]

@@ -59,6 +59,7 @@ that starts at once, with the library next to it.
 | Sample | File | What it shows |
 |---|---|---|
 | sequences/hello_genomics | `bin/sequences/hello_genomics.dart` | Start here: the ten steps of the [first tutorial](https://biolang.dev/docs/tutorials/hello-genomics.html), from a DNA sequence to a small report |
+| formats/fastq_qc | `bin/formats/fastq_qc.dart` | Then this: the nine steps of the [second tutorial](https://biolang.dev/docs/tutorials/fastq-pipeline.html): check, trim, filter and save sequencing reads |
 | sequences/basics | `bin/sequences/basics.dart` | `Dna` values, validation (a `BioLangException` from `dna()`), base counts, GC content, complements, transcription, translation |
 | sequences/translation | `bin/sequences/translation.dart` | translation to the first stop codon and, with `to_stop` off, through stops; six frames; codon usage; a TTG start |
 | sequences/kmers_motifs | `bin/sequences/kmers_motifs.dart` | k-mer and canonical k-mer counts ranked in Dart, motif positions, restriction sites, ORFs on both strands as Dart records |

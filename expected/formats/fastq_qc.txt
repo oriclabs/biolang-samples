@@ -1,0 +1,24 @@
+reads 200
+first read001 length 94
+starts GGATTAAGGGAAAGAGTTAT
+letters BBDGDBEFBA
+scores 33 33 35 38 35 33 36 37 33 32
+Q10 chance of error 0.1000
+Q20 chance of error 0.0100
+Q30 chance of error 0.0010
+read001 mean quality 29.87
+read002 mean quality 30.07
+read003 mean quality 29.91
+read004 mean quality 29.93
+read005 mean quality 13.83
+below 20: 40
+20 to 30: 62
+30 or more: 98
+read005 84 bases, 7 after trimming
+reads trimmed 40
+bases removed 3045
+kept 160 of 200
+before reads 200 bases 16167 mean quality 26.77
+after reads 160 bases 12852 mean quality 30.04
+GC content 49.64%
+saved 160 reads

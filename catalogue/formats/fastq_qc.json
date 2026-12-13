@@ -1,0 +1,26 @@
+{
+  "title": "FASTQ quality control, the second tutorial: check, trim, filter and save sequencing reads in nine steps",
+  "builtins": [
+    "read_fastq",
+    "parse_qual",
+    "mean_phred",
+    "trim_quality",
+    "gc_content",
+    "mean",
+    "write_fastq",
+    "fastq_stats"
+  ],
+  "inputs": [
+    "data/reads.fastq"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "Trimming is BioLang's trim_quality rule: keep the read up to the end of the rightmost 5-base window whose mean quality is at least the threshold. Biopython has no trimmer and ShortRead's count low bases instead, so both references write the rule out.",
+    "The mean quality of a set of reads is over all their bases, so a longer read counts for more.",
+    "The JavaScript package cannot write files, so Node writes the clean reads. C reads and writes the file itself.",
+    "parse_qual is not in the JavaScript package; a score is the letter's character code less 33."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: it is the script of a tutorial that runs on a computer and saves a file beside itself. formats/fastq does the same steps on a phone."
+}
