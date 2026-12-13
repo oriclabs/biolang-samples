@@ -1,0 +1,24 @@
+{
+  "title": "Streaming, the eleventh tutorial: go through a FASTQ file in batches, stop early and filter from file to file",
+  "builtins": [
+    "fastq",
+    "stream_take",
+    "stream_batch",
+    "qc_report",
+    "gc_content",
+    "filter_reads",
+    "fastq_stats"
+  ],
+  "inputs": [
+    "data/many_reads.fastq"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/many_reads.fastq (20,000 reads, about 3 MB) is written by data/make_many_reads.py. GC rises along the file on purpose, so that the batches differ.",
+    "filter_reads is not in the JavaScript package, which cannot write files either: the script filters each batch and Node writes it.",
+    "C reads the file itself, one read at a time, which needs no stream."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: it saves a file beside itself. core/streams goes through the same file on a phone."
+}

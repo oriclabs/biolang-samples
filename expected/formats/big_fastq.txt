@@ -1,0 +1,18 @@
+first many00001, many00002, many00003
+next many00004
+batches 10
+reads 20000 bases 1401819
+batch 1 mean quality 30.17 GC 36.2%
+batch 2 mean quality 30.18 GC 39.0%
+batch 3 mean quality 30.18 GC 42.2%
+batch 4 mean quality 30.19 GC 45.1%
+batch 5 mean quality 30.18 GC 48.2%
+batch 6 mean quality 30.18 GC 50.9%
+batch 7 mean quality 30.18 GC 54.0%
+batch 8 mean quality 30.18 GC 56.9%
+batch 9 mean quality 30.17 GC 59.9%
+batch 10 mean quality 30.17 GC 62.8%
+first read with 70% GC many11434
+kept 13343 of 20000
+too short 4783 low quality 1874
+reads 13343 bases 1001045 shortest 60
