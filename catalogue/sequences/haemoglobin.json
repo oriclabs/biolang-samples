@@ -1,0 +1,32 @@
+{
+  "title": "Proteins, the seventh tutorial: haemoglobin and the one change behind sickle cell, in nine steps",
+  "builtins": [
+    "read_fasta",
+    "col",
+    "seq_len",
+    "chars",
+    "frequencies",
+    "protein_properties",
+    "find_motif",
+    "protein",
+    "score_matrix",
+    "substitution_score",
+    "align",
+    "table",
+    "write_csv",
+    "read_csv"
+  ],
+  "inputs": [
+    "data/haemoglobin.fasta"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/haemoglobin.fasta holds P69905, P68871 and P02088 from UniProt (CC BY 4.0).",
+    "Biostrings has no weights or charges, so the Bioconductor reference writes them out from the tables ProtParam uses. Its table of masses gives 0.2 Da more than Biopython's for these proteins, so the weights are shown in kDa.",
+    "The alignment of alpha and beta has two equally good answers, so only its score is compared. The one of human and mouse beta has a single best answer and no gaps.",
+    "The JavaScript package cannot write files, so Node writes the result."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: it is the script of a tutorial that runs on a computer and saves a file beside itself. sequences/protein and sequences/alignment do such steps on a phone."
+}

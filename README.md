@@ -74,7 +74,7 @@ Then read the variants of one person from a VCF file, keep the good ones and fin
 [C](c/formats/patient_variants.c) or
 [BioLang](bl/formats/patient_variants.bl).
 
-Last, find the genes a steroid switches on or off in a real RNA-seq study, in
+Next, find the genes a steroid switches on or off in a real RNA-seq study, in
 [Python](python/workflows/steroid_genes.py),
 [R](r/workflows/steroid_genes.R),
 [JavaScript](javascript/workflows/steroid_genes.mjs),
@@ -83,6 +83,16 @@ Last, find the genes a steroid switches on or off in a real RNA-seq study, in
 [Dart](dart/bin/workflows/steroid_genes.dart),
 [C](c/workflows/steroid_genes.c) or
 [BioLang](bl/workflows/steroid_genes.bl).
+
+Last, weigh and compare the proteins of haemoglobin, and make the change behind sickle cell, in
+[Python](python/sequences/haemoglobin.py),
+[R](r/sequences/haemoglobin.R),
+[JavaScript](javascript/sequences/haemoglobin.mjs),
+[C#](dotnet/Sequences/Haemoglobin.cs),
+[Go](go/sequences/haemoglobin/main.go),
+[Dart](dart/bin/sequences/haemoglobin.dart),
+[C](c/sequences/haemoglobin.c) or
+[BioLang](bl/sequences/haemoglobin.bl).
 
 ## What the samples cover
 
@@ -132,6 +142,7 @@ sample's catalogue entry says why.
 | [formats/vcf](catalogue/formats/vcf.json)<br>VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv | [vcf.bl](bl/formats/vcf.bl) | [vcf.py](python/formats/vcf.py) | [vcf.R](r/formats/vcf.R) | [vcf.mjs](javascript/formats/vcf.mjs) | [Vcf.cs](dotnet/Formats/Vcf.cs) | [main.go](go/formats/vcf/main.go) | [vcf.dart](dart/bin/formats/vcf.dart) | [vcf.c](c/formats/vcf.c) | [vcf.py](biopython/formats/vcf.py) | [vcf.R](bioconductor/formats/vcf.R) |
 | [sequences/alignment](catalogue/sequences/alignment.json)<br>Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance | [alignment.bl](bl/sequences/alignment.bl) | [alignment.py](python/sequences/alignment.py) | [alignment.R](r/sequences/alignment.R) | [alignment.mjs](javascript/sequences/alignment.mjs) | [Alignment.cs](dotnet/Sequences/Alignment.cs) | [main.go](go/sequences/alignment/main.go) | [alignment.dart](dart/bin/sequences/alignment.dart) | [alignment.c](c/sequences/alignment.c) | [alignment.py](biopython/sequences/alignment.py) | [alignment.R](bioconductor/sequences/alignment.R) |
 | [sequences/basics](catalogue/sequences/basics.json)<br>DNA literal, validation, base counts, GC content, complements, transcription and translation | [basics.bl](bl/sequences/basics.bl) | [basics.py](python/sequences/basics.py) | [basics.R](r/sequences/basics.R) | [basics.mjs](javascript/sequences/basics.mjs) | [Basics.cs](dotnet/Sequences/Basics.cs) | [main.go](go/sequences/basics/main.go) | [basics.dart](dart/bin/sequences/basics.dart) | [basics.c](c/sequences/basics.c) | [basics.py](biopython/sequences/basics.py) | [basics.R](bioconductor/sequences/basics.R) |
+| [sequences/haemoglobin](catalogue/sequences/haemoglobin.json)<br>Proteins, the seventh tutorial: haemoglobin and the one change behind sickle cell, in nine steps | [haemoglobin.bl](bl/sequences/haemoglobin.bl) | [haemoglobin.py](python/sequences/haemoglobin.py) | [haemoglobin.R](r/sequences/haemoglobin.R) | [haemoglobin.mjs](javascript/sequences/haemoglobin.mjs) | [Haemoglobin.cs](dotnet/Sequences/Haemoglobin.cs) | [main.go](go/sequences/haemoglobin/main.go) | [haemoglobin.dart](dart/bin/sequences/haemoglobin.dart) | [haemoglobin.c](c/sequences/haemoglobin.c) | [haemoglobin.py](biopython/sequences/haemoglobin.py) | [haemoglobin.R](bioconductor/sequences/haemoglobin.R) |
 | [sequences/hello_genomics](catalogue/sequences/hello_genomics.json)<br>Hello Genomics: the ten steps of the first tutorial, from a DNA sequence to a small report | [hello_genomics.bl](bl/sequences/hello_genomics.bl) | [hello_genomics.py](python/sequences/hello_genomics.py) | [hello_genomics.R](r/sequences/hello_genomics.R) | [hello_genomics.mjs](javascript/sequences/hello_genomics.mjs) | [HelloGenomics.cs](dotnet/Sequences/HelloGenomics.cs) | [main.go](go/sequences/hello_genomics/main.go) | [hello_genomics.dart](dart/bin/sequences/hello_genomics.dart) | [hello_genomics.c](c/sequences/hello_genomics.c) | [hello_genomics.py](biopython/sequences/hello_genomics.py) | [hello_genomics.R](bioconductor/sequences/hello_genomics.R) |
 | [sequences/kmers_motifs](catalogue/sequences/kmers_motifs.json)<br>K-mer counts, motif positions, restriction sites and open reading frames | [kmers_motifs.bl](bl/sequences/kmers_motifs.bl) | [kmers_motifs.py](python/sequences/kmers_motifs.py) | [kmers_motifs.R](r/sequences/kmers_motifs.R) | [kmers_motifs.mjs](javascript/sequences/kmers_motifs.mjs) | [KmersMotifs.cs](dotnet/Sequences/KmersMotifs.cs) | [main.go](go/sequences/kmers_motifs/main.go) | [kmers_motifs.dart](dart/bin/sequences/kmers_motifs.dart) | [kmers_motifs.c](c/sequences/kmers_motifs.c) | [kmers_motifs.py](biopython/sequences/kmers_motifs.py) | [kmers_motifs.R](bioconductor/sequences/kmers_motifs.R) |
 | [sequences/protein](catalogue/sequences/protein.json)<br>Protein length, composition, integer peptide mass and mass spectra | [protein.bl](bl/sequences/protein.bl) | [protein.py](python/sequences/protein.py) | [protein.R](r/sequences/protein.R) | [protein.mjs](javascript/sequences/protein.mjs) | [Protein.cs](dotnet/Sequences/Protein.cs) | [main.go](go/sequences/protein/main.go) | [protein.dart](dart/bin/sequences/protein.dart) | [protein.c](c/sequences/protein.c) | [protein.py](biopython/sequences/protein.py) | [protein.R](bioconductor/sequences/protein.R) |
@@ -415,22 +426,22 @@ samples.
 <!-- coverage:start -->
 | category | builtins | used | samples |
 |---|---:|---:|---|
-| bio | 330 | 89 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| bio | 330 | 92 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/haemoglobin`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
 | stats | 214 | 40 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `formats/patient_variants`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes` |
-| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/variant_annotation` |
+| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/haemoglobin`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/variant_annotation` |
 | api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
 | plot | 69 | 6 | `visualization/plots` |
 | singlecell | 59 | 6 | `singlecell/qc_normalize` |
 | matrix | 35 | 12 | `singlecell/qc_normalize`, `stats/multivariate`, `workflows/trees` |
 | data | 33 | 2 | `core/utilities` |
-| list | 33 | 17 | `core/biolang_code`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `stats/tests`, `tables/gene_table`, `visualization/plots`, `workflows/airway`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees` |
+| list | 33 | 17 | `core/biolang_code`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/haemoglobin`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `stats/tests`, `tables/gene_table`, `visualization/plots`, `workflows/airway`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees` |
 | math | 33 | 13 | `core/errors_sessions`, `core/utilities`, `formats/blast_protein`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `tables/gene_table`, `visualization/plots`, `workflows/airway`, `workflows/rnaseq_models`, `workflows/structures` |
 | core | 32 | 9 | `core/biolang_code`, `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
 | hof | 32 | 7 | `core/biolang_code`, `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/variant_annotation` |
 | fs | 31 | 9 | `core/text_files`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `singlecell/qc_normalize`, `visualization/plots`, `workflows/enrichment`, `workflows/trees` |
 | type | 30 | 8 | `core/utilities`, `sequences/protein`, `tables/joins_pivot_missing` |
 | coord | 26 | 7 | `core/biolang_code`, `core/utilities`, `formats/intervals`, `workflows/variant_annotation` |
-| string | 26 | 12 | `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/genbank_alignments`, `sequences/protein`, `singlecell/qc_normalize`, `stats/multivariate`, `workflows/diff_expr`, `workflows/trees`, `workflows/variant_annotation` |
+| string | 26 | 12 | `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/genbank_alignments`, `sequences/haemoglobin`, `sequences/protein`, `singlecell/qc_normalize`, `stats/multivariate`, `workflows/diff_expr`, `workflows/trees`, `workflows/variant_annotation` |
 | text | 20 | 12 | `core/provenance`, `core/text_files`, `core/utilities` |
 | transfer | 20 | 0 | not covered: downloads and uploads files (HTTP, FTP, S3): needs the network |
 | container | 14 | 0 | not covered: runs tools in Docker or Singularity containers: needs those installed |
@@ -445,7 +456,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-311 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+314 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots
