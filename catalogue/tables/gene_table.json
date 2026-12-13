@@ -1,0 +1,37 @@
+{
+  "title": "Working with tables, the third tutorial: choose, filter, sort, group, join, reshape and save a gene table in nine steps",
+  "builtins": [
+    "read_csv",
+    "nrow",
+    "ncol",
+    "colnames",
+    "select",
+    "rename",
+    "filter_by",
+    "col",
+    "arrange",
+    "head",
+    "mean",
+    "max",
+    "bind_cols",
+    "group_by",
+    "inner_join",
+    "anti_join",
+    "pivot_longer",
+    "pivot_wider",
+    "write_csv"
+  ],
+  "inputs": [
+    "data/expression.csv"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/expression.csv is the example table of the BioLang books: ten genes, made-up values.",
+    "Biopython has no tables, so that reference is pandas. The Bioconductor one is S4Vectors' DataFrame with base R.",
+    "filter_by keeps rows by a column, an operator and a value, so it needs no function. JavaScript and BioLang use filter and mutate with a function of their own.",
+    "The JavaScript package cannot write files, so Node writes the result."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: it is the script of a tutorial that runs on a computer and saves a file beside itself. tables/verbs does the same steps on a phone."
+}
