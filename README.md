@@ -14,6 +14,27 @@ and they must agree with each other. `run-all` then checks that BioLang
 reproduces that output through every way of running it. The output is never
 taken from BioLang itself.
 
+## Start here: Hello Genomics
+
+Ten small steps, from a DNA sequence to a short report: GC content, reverse
+complement, transcription, translation, slices and a function of your own.
+They follow the [first tutorial](https://biolang.dev/docs/tutorials/hello-genomics.html).
+Pick the language you know:
+[Python](python/sequences/hello_genomics.py),
+[R](r/sequences/hello_genomics.R),
+[JavaScript](javascript/sequences/hello_genomics.mjs),
+[C#](dotnet/Sequences/HelloGenomics.cs),
+[Go](go/sequences/hello_genomics/main.go),
+[Dart](dart/bin/sequences/hello_genomics.dart),
+[C](c/sequences/hello_genomics.c) or
+[BioLang](bl/sequences/hello_genomics.bl).
+
+Every version prints [the same result](expected/sequences/hello_genomics.txt),
+which comes from [Biopython](biopython/sequences/hello_genomics.py) and
+[Bioconductor](bioconductor/sequences/hello_genomics.R).
+
+## What the samples cover
+
 The samples cover:
 
 - sequences;
@@ -58,6 +79,7 @@ sample's catalogue entry says why.
 | [formats/vcf](catalogue/formats/vcf.json)<br>VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv | [vcf.bl](bl/formats/vcf.bl) | [vcf.py](python/formats/vcf.py) | [vcf.R](r/formats/vcf.R) | [vcf.mjs](javascript/formats/vcf.mjs) | [Vcf.cs](dotnet/Formats/Vcf.cs) | [main.go](go/formats/vcf/main.go) | [vcf.dart](dart/bin/formats/vcf.dart) | [vcf.c](c/formats/vcf.c) | [vcf.py](biopython/formats/vcf.py) | [vcf.R](bioconductor/formats/vcf.R) |
 | [sequences/alignment](catalogue/sequences/alignment.json)<br>Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance | [alignment.bl](bl/sequences/alignment.bl) | [alignment.py](python/sequences/alignment.py) | [alignment.R](r/sequences/alignment.R) | [alignment.mjs](javascript/sequences/alignment.mjs) | [Alignment.cs](dotnet/Sequences/Alignment.cs) | [main.go](go/sequences/alignment/main.go) | [alignment.dart](dart/bin/sequences/alignment.dart) | [alignment.c](c/sequences/alignment.c) | [alignment.py](biopython/sequences/alignment.py) | [alignment.R](bioconductor/sequences/alignment.R) |
 | [sequences/basics](catalogue/sequences/basics.json)<br>DNA literal, validation, base counts, GC content, complements, transcription and translation | [basics.bl](bl/sequences/basics.bl) | [basics.py](python/sequences/basics.py) | [basics.R](r/sequences/basics.R) | [basics.mjs](javascript/sequences/basics.mjs) | [Basics.cs](dotnet/Sequences/Basics.cs) | [main.go](go/sequences/basics/main.go) | [basics.dart](dart/bin/sequences/basics.dart) | [basics.c](c/sequences/basics.c) | [basics.py](biopython/sequences/basics.py) | [basics.R](bioconductor/sequences/basics.R) |
+| [sequences/hello_genomics](catalogue/sequences/hello_genomics.json)<br>Hello Genomics: the ten steps of the first tutorial, from a DNA sequence to a small report | [hello_genomics.bl](bl/sequences/hello_genomics.bl) | [hello_genomics.py](python/sequences/hello_genomics.py) | [hello_genomics.R](r/sequences/hello_genomics.R) | [hello_genomics.mjs](javascript/sequences/hello_genomics.mjs) | [HelloGenomics.cs](dotnet/Sequences/HelloGenomics.cs) | [main.go](go/sequences/hello_genomics/main.go) | [hello_genomics.dart](dart/bin/sequences/hello_genomics.dart) | [hello_genomics.c](c/sequences/hello_genomics.c) | [hello_genomics.py](biopython/sequences/hello_genomics.py) | [hello_genomics.R](bioconductor/sequences/hello_genomics.R) |
 | [sequences/kmers_motifs](catalogue/sequences/kmers_motifs.json)<br>K-mer counts, motif positions, restriction sites and open reading frames | [kmers_motifs.bl](bl/sequences/kmers_motifs.bl) | [kmers_motifs.py](python/sequences/kmers_motifs.py) | [kmers_motifs.R](r/sequences/kmers_motifs.R) | [kmers_motifs.mjs](javascript/sequences/kmers_motifs.mjs) | [KmersMotifs.cs](dotnet/Sequences/KmersMotifs.cs) | [main.go](go/sequences/kmers_motifs/main.go) | [kmers_motifs.dart](dart/bin/sequences/kmers_motifs.dart) | [kmers_motifs.c](c/sequences/kmers_motifs.c) | [kmers_motifs.py](biopython/sequences/kmers_motifs.py) | [kmers_motifs.R](bioconductor/sequences/kmers_motifs.R) |
 | [sequences/protein](catalogue/sequences/protein.json)<br>Protein length, composition, integer peptide mass and mass spectra | [protein.bl](bl/sequences/protein.bl) | [protein.py](python/sequences/protein.py) | [protein.R](r/sequences/protein.R) | [protein.mjs](javascript/sequences/protein.mjs) | [Protein.cs](dotnet/Sequences/Protein.cs) | [main.go](go/sequences/protein/main.go) | [protein.dart](dart/bin/sequences/protein.dart) | [protein.c](c/sequences/protein.c) | [protein.py](biopython/sequences/protein.py) | [protein.R](bioconductor/sequences/protein.R) |
 | [sequences/translation](catalogue/sequences/translation.json)<br>Translation to and through stop codons, six frames, codon usage and a TTG start | [translation.bl](bl/sequences/translation.bl) | [translation.py](python/sequences/translation.py) | [translation.R](r/sequences/translation.R) | [translation.mjs](javascript/sequences/translation.mjs) | [Translation.cs](dotnet/Sequences/Translation.cs) | [main.go](go/sequences/translation/main.go) | [translation.dart](dart/bin/sequences/translation.dart) | [translation.c](c/sequences/translation.c) | [translation.py](biopython/sequences/translation.py) | [translation.R](bioconductor/sequences/translation.R) |
@@ -336,7 +358,7 @@ samples.
 <!-- coverage:start -->
 | category | builtins | used | samples |
 |---|---:|---:|---|
-| bio | 330 | 81 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| bio | 330 | 81 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
 | stats | 214 | 39 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models` |
 | table | 100 | 24 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/variant_annotation` |
 | api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
@@ -344,9 +366,9 @@ samples.
 | singlecell | 59 | 6 | `singlecell/qc_normalize` |
 | matrix | 35 | 12 | `singlecell/qc_normalize`, `stats/multivariate`, `workflows/trees` |
 | data | 33 | 2 | `core/utilities` |
-| list | 33 | 15 | `core/biolang_code`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `stats/tests`, `visualization/plots`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees` |
+| list | 33 | 17 | `core/biolang_code`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/multivariate`, `stats/tests`, `visualization/plots`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees` |
 | math | 33 | 13 | `core/errors_sessions`, `core/utilities`, `formats/blast_protein`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `visualization/plots`, `workflows/rnaseq_models`, `workflows/structures` |
-| core | 32 | 8 | `core/biolang_code`, `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| core | 32 | 9 | `core/biolang_code`, `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
 | hof | 32 | 7 | `core/biolang_code`, `core/errors_sessions`, `core/provenance`, `core/streams`, `core/text_files`, `core/utilities`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/enrichment`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/variant_annotation` |
 | fs | 31 | 9 | `core/text_files`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `singlecell/qc_normalize`, `visualization/plots`, `workflows/enrichment`, `workflows/trees` |
 | type | 30 | 8 | `core/utilities`, `sequences/protein`, `tables/joins_pivot_missing` |
@@ -366,7 +388,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-293 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+296 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots

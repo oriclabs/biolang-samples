@@ -1,5 +1,6 @@
 // Written by mobile/tools/port_samples.py.
 
+import 'samples/sequences_hello_genomics.dart' as sequences_hello_genomics;
 import 'samples/sequences_basics.dart' as sequences_basics;
 import 'samples/sequences_translation.dart' as sequences_translation;
 import 'samples/sequences_kmers_motifs.dart' as sequences_kmers_motifs;
@@ -34,6 +35,7 @@ import 'samples/singlecell_qc_normalize.dart' as singlecell_qc_normalize;
 
 /// Each bundled sample, by name, and the function that runs it.
 final Map<String, String Function()> sampleRunners = {
+  'sequences/hello_genomics': sequences_hello_genomics.run,
   'sequences/basics': sequences_basics.run,
   'sequences/translation': sequences_translation.run,
   'sequences/kmers_motifs': sequences_kmers_motifs.run,

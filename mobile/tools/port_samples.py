@@ -43,6 +43,7 @@ MOBILE = ROOT / "mobile"
 # Every sample but core/provenance, whose catalogue entry says why it is left
 # out ("phone").
 SAMPLES = [
+    "sequences/hello_genomics",
     "sequences/basics",
     "sequences/translation",
     "sequences/kmers_motifs",

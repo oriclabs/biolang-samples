@@ -6,6 +6,7 @@ public static class SampleList
     /// <summary>Each bundled sample, by name, and the method that runs it.</summary>
     public static readonly IReadOnlyList<(string Name, Func<string> Run)> All =
     [
+        ("sequences/hello_genomics", Sequences.HelloGenomics.Run),
         ("sequences/basics", Sequences.Basics.Run),
         ("sequences/translation", Sequences.Translation.Run),
         ("sequences/kmers_motifs", Sequences.KmersMotifs.Run),

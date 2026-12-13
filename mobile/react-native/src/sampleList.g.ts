@@ -1,5 +1,6 @@
 // Written by mobile/tools/port_samples.py.
 
+import { run as sequences_hello_genomics } from './samples/sequences_hello_genomics';
 import { run as sequences_basics } from './samples/sequences_basics';
 import { run as sequences_translation } from './samples/sequences_translation';
 import { run as sequences_kmers_motifs } from './samples/sequences_kmers_motifs';
@@ -34,6 +35,7 @@ import { run as singlecell_qc_normalize } from './samples/singlecell_qc_normaliz
 
 /** Each bundled sample, by name, and the function that runs it. */
 export const sampleRunners: Record<string, () => Promise<string>> = {
+  'sequences/hello_genomics': sequences_hello_genomics,
   'sequences/basics': sequences_basics,
   'sequences/translation': sequences_translation,
   'sequences/kmers_motifs': sequences_kmers_motifs,

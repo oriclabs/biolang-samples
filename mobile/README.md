@@ -18,7 +18,7 @@ and the expected output.
 
 ## What is bundled
 
-31 of the 32 samples, their inputs from `data/` (3.4 MB, most of it
+32 of the 33 samples, their inputs from `data/` (3.4 MB, most of it
 `many_reads.fastq` for core/streams) and their expected outputs. Left out is
 core/provenance, for the reason its catalogue entry gives under `phone`.
 core/biolang_code has no reference outside BioLang, so its expected output is
@@ -97,7 +97,7 @@ fetches the JSON and takes the picture:
 
 `.github/workflows/mobile-ios.yml` ("Mobile apps") builds the three apps, runs
 every sample in each on an iOS simulator and an Android emulator, and fails
-unless all 31 pass. Each job keeps `results.json` and `screen.png` as the
+unless all of them pass. Each job keeps `results.json` and `screen.png` as the
 artifact `phone-<app>-<system>`; the picture never decides whether a run
 passed. It is started by hand, and each run says which BioLang it tests:
 
