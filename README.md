@@ -54,6 +54,16 @@ Next, work with a table of genes: choose, filter, sort, group, join, reshape and
 [C](c/tables/gene_table.c) or
 [BioLang](bl/tables/gene_table.bl).
 
+Then test a small trial of 15 patients: describe, compare groups, fit a line and correct for many tests, in
+[Python](python/stats/trial.py),
+[R](r/stats/trial.R),
+[JavaScript](javascript/stats/trial.mjs),
+[C#](dotnet/Stats/Trial.cs),
+[Go](go/stats/trial/main.go),
+[Dart](dart/bin/stats/trial.dart),
+[C](c/stats/trial.c) or
+[BioLang](bl/stats/trial.bl).
+
 ## What the samples cover
 
 The samples cover:
@@ -110,6 +120,7 @@ sample's catalogue entry says why.
 | [stats/descriptive](catalogue/stats/descriptive.json)<br>Descriptive statistics: mean, median, sd, variance, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis, summary | [descriptive.bl](bl/stats/descriptive.bl) | [descriptive.py](python/stats/descriptive.py) | [descriptive.R](r/stats/descriptive.R) | [descriptive.mjs](javascript/stats/descriptive.mjs) | [Descriptive.cs](dotnet/Stats/Descriptive.cs) | [main.go](go/stats/descriptive/main.go) | [descriptive.dart](dart/bin/stats/descriptive.dart) | [descriptive.c](c/stats/descriptive.c) | [descriptive.py](biopython/stats/descriptive.py) | [descriptive.R](bioconductor/stats/descriptive.R) |
 | [stats/multivariate](catalogue/stats/multivariate.json)<br>Matrix basics, PCA, k-means and a sparse matrix | [multivariate.bl](bl/stats/multivariate.bl) | [multivariate.py](python/stats/multivariate.py) | [multivariate.R](r/stats/multivariate.R) | [multivariate.mjs](javascript/stats/multivariate.mjs) | [Multivariate.cs](dotnet/Stats/Multivariate.cs) | [main.go](go/stats/multivariate/main.go) | [multivariate.dart](dart/bin/stats/multivariate.dart) | [multivariate.c](c/stats/multivariate.c) | [multivariate.py](biopython/stats/multivariate.py) | [multivariate.R](bioconductor/stats/multivariate.R) |
 | [stats/tests](catalogue/stats/tests.json)<br>t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment and distribution functions | [tests.bl](bl/stats/tests.bl) | [tests.py](python/stats/tests.py) | [tests.R](r/stats/tests.R) | [tests.mjs](javascript/stats/tests.mjs) | [Tests.cs](dotnet/Stats/Tests.cs) | [main.go](go/stats/tests/main.go) | [tests.dart](dart/bin/stats/tests.dart) | [tests.c](c/stats/tests.c) | [tests.py](biopython/stats/tests.py) | [tests.R](bioconductor/stats/tests.R) |
+| [stats/trial](catalogue/stats/trial.json)<br>Statistics, the fourth tutorial: describe, compare groups, correlate, fit a line and correct for many tests in nine steps | [trial.bl](bl/stats/trial.bl) | [trial.py](python/stats/trial.py) | [trial.R](r/stats/trial.R) | [trial.mjs](javascript/stats/trial.mjs) | [Trial.cs](dotnet/Stats/Trial.cs) | [main.go](go/stats/trial/main.go) | [trial.dart](dart/bin/stats/trial.dart) | [trial.c](c/stats/trial.c) | [trial.py](biopython/stats/trial.py) | [trial.R](bioconductor/stats/trial.R) |
 | [tables/gene_table](catalogue/tables/gene_table.json)<br>Working with tables, the third tutorial: choose, filter, sort, group, join, reshape and save a gene table in nine steps | [gene_table.bl](bl/tables/gene_table.bl) | [gene_table.py](python/tables/gene_table.py) | [gene_table.R](r/tables/gene_table.R) | [gene_table.mjs](javascript/tables/gene_table.mjs) | [GeneTable.cs](dotnet/Tables/GeneTable.cs) | [main.go](go/tables/gene_table/main.go) | [gene_table.dart](dart/bin/tables/gene_table.dart) | [gene_table.c](c/tables/gene_table.c) | [gene_table.py](biopython/tables/gene_table.py) | [gene_table.R](bioconductor/tables/gene_table.R) |
 | [tables/joins_pivot_missing](catalogue/tables/joins_pivot_missing.json)<br>Joins, pivot wider and longer, missing values, distinct and counts | [joins_pivot_missing.bl](bl/tables/joins_pivot_missing.bl) | [joins_pivot_missing.py](python/tables/joins_pivot_missing.py) | [joins_pivot_missing.R](r/tables/joins_pivot_missing.R) | [joins_pivot_missing.mjs](javascript/tables/joins_pivot_missing.mjs) | [JoinsPivotMissing.cs](dotnet/Tables/JoinsPivotMissing.cs) | [main.go](go/tables/joins_pivot_missing/main.go) | [joins_pivot_missing.dart](dart/bin/tables/joins_pivot_missing.dart) | [joins_pivot_missing.c](c/tables/joins_pivot_missing.c) | [joins_pivot_missing.py](biopython/tables/joins_pivot_missing.py) | [joins_pivot_missing.R](bioconductor/tables/joins_pivot_missing.R) |
 | [tables/verbs](catalogue/tables/verbs.json)<br>Table verbs: filter, mutate, group_by + summarize, arrange, sort_by, select | [verbs.bl](bl/tables/verbs.bl) | [verbs.py](python/tables/verbs.py) | [verbs.R](r/tables/verbs.R) | [verbs.mjs](javascript/tables/verbs.mjs) | [Verbs.cs](dotnet/Tables/Verbs.cs) | [main.go](go/tables/verbs/main.go) | [verbs.dart](dart/bin/tables/verbs.dart) | [verbs.c](c/tables/verbs.c) | [verbs.py](biopython/tables/verbs.py) | [verbs.R](bioconductor/tables/verbs.R) |
@@ -383,8 +394,8 @@ samples.
 | category | builtins | used | samples |
 |---|---:|---:|---|
 | bio | 330 | 82 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
-| stats | 214 | 39 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models` |
-| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/variant_annotation` |
+| stats | 214 | 40 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models` |
+| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/variant_annotation` |
 | api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
 | plot | 69 | 6 | `visualization/plots` |
 | singlecell | 59 | 6 | `singlecell/qc_normalize` |
@@ -412,7 +423,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-303 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+304 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots

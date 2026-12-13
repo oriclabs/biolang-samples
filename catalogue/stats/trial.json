@@ -1,0 +1,33 @@
+{
+  "title": "Statistics, the fourth tutorial: describe, compare groups, correlate, fit a line and correct for many tests in nine steps",
+  "builtins": [
+    "read_csv",
+    "filter_by",
+    "col",
+    "nrow",
+    "mean",
+    "median",
+    "stdev",
+    "quantile",
+    "ttest",
+    "wilcoxon",
+    "ttest_paired",
+    "anova",
+    "cor",
+    "spearman",
+    "lm",
+    "p_adjust"
+  ],
+  "inputs": [
+    "data/trial.csv"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/trial.csv is made up for the lesson: 15 patients, three doses, one gene measured before and after.",
+    "Biopython has no statistics, so that reference is SciPy and pandas. The Bioconductor one is base R's stats package.",
+    "The t-test is Welch's, the default in BioLang and R. The rank test is exact, as there are no ties. U is the first group's, u_group_a, which is what SciPy and R give; u_statistic is the smaller of the two groups' U."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: it is the script of a tutorial that runs on a computer. stats/tests and stats/correlation_regression do the same on a phone."
+}
