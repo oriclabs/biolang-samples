@@ -2,7 +2,6 @@
 // https://biolang.dev/docs/tutorials/hello-genomics.html
 
 import { BioLang } from "biolang";
-import { fixed } from "../lib/format.mjs";
 
 const bl = await BioLang.create();
 
@@ -16,8 +15,8 @@ console.log(`type ${bl.type(seq)}`);
 const counts = bl.baseCounts(seq);
 console.log(`base_counts A ${counts.A} C ${counts.C} G ${counts.G} T ${counts.T}`);
 const gc = bl.gcContent(seq);
-console.log(`gc_content ${fixed(gc, 4)}`);
-console.log(`at_content ${fixed(1 - gc, 4)}`);
+console.log(`gc_content ${gc.toFixed(4)}`);
+console.log(`at_content ${(1 - gc).toFixed(4)}`);
 
 // Step 3: reverse complement, and back again
 const forward = bl.dna("ATGCGATCG");
@@ -52,7 +51,7 @@ const gene = bl.dna("ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA");
 const protein = bl.translate(bl.transcribe(gene));
 const starts = bl.findMotif(gene, bl.dna("ATG"));
 console.log(`report length ${bl.len(gene)} bp`);
-console.log(`report GC ${fixed(bl.gcContent(gene) * 100, 2)}%`);
+console.log(`report GC ${(bl.gcContent(gene) * 100).toFixed(2)}%`);
 console.log(`report protein ${protein} (${bl.len(protein)} aa)`);
 console.log(`report ATG sites [${starts.join(", ")}]`);
 const bases = bl.baseCounts(gene);
@@ -74,3 +73,5 @@ for (const letters of ["ATGCCCGGGAAATTT", "GGCGCGCGCGCGCGC", "AAATTTAAATTTAAAT"]
   const s = bl.dna(letters);
   console.log(`summary length ${bl.len(s)} GC ${classifyGc(s)} start ${startsWithAtg(s)}`);
 }
+
+bl.dispose();

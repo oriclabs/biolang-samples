@@ -1,10 +1,10 @@
 // Hello Genomics: the ten steps of the first BioLang tutorial, from Dart.
 // https://biolang.dev/docs/tutorials/hello-genomics.html
 
-import 'package:biolang_samples/samples.dart';
+import 'package:biolang/biolang.dart';
 
 void main() {
-  final bl = openSession();
+  final bl = BioLang.open().session();
 
   // Step 1: a DNA sequence
   const seq = Dna('ATGCGATCGATCGATCG');
@@ -16,8 +16,8 @@ void main() {
   final counts = bl.baseCounts(seq);
   print('base_counts A ${counts['A']} C ${counts['C']} G ${counts['G']} T ${counts['T']}');
   final gc = bl.gcContent(seq);
-  print('gc_content ${fixed(gc)}');
-  print('at_content ${fixed(1 - gc)}');
+  print('gc_content ${gc.toStringAsFixed(4)}');
+  print('at_content ${(1 - gc).toStringAsFixed(4)}');
 
   // Step 3: reverse complement, and back again
   const forward = Dna('ATGCGATCG');
@@ -56,7 +56,7 @@ void main() {
   final protein = bl.translate(bl.transcribe(gene));
   final starts = bl.findMotif(gene, const Dna('ATG'));
   print('report length ${bl.len(gene)} bp');
-  print('report GC ${fixed(bl.gcContent(gene) * 100, 2)}%');
+  print('report GC ${(bl.gcContent(gene) * 100).toStringAsFixed(2)}%');
   print('report protein $protein (${bl.len(protein)} aa)');
   print('report ATG sites $starts');
   final bases = bl.baseCounts(gene);
