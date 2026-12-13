@@ -64,6 +64,16 @@ Then test a small trial of 15 patients: describe, compare groups, fit a line and
 [C](c/stats/trial.c) or
 [BioLang](bl/stats/trial.bl).
 
+Last, read the variants of one person from a VCF file, keep the good ones and find the genes they are in, in
+[Python](python/formats/patient_variants.py),
+[R](r/formats/patient_variants.R),
+[JavaScript](javascript/formats/patient_variants.mjs),
+[C#](dotnet/Formats/PatientVariants.cs),
+[Go](go/formats/patient_variants/main.go),
+[Dart](dart/bin/formats/patient_variants.dart),
+[C](c/formats/patient_variants.c) or
+[BioLang](bl/formats/patient_variants.bl).
+
 ## What the samples cover
 
 The samples cover:
@@ -107,6 +117,7 @@ sample's catalogue entry says why.
 | [formats/fastq_qc](catalogue/formats/fastq_qc.json)<br>FASTQ quality control, the second tutorial: check, trim, filter and save sequencing reads in nine steps | [fastq_qc.bl](bl/formats/fastq_qc.bl) | [fastq_qc.py](python/formats/fastq_qc.py) | [fastq_qc.R](r/formats/fastq_qc.R) | [fastq_qc.mjs](javascript/formats/fastq_qc.mjs) | [FastqQc.cs](dotnet/Formats/FastqQc.cs) | [main.go](go/formats/fastq_qc/main.go) | [fastq_qc.dart](dart/bin/formats/fastq_qc.dart) | [fastq_qc.c](c/formats/fastq_qc.c) | [fastq_qc.py](biopython/formats/fastq_qc.py) | [fastq_qc.R](bioconductor/formats/fastq_qc.R) |
 | [formats/genbank_alignments](catalogue/formats/genbank_alignments.json)<br>GenBank features and proteins, a Stockholm alignment, and both written in another format and read back | [genbank_alignments.bl](bl/formats/genbank_alignments.bl) | [genbank_alignments.py](python/formats/genbank_alignments.py) | [genbank_alignments.R](r/formats/genbank_alignments.R) | [genbank_alignments.mjs](javascript/formats/genbank_alignments.mjs) | [GenbankAlignments.cs](dotnet/Formats/GenbankAlignments.cs) | [main.go](go/formats/genbank_alignments/main.go) | [genbank_alignments.dart](dart/bin/formats/genbank_alignments.dart) | [genbank_alignments.c](c/formats/genbank_alignments.c) | [genbank_alignments.py](biopython/formats/genbank_alignments.py) | none |
 | [formats/intervals](catalogue/formats/intervals.json)<br>BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths | [intervals.bl](bl/formats/intervals.bl) | [intervals.py](python/formats/intervals.py) | [intervals.R](r/formats/intervals.R) | [intervals.mjs](javascript/formats/intervals.mjs) | [Intervals.cs](dotnet/Formats/Intervals.cs) | [main.go](go/formats/intervals/main.go) | [intervals.dart](dart/bin/formats/intervals.dart) | [intervals.c](c/formats/intervals.c) | [intervals.py](biopython/formats/intervals.py) | [intervals.R](bioconductor/formats/intervals.R) |
+| [formats/patient_variants](catalogue/formats/patient_variants.json)<br>Variants, the fifth tutorial: read a VCF file, count, filter, place in genes and save in nine steps | [patient_variants.bl](bl/formats/patient_variants.bl) | [patient_variants.py](python/formats/patient_variants.py) | [patient_variants.R](r/formats/patient_variants.R) | [patient_variants.mjs](javascript/formats/patient_variants.mjs) | [PatientVariants.cs](dotnet/Formats/PatientVariants.cs) | [main.go](go/formats/patient_variants/main.go) | [patient_variants.dart](dart/bin/formats/patient_variants.dart) | [patient_variants.c](c/formats/patient_variants.c) | [patient_variants.py](biopython/formats/patient_variants.py) | [patient_variants.R](bioconductor/formats/patient_variants.R) |
 | [formats/sam](catalogue/formats/sam.json)<br>SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates | [sam.bl](bl/formats/sam.bl) | [sam.py](python/formats/sam.py) | [sam.R](r/formats/sam.R) | [sam.mjs](javascript/formats/sam.mjs) | [Sam.cs](dotnet/Formats/Sam.cs) | [main.go](go/formats/sam/main.go) | [sam.dart](dart/bin/formats/sam.dart) | [sam.c](c/formats/sam.c) | [sam.py](biopython/formats/sam.py) | [sam.R](bioconductor/formats/sam.R) |
 | [formats/vcf](catalogue/formats/vcf.json)<br>VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv | [vcf.bl](bl/formats/vcf.bl) | [vcf.py](python/formats/vcf.py) | [vcf.R](r/formats/vcf.R) | [vcf.mjs](javascript/formats/vcf.mjs) | [Vcf.cs](dotnet/Formats/Vcf.cs) | [main.go](go/formats/vcf/main.go) | [vcf.dart](dart/bin/formats/vcf.dart) | [vcf.c](c/formats/vcf.c) | [vcf.py](biopython/formats/vcf.py) | [vcf.R](bioconductor/formats/vcf.R) |
 | [sequences/alignment](catalogue/sequences/alignment.json)<br>Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance | [alignment.bl](bl/sequences/alignment.bl) | [alignment.py](python/sequences/alignment.py) | [alignment.R](r/sequences/alignment.R) | [alignment.mjs](javascript/sequences/alignment.mjs) | [Alignment.cs](dotnet/Sequences/Alignment.cs) | [main.go](go/sequences/alignment/main.go) | [alignment.dart](dart/bin/sequences/alignment.dart) | [alignment.c](c/sequences/alignment.c) | [alignment.py](biopython/sequences/alignment.py) | [alignment.R](bioconductor/sequences/alignment.R) |
@@ -393,9 +404,9 @@ samples.
 <!-- coverage:start -->
 | category | builtins | used | samples |
 |---|---:|---:|---|
-| bio | 330 | 82 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
-| stats | 214 | 40 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models` |
-| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/variant_annotation` |
+| bio | 330 | 87 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| stats | 214 | 40 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `formats/patient_variants`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models` |
+| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/variant_annotation` |
 | api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
 | plot | 69 | 6 | `visualization/plots` |
 | singlecell | 59 | 6 | `singlecell/qc_normalize` |
@@ -423,7 +434,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-304 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+309 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots

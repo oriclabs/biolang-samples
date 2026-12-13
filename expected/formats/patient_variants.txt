@@ -1,0 +1,17 @@
+variants 16
+first chr1:10120 A>G
+quality 50 genotype 0/1
+SNPs 14 indels 3
+places with two new alleles 1
+passed 14
+quality 30 or more 13
+too few reads chr2:22310 8
+mean depth 31.2
+kept 12
+transitions 8 transversions 2 ratio 4.00
+genotypes 0/1 7, 1/1 4, 1/2 1
+heterozygous to homozygous 2.00
+chr1 6, chr2 3, chrX 3
+in a gene 7 of 12
+GENE1 2, GENE2 2, GENE3 2, GENE4 1
+saved 12 variants

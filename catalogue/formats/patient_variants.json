@@ -1,0 +1,32 @@
+{
+  "title": "Variants, the fifth tutorial: read a VCF file, count, filter, place in genes and save in nine steps",
+  "builtins": [
+    "read_vcf",
+    "to_table",
+    "variant_stats",
+    "filter_pass",
+    "vcf_filter",
+    "allele_freq",
+    "bind_cols",
+    "filter_by",
+    "mean",
+    "count_by",
+    "het_hom_ratio",
+    "bed_intersect",
+    "write_vcf"
+  ],
+  "inputs": [
+    "data/patient.vcf"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/patient.vcf is made up for the lesson: 16 variants of one person. The genes are made up too.",
+    "Biopython does not read VCF files, so that reference is pandas. The Bioconductor one is VariantAnnotation and GenomicRanges.",
+    "variant_stats counts every new allele, so a place with two counts twice, as VariantAnnotation's expand() does.",
+    "VCF positions count from 1. bed_intersect takes 0-based, half-open intervals, so a variant at POS is POS - 1 to POS. Only its first base is looked up.",
+    "The JavaScript package has no variant_stats or filter_pass, so it counts each allele with is_snp, is_indel and is_transition. It cannot write files either, so Node writes the result."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: it is the script of a tutorial that runs on a computer and saves a file beside itself. formats/vcf does the same steps on a phone."
+}
