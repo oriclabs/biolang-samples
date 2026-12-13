@@ -33,6 +33,17 @@ Every version prints [the same result](expected/sequences/hello_genomics.txt),
 which comes from [Biopython](biopython/sequences/hello_genomics.py) and
 [Bioconductor](bioconductor/sequences/hello_genomics.R).
 
+Then do the same with real sequencing reads: check, trim, filter and save a
+FASTQ file in nine steps, in
+[Python](python/formats/fastq_qc.py),
+[R](r/formats/fastq_qc.R),
+[JavaScript](javascript/formats/fastq_qc.mjs),
+[C#](dotnet/Formats/FastqQc.cs),
+[Go](go/formats/fastq_qc/main.go),
+[Dart](dart/bin/formats/fastq_qc.dart),
+[C](c/formats/fastq_qc.c) or
+[BioLang](bl/formats/fastq_qc.bl).
+
 ## What the samples cover
 
 The samples cover:
@@ -73,6 +84,7 @@ sample's catalogue entry says why.
 | [formats/blast_protein](catalogue/formats/blast_protein.json)<br>BLAST hits and the best of each query, protein properties as ProtParam reports them, primer melting temperatures | [blast_protein.bl](bl/formats/blast_protein.bl) | [blast_protein.py](python/formats/blast_protein.py) | [blast_protein.R](r/formats/blast_protein.R) | [blast_protein.mjs](javascript/formats/blast_protein.mjs) | [BlastProtein.cs](dotnet/Formats/BlastProtein.cs) | [main.go](go/formats/blast_protein/main.go) | [blast_protein.dart](dart/bin/formats/blast_protein.dart) | [blast_protein.c](c/formats/blast_protein.c) | [blast_protein.py](biopython/formats/blast_protein.py) | none |
 | [formats/fasta](catalogue/formats/fasta.json)<br>FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back | [fasta.bl](bl/formats/fasta.bl) | [fasta.py](python/formats/fasta.py) | [fasta.R](r/formats/fasta.R) | [fasta.mjs](javascript/formats/fasta.mjs) | [Fasta.cs](dotnet/Formats/Fasta.cs) | [main.go](go/formats/fasta/main.go) | [fasta.dart](dart/bin/formats/fasta.dart) | [fasta.c](c/formats/fasta.c) | [fasta.py](biopython/formats/fasta.py) | [fasta.R](bioconductor/formats/fasta.R) |
 | [formats/fastq](catalogue/formats/fastq.json)<br>FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary | [fastq.bl](bl/formats/fastq.bl) | [fastq.py](python/formats/fastq.py) | [fastq.R](r/formats/fastq.R) | [fastq.mjs](javascript/formats/fastq.mjs) | [Fastq.cs](dotnet/Formats/Fastq.cs) | [main.go](go/formats/fastq/main.go) | [fastq.dart](dart/bin/formats/fastq.dart) | [fastq.c](c/formats/fastq.c) | [fastq.py](biopython/formats/fastq.py) | [fastq.R](bioconductor/formats/fastq.R) |
+| [formats/fastq_qc](catalogue/formats/fastq_qc.json)<br>FASTQ quality control, the second tutorial: check, trim, filter and save sequencing reads in nine steps | [fastq_qc.bl](bl/formats/fastq_qc.bl) | [fastq_qc.py](python/formats/fastq_qc.py) | [fastq_qc.R](r/formats/fastq_qc.R) | [fastq_qc.mjs](javascript/formats/fastq_qc.mjs) | [FastqQc.cs](dotnet/Formats/FastqQc.cs) | [main.go](go/formats/fastq_qc/main.go) | [fastq_qc.dart](dart/bin/formats/fastq_qc.dart) | [fastq_qc.c](c/formats/fastq_qc.c) | [fastq_qc.py](biopython/formats/fastq_qc.py) | [fastq_qc.R](bioconductor/formats/fastq_qc.R) |
 | [formats/genbank_alignments](catalogue/formats/genbank_alignments.json)<br>GenBank features and proteins, a Stockholm alignment, and both written in another format and read back | [genbank_alignments.bl](bl/formats/genbank_alignments.bl) | [genbank_alignments.py](python/formats/genbank_alignments.py) | [genbank_alignments.R](r/formats/genbank_alignments.R) | [genbank_alignments.mjs](javascript/formats/genbank_alignments.mjs) | [GenbankAlignments.cs](dotnet/Formats/GenbankAlignments.cs) | [main.go](go/formats/genbank_alignments/main.go) | [genbank_alignments.dart](dart/bin/formats/genbank_alignments.dart) | [genbank_alignments.c](c/formats/genbank_alignments.c) | [genbank_alignments.py](biopython/formats/genbank_alignments.py) | none |
 | [formats/intervals](catalogue/formats/intervals.json)<br>BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths | [intervals.bl](bl/formats/intervals.bl) | [intervals.py](python/formats/intervals.py) | [intervals.R](r/formats/intervals.R) | [intervals.mjs](javascript/formats/intervals.mjs) | [Intervals.cs](dotnet/Formats/Intervals.cs) | [main.go](go/formats/intervals/main.go) | [intervals.dart](dart/bin/formats/intervals.dart) | [intervals.c](c/formats/intervals.c) | [intervals.py](biopython/formats/intervals.py) | [intervals.R](bioconductor/formats/intervals.R) |
 | [formats/sam](catalogue/formats/sam.json)<br>SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates | [sam.bl](bl/formats/sam.bl) | [sam.py](python/formats/sam.py) | [sam.R](r/formats/sam.R) | [sam.mjs](javascript/formats/sam.mjs) | [Sam.cs](dotnet/Formats/Sam.cs) | [main.go](go/formats/sam/main.go) | [sam.dart](dart/bin/formats/sam.dart) | [sam.c](c/formats/sam.c) | [sam.py](biopython/formats/sam.py) | [sam.R](bioconductor/formats/sam.R) |
@@ -358,8 +370,8 @@ samples.
 <!-- coverage:start -->
 | category | builtins | used | samples |
 |---|---:|---:|---|
-| bio | 330 | 81 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
-| stats | 214 | 39 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models` |
+| bio | 330 | 82 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| stats | 214 | 39 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models` |
 | table | 100 | 24 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/sam`, `formats/vcf`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/variant_annotation` |
 | api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
 | plot | 69 | 6 | `visualization/plots` |
@@ -388,7 +400,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-296 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+297 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots

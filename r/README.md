@@ -37,6 +37,7 @@ version" warning; it goes to standard error, which is not compared.
 | Sample | File | What it shows |
 |---|---|---|
 | sequences/hello_genomics | `sequences/hello_genomics.R` | Start here: the ten steps of the [first tutorial](https://biolang.dev/docs/tutorials/hello-genomics.html), from a DNA sequence to a small report |
+| formats/fastq_qc | `formats/fastq_qc.R` | Then this: the nine steps of the [second tutorial](https://biolang.dev/docs/tutorials/fastq-pipeline.html): check, trim, filter and save sequencing reads |
 | sequences/basics | `sequences/basics.R` | `bl_dna()`, validation, base counts, GC content, complements, transcription, translation |
 | sequences/translation | `sequences/translation.R` | translation to and through stop codons, six frames, codon usage, a TTG start |
 | sequences/kmers_motifs | `sequences/kmers_motifs.R` | k-mer and canonical k-mer counts, motif positions, restriction sites, ORFs on both strands |

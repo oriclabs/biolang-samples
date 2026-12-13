@@ -49,6 +49,7 @@ run from inside `dotnet/`: `Common.Root` walks up to the folder that holds
 | Sample | File | What it shows |
 |---|---|---|
 | sequences/hello_genomics | `Sequences/HelloGenomics.cs` | Start here: the ten steps of the [first tutorial](https://biolang.dev/docs/tutorials/hello-genomics.html), from a DNA sequence to a small report |
+| formats/fastq_qc | `Formats/FastqQc.cs` | Then this: the nine steps of the [second tutorial](https://biolang.dev/docs/tutorials/fastq-pipeline.html): check, trim, filter and save sequencing reads |
 | sequences/basics | `Sequences/Basics.cs` | `Wire.Dna`, validation (a `BioLangException` from `Dna`), base counts, GC content, complements, transcription, translation |
 | sequences/translation | `Sequences/Translation.cs` | translation to the first stop codon and, with `to_stop` off, through stops; six frames; codon usage; a TTG start |
 | sequences/kmers_motifs | `Sequences/KmersMotifs.cs` | k-mer and canonical k-mer counts ranked in LINQ, motif positions, restriction sites, ORFs on both strands as records |
