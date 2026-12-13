@@ -1,0 +1,10 @@
+species 6, bases 1140
+chimpanzee 132 differences, 88.4% the same
+gorilla 142 differences, 87.5% the same
+orangutan 169 differences, 85.2% the same
+gibbon 188 differences, 83.5% the same
+macaque 241 differences, 78.9% the same
+mitochondrial code 380 letters, standard code 29
+chimpanzee 25, gorilla 27, orangutan 45, gibbon 42, macaque 72
+chimpanzee to gorilla 0.1175
+(macaque,(gibbon,(orangutan,(gorilla,(human,chimpanzee)))));
