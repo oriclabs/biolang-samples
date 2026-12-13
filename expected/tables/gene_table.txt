@@ -1,0 +1,25 @@
+rows 10 columns 7
+columns gene, sample1, sample2, sample3, condition, pvalue, log2fc
+first BRCA1 12.5 treatment
+selected gene, sample1, condition
+renamed gene, expression, condition
+control KRAS, PTEN, APC, RB1
+above 10 BRCA1, EGFR, MYC, PIK3CA
+MYC 22.1
+EGFR 15.1
+BRCA1 12.5
+BRCA1 mean 12.50
+TP53 mean 8.33
+EGFR mean 15.20
+control genes 4 mean 5.27 highest 7.50
+treatment genes 6 mean 13.16 highest 22.20
+BRCA1 chr17 12.5
+TP53 chr17 8.3
+EGFR chr7 15.1
+no chromosome 7
+long rows 30
+BRCA1 sample1 12.5
+BRCA1 sample2 11.8
+BRCA1 sample3 13.2
+wide rows 10
+saved 6 rows, highest MYC

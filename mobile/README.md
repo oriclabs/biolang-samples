@@ -18,10 +18,10 @@ and the expected output.
 
 ## What is bundled
 
-32 of the 34 samples, their inputs from `data/` (3.4 MB, most of it
+32 of the 36 samples, their inputs from `data/` (3.4 MB, most of it
 `many_reads.fastq` for core/streams) and their expected outputs. Left out are
-core/provenance and formats/fastq_qc, for the reason each one's catalogue entry
-gives under `phone`.
+core/provenance, formats/fastq_qc, tables/gene_table and workflows/airway, for
+the reason each one's catalogue entry gives under `phone`.
 core/biolang_code has no reference outside BioLang, so its expected output is
 what the desktop versions all print (`tools/expected/`). Each
 sample is the desktop Dart, .NET or JavaScript sample, ported by
