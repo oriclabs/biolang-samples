@@ -1,0 +1,26 @@
+{
+  "title": "Enrichment, the eighth tutorial: which of 1,567 pathways does a steroid turn down, in nine steps",
+  "builtins": [
+    "read_csv",
+    "filter_by",
+    "read_gmt",
+    "phyper",
+    "enrich",
+    "write_csv"
+  ],
+  "inputs": [
+    "data/steroid_results.csv",
+    "data/reactome.gmt"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/steroid_results.csv is the result of workflows/steroid_genes for every gene (the airway study, Himes et al. 2014, GEO series GSE52778), written by data/make_steroid_results.py with the gene symbols of the HGNC (CC0).",
+    "data/reactome.gmt is ReactomePathways.gmt of Reactome version 98, unchanged (CC0). The test also works with any other GMT file.",
+    "The background is the measured genes that are in at least one pathway. Pathways of 10 to 500 such genes are tested.",
+    "The expected output comes from SciPy's hypergeom and R's phyper, each with its own Benjamini-Hochberg correction.",
+    "The JavaScript package has no read_gmt or enrich, so that version reads the file with Node and tests each pathway with phyper and p_adjust. It cannot write files either, so Node writes the result."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: its pathway file is 1 MB, and workflows/enrichment runs the same test on a phone."
+}

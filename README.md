@@ -84,7 +84,7 @@ Next, find the genes a steroid switches on or off in a real RNA-seq study, in
 [C](c/workflows/steroid_genes.c) or
 [BioLang](bl/workflows/steroid_genes.bl).
 
-Last, weigh and compare the proteins of haemoglobin, and make the change behind sickle cell, in
+Then, weigh and compare the proteins of haemoglobin, and make the change behind sickle cell, in
 [Python](python/sequences/haemoglobin.py),
 [R](r/sequences/haemoglobin.R),
 [JavaScript](javascript/sequences/haemoglobin.mjs),
@@ -93,6 +93,16 @@ Last, weigh and compare the proteins of haemoglobin, and make the change behind 
 [Dart](dart/bin/sequences/haemoglobin.dart),
 [C](c/sequences/haemoglobin.c) or
 [BioLang](bl/sequences/haemoglobin.bl).
+
+Last, find the pathways those steroid genes share, in
+[Python](python/workflows/pathways.py),
+[R](r/workflows/pathways.R),
+[JavaScript](javascript/workflows/pathways.mjs),
+[C#](dotnet/Workflows/Pathways.cs),
+[Go](go/workflows/pathways/main.go),
+[Dart](dart/bin/workflows/pathways.dart),
+[C](c/workflows/pathways.c) or
+[BioLang](bl/workflows/pathways.bl).
 
 ## What the samples cover
 
@@ -160,6 +170,7 @@ sample's catalogue entry says why.
 | [workflows/airway](catalogue/workflows/airway.json)<br>A real RNA-seq study, airway (Himes et al. 2014): 63,677 genes, the response to a steroid by a linear model and by a count model | [airway.bl](bl/workflows/airway.bl) | [airway.py](python/workflows/airway.py) | [airway.R](r/workflows/airway.R) | [airway.mjs](javascript/workflows/airway.mjs) | [Airway.cs](dotnet/Workflows/Airway.cs) | [main.go](go/workflows/airway/main.go) | [airway.dart](dart/bin/workflows/airway.dart) | [airway.c](c/workflows/airway.c) | [airway.py](biopython/workflows/airway.py) | [airway.R](bioconductor/workflows/airway.R) |
 | [workflows/diff_expr](catalogue/workflows/diff_expr.json)<br>Differential expression gene by gene: CPM, Welch t-test, log2 fold change, Benjamini-Hochberg | [diff_expr.bl](bl/workflows/diff_expr.bl) | [diff_expr.py](python/workflows/diff_expr.py) | [diff_expr.R](r/workflows/diff_expr.R) | [diff_expr.mjs](javascript/workflows/diff_expr.mjs) | [DiffExpr.cs](dotnet/Workflows/DiffExpr.cs) | [main.go](go/workflows/diff_expr/main.go) | [diff_expr.dart](dart/bin/workflows/diff_expr.dart) | [diff_expr.c](c/workflows/diff_expr.c) | [diff_expr.py](biopython/workflows/diff_expr.py) | [diff_expr.R](bioconductor/workflows/diff_expr.R) |
 | [workflows/enrichment](catalogue/workflows/enrichment.json)<br>Over-representation analysis: hypergeometric upper tail and Benjamini-Hochberg | [enrichment.bl](bl/workflows/enrichment.bl) | [enrichment.py](python/workflows/enrichment.py) | [enrichment.R](r/workflows/enrichment.R) | n/a | [Enrichment.cs](dotnet/Workflows/Enrichment.cs) | [main.go](go/workflows/enrichment/main.go) | [enrichment.dart](dart/bin/workflows/enrichment.dart) | [enrichment.c](c/workflows/enrichment.c) | [enrichment.py](biopython/workflows/enrichment.py) | [enrichment.R](bioconductor/workflows/enrichment.R) |
+| [workflows/pathways](catalogue/workflows/pathways.json)<br>Enrichment, the eighth tutorial: which of 1,567 pathways does a steroid turn down, in nine steps | [pathways.bl](bl/workflows/pathways.bl) | [pathways.py](python/workflows/pathways.py) | [pathways.R](r/workflows/pathways.R) | [pathways.mjs](javascript/workflows/pathways.mjs) | [Pathways.cs](dotnet/Workflows/Pathways.cs) | [main.go](go/workflows/pathways/main.go) | [pathways.dart](dart/bin/workflows/pathways.dart) | [pathways.c](c/workflows/pathways.c) | [pathways.py](biopython/workflows/pathways.py) | [pathways.R](bioconductor/workflows/pathways.R) |
 | [workflows/rnaseq_models](catalogue/workflows/rnaseq_models.json)<br>RNA-seq models with a batch in the design: negative binomial fits and Wald tests, variance-stabilised counts, moderated linear models | [rnaseq_models.bl](bl/workflows/rnaseq_models.bl) | [rnaseq_models.py](python/workflows/rnaseq_models.py) | [rnaseq_models.R](r/workflows/rnaseq_models.R) | [rnaseq_models.mjs](javascript/workflows/rnaseq_models.mjs) | [RnaseqModels.cs](dotnet/Workflows/RnaseqModels.cs) | [main.go](go/workflows/rnaseq_models/main.go) | [rnaseq_models.dart](dart/bin/workflows/rnaseq_models.dart) | [rnaseq_models.c](c/workflows/rnaseq_models.c) | none | [rnaseq_models.R](bioconductor/workflows/rnaseq_models.R) |
 | [workflows/steroid_genes](catalogue/workflows/steroid_genes.json)<br>RNA-seq, the sixth tutorial: which of 63,677 genes answer to a steroid, in nine steps | [steroid_genes.bl](bl/workflows/steroid_genes.bl) | [steroid_genes.py](python/workflows/steroid_genes.py) | [steroid_genes.R](r/workflows/steroid_genes.R) | [steroid_genes.mjs](javascript/workflows/steroid_genes.mjs) | [SteroidGenes.cs](dotnet/Workflows/SteroidGenes.cs) | [main.go](go/workflows/steroid_genes/main.go) | [steroid_genes.dart](dart/bin/workflows/steroid_genes.dart) | [steroid_genes.c](c/workflows/steroid_genes.c) | [steroid_genes.py](biopython/workflows/steroid_genes.py) | [steroid_genes.R](bioconductor/workflows/steroid_genes.R) |
 | [workflows/structures](catalogue/workflows/structures.json)<br>Protein structures: backbone angles, disulfide bonds, contacts, solvent-accessible surface and the fit of two crystal structures | [structures.bl](bl/workflows/structures.bl) | [structures.py](python/workflows/structures.py) | [structures.R](r/workflows/structures.R) | [structures.mjs](javascript/workflows/structures.mjs) | [Structures.cs](dotnet/Workflows/Structures.cs) | [main.go](go/workflows/structures/main.go) | [structures.dart](dart/bin/workflows/structures.dart) | [structures.c](c/workflows/structures.c) | [structures.py](biopython/workflows/structures.py) | none |
@@ -427,8 +438,8 @@ samples.
 | category | builtins | used | samples |
 |---|---:|---:|---|
 | bio | 330 | 92 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/basics`, `sequences/haemoglobin`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
-| stats | 214 | 40 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `formats/patient_variants`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes` |
-| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/haemoglobin`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/variant_annotation` |
+| stats | 214 | 41 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `formats/patient_variants`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/pathways`, `workflows/rnaseq_models`, `workflows/steroid_genes` |
+| table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/haemoglobin`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/pathways`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/variant_annotation` |
 | api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
 | plot | 69 | 6 | `visualization/plots` |
 | singlecell | 59 | 6 | `singlecell/qc_normalize` |
@@ -445,7 +456,7 @@ samples.
 | text | 20 | 12 | `core/provenance`, `core/text_files`, `core/utilities` |
 | transfer | 20 | 0 | not covered: downloads and uploads files (HTTP, FTP, S3): needs the network |
 | container | 14 | 0 | not covered: runs tools in Docker or Singularity containers: needs those installed |
-| enrich | 12 | 2 | `workflows/enrichment` |
+| enrich | 12 | 2 | `workflows/enrichment`, `workflows/pathways` |
 | kmer | 12 | 2 | `sequences/kmers_motifs` |
 | datetime | 11 | 5 | `core/utilities` |
 | hash | 11 | 4 | `core/utilities` |
@@ -456,7 +467,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-314 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+315 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots
@@ -521,3 +532,14 @@ MIT, see [LICENSE](LICENSE).
 `data/airway_counts.tsv` and `data/airway_samples.tsv` come from the Bioconductor
 package [airway](https://bioconductor.org/packages/airway) by Michael Love, which is
 under the LGPL; [data/make_airway.R](data/make_airway.R) says how they were made.
+
+`data/steroid_results.csv` was worked out from those counts, with gene symbols of the
+[HGNC](https://www.genenames.org/) (CC0);
+[data/make_steroid_results.py](data/make_steroid_results.py) says how.
+
+`data/reactome.gmt` is the pathway file of [Reactome](https://reactome.org/) version 98
+(CC0), unchanged.
+
+`data/haemoglobin.fasta` holds the entries P69905, P68871 and P02088 of
+[UniProt](https://www.uniprot.org/), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
