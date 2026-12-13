@@ -1,5 +1,7 @@
 """Writes data/steroid_results.csv: the result of workflows/steroid_genes for
-every gene, with the gene's symbol in place of its Ensembl number.
+every gene, with the gene's symbol in place of its Ensembl number. And
+data/steroid_levels.csv: how active the 20 genes with the smallest adjusted
+p-values are in each sample, as log2(counts per million + 1).
 
     python data/make_steroid_results.py hgnc_complete_set.txt
 
@@ -36,3 +38,10 @@ with open(here / "steroid_results.csv", "w", encoding="ascii", newline="\n") as 
             seen.add(symbol)
             out.write(f"{symbol},{r['log2fc']:.4f},{r['padj']:.4g}\n")
 print(f"wrote {len(seen)} genes")
+
+first = sorted((r for r in results if r["gene"] in symbols), key=lambda r: r["padj"])[:20]
+people = dict(zip(dict.fromkeys(samples.to_pandas()["cell"]), range(1, 5)))
+names = {r["sample"]: f"{'treated' if r['dex'] == 'trt' else 'untreated'}_{people[r['cell']]}" for r in samples.to_dicts()}
+levels = logs.set_index("gene").loc[[r["gene"] for r in first]].rename(index=symbols, columns=names)
+levels[[f"{kind}_{i}" for kind in ("untreated", "treated") for i in range(1, 5)]].round(3).to_csv(here / "steroid_levels.csv", lineterminator="\n")
+print(f"wrote {len(levels)} genes with their levels")

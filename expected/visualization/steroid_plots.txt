@@ -1,0 +1,6 @@
+genes 14981
+less than doubled or halved 14411
+up 341, down 227
+ZBTB16 -0.95 -0.94 -1.02 -0.78 1.00 0.86 0.63 1.19
+PER1 untreated: median 2.98
+PER1 treated: median 5.98

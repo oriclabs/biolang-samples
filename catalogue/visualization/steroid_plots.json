@@ -1,0 +1,25 @@
+{
+  "title": "Plots, the ninth tutorial: see what a steroid does to 14,981 genes, in five steps",
+  "builtins": [
+    "read_csv",
+    "histogram",
+    "volcano",
+    "heatmap",
+    "normalize",
+    "layered_plot",
+    "save_svg"
+  ],
+  "inputs": [
+    "data/steroid_results.csv",
+    "data/steroid_levels.csv"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/steroid_results.csv is the result of workflows/steroid_genes for every gene (the airway study, Himes et al. 2014, GEO series GSE52778), and data/steroid_levels.csv the levels of its top 20 genes in each sample. data/make_steroid_results.py writes both.",
+    "The expected output is the numbers printed, not the pictures: each language draws its own.",
+    "The JavaScript package cannot write files, so Node writes the pictures."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: its results file is 1 MB, and visualization/plots draws on a phone."
+}
