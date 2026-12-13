@@ -1,0 +1,41 @@
+{
+  "title": "A real RNA-seq study, airway (Himes et al. 2014): 63,677 genes, the response to a steroid by a linear model and by a count model",
+  "builtins": [
+    "read_tsv",
+    "model_matrix",
+    "nb_fit",
+    "nb_test",
+    "gene_lm_fit",
+    "gene_lm_test",
+    "filter",
+    "reduce",
+    "mutate",
+    "sum",
+    "col",
+    "log2",
+    "mean",
+    "range",
+    "sort_by",
+    "head",
+    "map",
+    "each",
+    "join",
+    "len",
+    "println"
+  ],
+  "inputs": [
+    "data/airway_counts.tsv",
+    "data/airway_samples.tsv"
+  ],
+  "notes": [
+    "data/airway_counts.tsv is the table of read counts in the Bioconductor package airway (Michael Love, LGPL), written by data/make_airway.R; the study is GEO series GSE52778, Himes et al. 2014, PLoS ONE 9(6): e99625.",
+    "Biopython has no such models. The Python reference writes the linear model out from Smyth (2004) with NumPy and SciPy, and fits the count model of the five named genes with statsmodels. It shares no code with limma or DESeq2, and agrees with them on every line.",
+    "The linear model agrees with limma for all 22,369 genes to about 12 digits.",
+    "The count model is not compared gene by gene here, because nb_fit() follows the DESeq2 paper but is not DESeq2. Its size factors are the same, and its fold changes of the named genes agree to the digit shown. The number of genes with an adjusted p-value below 0.05 is 4,000 for DESeq2 1.50.2 and 5,361 for BioLang 1.9.0, which reports too many in a study with so few samples; with the fix for the next version it is 3,858, and 3,847 of those are DESeq2's too.",
+    "Counts per million with plain totals would make 1,784 genes go up and 3,296 down. With the totals evened out by the size factors it is 2,402 and 2,394.",
+    "In JavaScript a table over 1 MB comes back as a handle that is read a page at a time."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: its table of counts is 2.3 MB, and workflows/rnaseq_models fits the same models on a phone."
+}

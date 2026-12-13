@@ -8,6 +8,7 @@ scores_of <- function(reads) as(quality(reads), "IntegerList")
 # a read up to the last place where 5 bases in a row have a mean quality of at
 # least the threshold.
 trim_end <- function(scores, threshold) {
+  if (length(scores) < 5) return(0)
   for (end in length(scores):5) if (mean(scores[(end - 4):end]) >= threshold) return(end)
   0
 }

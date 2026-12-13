@@ -1,0 +1,48 @@
+# The airway study (Himes et al. 2014): which genes does the steroid
+# dexamethasone switch on or off in human airway smooth muscle cells? Four cell
+# lines, each untreated and treated, so the design is ~ cell + dex.
+#
+# A negative binomial model of the counts (nb_fit), and a linear model of their
+# logarithms for each gene (gene_lm_fit). Significant means an adjusted p-value
+# below 0.05.
+
+let all = read_tsv("data/airway_counts.tsv")
+let samples = read_tsv("data/airway_samples.tsv")
+let names = col(samples, "sample")
+let design = model_matrix(samples, "~ cell + dex", {rows: "sample", reference: {dex: "untrt"}})
+println(f"genes {len(all)} samples {len(samples)} reads {names |> map(|s| sum(col(all, s))) |> sum()}")
+
+# Genes with hardly any reads say nothing.
+let counts = all |> filter(|r| (names |> map(|s| r[s]) |> sum()) >= 10)
+println(f"genes with at least 10 reads {len(counts)}")
+
+# The count model. Its size factors say how deeply each sample was sequenced.
+let fit = nb_fit(counts, design)
+println("size factors " + (fit.size_factors |> map(|f| f"{f:.4f}") |> join(" ")))
+let counted = nb_test(fit, "dextrt").results
+
+# Logarithms of counts per million: a linear model for each gene, with the
+# variances drawn towards a common value. The totals are evened out with the
+# size factors: a few busy genes can make up a large part of a plain total.
+let depth = names |> map(|s| sum(col(counts, s))) |> mean()
+let logcpm = range(0, len(names)) |> reduce(counts, |t, i| {
+    let total = fit.size_factors[i] * depth
+    t |> mutate(names[i], |r| log2(r[names[i]] / total * 1000000.0 + 1.0))
+})
+let linear = gene_lm_fit(logcpm, design)
+println(f"linear model: prior variance {linear.prior_variance:.4f} with {linear.prior_df:.3f} degrees of freedom")
+let res = gene_lm_test(linear, "dextrt").results |> sort_by(|r| r.pvalue)
+let hits = res |> filter(|r| r.padj < 0.05)
+let up = hits |> filter(|r| r.log2fc > 0)
+println(f"significant {len(hits)}: up {len(up)} down {len(hits) - len(up)}")
+println("gene log2fc t padj")
+res |> head(8) |> each(|r| println(f"{r.gene} {r.log2fc:.4f} {r.stat:.3f} {r.padj:.3e}"))
+
+# Genes the paper names as answering to the steroid, by both models.
+let named = [
+    ["DUSP1", "ENSG00000120129"], ["KLF15", "ENSG00000163884"], ["PER1", "ENSG00000179094"],
+    ["TSC22D3", "ENSG00000157514"], ["CRISPLD2", "ENSG00000103196"]
+]
+fn change(table, gene) { (table |> filter(|r| r.gene == gene))[0].log2fc }
+println("gene log2fc by the linear model, by the count model")
+named |> each(|n| println(f"{n[0]} {change(res, n[1]):.1f} {change(counted, n[1]):.1f}"))
