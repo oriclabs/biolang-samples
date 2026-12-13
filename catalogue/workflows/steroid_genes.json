@@ -1,0 +1,29 @@
+{
+  "title": "RNA-seq, the sixth tutorial: which of 63,677 genes answer to a steroid, in nine steps",
+  "builtins": [
+    "read_tsv",
+    "filter_low_counts",
+    "size_factors",
+    "table",
+    "model_matrix",
+    "gene_lm_fit",
+    "gene_lm_test",
+    "filter_by",
+    "write_csv",
+    "read_csv"
+  ],
+  "inputs": [
+    "data/airway_counts.tsv",
+    "data/airway_samples.tsv"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "The data are those of workflows/airway: the airway study, Himes et al. 2014, GEO series GSE52778.",
+    "The Bioconductor reference is limma with DESeq2's size factors. Biopython has no such models, so that reference writes the moderated t test out from Smyth (2004) with pandas and SciPy.",
+    "R writes the numbers of filter_low_counts as 10L and 4L. In 1.9.0 a plain 4 is sent as a decimal, which that function ignored without a word; the next version takes both.",
+    "The JavaScript package cannot write files, so Node writes the result."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: its table of counts is 2.3 MB, and workflows/rnaseq_models fits the same model on a phone."
+}
