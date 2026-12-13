@@ -14,7 +14,7 @@ install.packages(c("BiocManager", "dplyr", "ggplot2", "jsonlite", "openssl", "Ma
                    "ape", "igraph"))
 BiocManager::install(c("Biostrings", "pwalign", "ShortRead", "GenomicRanges",
                        "rtracklayer", "VariantAnnotation", "Rsamtools", "cigarillo",
-                       "SingleCellExperiment", "scuttle", "DESeq2", "limma"))
+                       "SingleCellExperiment", "scuttle", "DESeq2", "limma", "KEGGREST"))
 ```
 
 Checked with R 4.6.1 and Bioconductor 3.23:
@@ -40,6 +40,7 @@ Checked with R 4.6.1 and Bioconductor 3.23:
 | igraph | 2.3.3 |
 | DESeq2 | 1.52.0 |
 | limma | 3.68.5 |
+| KEGGREST | 1.50.0 |
 
 ## Run
 
