@@ -33,7 +33,7 @@ Every version prints [the same result](expected/sequences/hello_genomics.txt),
 which comes from [Biopython](biopython/sequences/hello_genomics.py) and
 [Bioconductor](bioconductor/sequences/hello_genomics.R).
 
-Then do the same with real sequencing reads: check, trim, filter and save a
+Then do the same with a small practice file of sequencing reads: check, trim, filter and save a
 FASTQ file in nine steps, in
 [Python](python/formats/fastq_qc.py),
 [R](r/formats/fastq_qc.R),
