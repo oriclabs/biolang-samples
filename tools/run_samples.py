@@ -21,6 +21,7 @@ implementations are compared with each other instead.
     python tools/run_samples.py --sample stats/      # samples whose name starts so
     python tools/run_samples.py -v                   # show a diff for each failure
     python tools/run_samples.py --write-expected     # write expected/ from the references
+    python tools/run_samples.py --internet           # also those that need the internet
 
 Tools are found on PATH, or named by environment variables:
 
@@ -451,12 +452,17 @@ def main() -> int:
     parser.add_argument("--write-expected", action="store_true",
                         help="write expected/ from the references (only where they agree)")
     parser.add_argument("-v", "--verbose", action="store_true")
+    parser.add_argument("--internet", action="store_true",
+                        help="also the samples that ask public databases; one named with --sample always runs")
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     impls = [i for i in IMPLS if i in args.impl.split(",")]
     names = [n for n in samples() if n.startswith(args.sample)]
+    if not args.internet:
+        # Their answers change when a database does, and a database can be away.
+        names = [n for n in names if n == args.sample or not catalogue(n).get("internet")]
     runner = Runner()
 
     if args.write_expected:

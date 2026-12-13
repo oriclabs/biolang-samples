@@ -124,7 +124,7 @@ Then find our closest relative among the apes from one gene, in
 [C](c/sequences/apes.c) or
 [BioLang](bl/sequences/apes.bl).
 
-Last, go through a big FASTQ file in batches, without loading it, in
+Then go through a big FASTQ file in batches, without loading it, in
 [Python](python/formats/big_fastq.py),
 [R](r/formats/big_fastq.R),
 [JavaScript](javascript/formats/big_fastq.mjs),
@@ -133,6 +133,17 @@ Last, go through a big FASTQ file in batches, without loading it, in
 [Dart](dart/bin/formats/big_fastq.dart),
 [C](c/formats/big_fastq.c) or
 [BioLang](bl/formats/big_fastq.bl).
+
+Last, follow one mutation through NCBI, Ensembl, UniProt, KEGG and PDB (this one
+needs the internet), in
+[Python](python/formats/databases.py),
+[R](r/formats/databases.R),
+[JavaScript](javascript/formats/databases.mjs),
+[C#](dotnet/Formats/Databases.cs),
+[Go](go/formats/databases/main.go),
+[Dart](dart/bin/formats/databases.dart),
+[C](c/formats/databases.c) or
+[BioLang](bl/formats/databases.bl).
 
 ## What the samples cover
 
@@ -173,6 +184,7 @@ sample's catalogue entry says why.
 | [core/utilities](catalogue/core/utilities.json)<br>Small builtins: strings, regex, hashes, base64, dates, JSON, records, types, maths, lists, sets, coordinates, ICD-10 | [utilities.bl](bl/core/utilities.bl) | [utilities.py](python/core/utilities.py) | [utilities.R](r/core/utilities.R) | [utilities.mjs](javascript/core/utilities.mjs) | [Utilities.cs](dotnet/Core/Utilities.cs) | [main.go](go/core/utilities/main.go) | [utilities.dart](dart/bin/core/utilities.dart) | [utilities.c](c/core/utilities.c) | [utilities.py](biopython/core/utilities.py) | [utilities.R](bioconductor/core/utilities.R) |
 | [formats/big_fastq](catalogue/formats/big_fastq.json)<br>Streaming, the eleventh tutorial: go through a FASTQ file in batches, stop early and filter from file to file | [big_fastq.bl](bl/formats/big_fastq.bl) | [big_fastq.py](python/formats/big_fastq.py) | [big_fastq.R](r/formats/big_fastq.R) | [big_fastq.mjs](javascript/formats/big_fastq.mjs) | [BigFastq.cs](dotnet/Formats/BigFastq.cs) | [main.go](go/formats/big_fastq/main.go) | [big_fastq.dart](dart/bin/formats/big_fastq.dart) | [big_fastq.c](c/formats/big_fastq.c) | [big_fastq.py](biopython/formats/big_fastq.py) | [big_fastq.R](bioconductor/formats/big_fastq.R) |
 | [formats/blast_protein](catalogue/formats/blast_protein.json)<br>BLAST hits and the best of each query, protein properties as ProtParam reports them, primer melting temperatures | [blast_protein.bl](bl/formats/blast_protein.bl) | [blast_protein.py](python/formats/blast_protein.py) | [blast_protein.R](r/formats/blast_protein.R) | [blast_protein.mjs](javascript/formats/blast_protein.mjs) | [BlastProtein.cs](dotnet/Formats/BlastProtein.cs) | [main.go](go/formats/blast_protein/main.go) | [blast_protein.dart](dart/bin/formats/blast_protein.dart) | [blast_protein.c](c/formats/blast_protein.c) | [blast_protein.py](biopython/formats/blast_protein.py) | none |
+| [formats/databases](catalogue/formats/databases.json)<br>Databases, the twelfth tutorial: follow the mutation behind sickle cell through NCBI, Ensembl, UniProt, KEGG and PDB | [databases.bl](bl/formats/databases.bl) | [databases.py](python/formats/databases.py) | [databases.R](r/formats/databases.R) | [databases.mjs](javascript/formats/databases.mjs) | [Databases.cs](dotnet/Formats/Databases.cs) | [main.go](go/formats/databases/main.go) | [databases.dart](dart/bin/formats/databases.dart) | [databases.c](c/formats/databases.c) | [databases.py](biopython/formats/databases.py) | [databases.R](bioconductor/formats/databases.R) |
 | [formats/fasta](catalogue/formats/fasta.json)<br>FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back | [fasta.bl](bl/formats/fasta.bl) | [fasta.py](python/formats/fasta.py) | [fasta.R](r/formats/fasta.R) | [fasta.mjs](javascript/formats/fasta.mjs) | [Fasta.cs](dotnet/Formats/Fasta.cs) | [main.go](go/formats/fasta/main.go) | [fasta.dart](dart/bin/formats/fasta.dart) | [fasta.c](c/formats/fasta.c) | [fasta.py](biopython/formats/fasta.py) | [fasta.R](bioconductor/formats/fasta.R) |
 | [formats/fastq](catalogue/formats/fastq.json)<br>FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary | [fastq.bl](bl/formats/fastq.bl) | [fastq.py](python/formats/fastq.py) | [fastq.R](r/formats/fastq.R) | [fastq.mjs](javascript/formats/fastq.mjs) | [Fastq.cs](dotnet/Formats/Fastq.cs) | [main.go](go/formats/fastq/main.go) | [fastq.dart](dart/bin/formats/fastq.dart) | [fastq.c](c/formats/fastq.c) | [fastq.py](biopython/formats/fastq.py) | [fastq.R](bioconductor/formats/fastq.R) |
 | [formats/fastq_qc](catalogue/formats/fastq_qc.json)<br>FASTQ quality control, the second tutorial: check, trim, filter and save sequencing reads in nine steps | [fastq_qc.bl](bl/formats/fastq_qc.bl) | [fastq_qc.py](python/formats/fastq_qc.py) | [fastq_qc.R](r/formats/fastq_qc.R) | [fastq_qc.mjs](javascript/formats/fastq_qc.mjs) | [FastqQc.cs](dotnet/Formats/FastqQc.cs) | [main.go](go/formats/fastq_qc/main.go) | [fastq_qc.dart](dart/bin/formats/fastq_qc.dart) | [fastq_qc.c](c/formats/fastq_qc.c) | [fastq_qc.py](biopython/formats/fastq_qc.py) | [fastq_qc.R](bioconductor/formats/fastq_qc.R) |
@@ -470,10 +482,10 @@ samples.
 <!-- coverage:start -->
 | category | builtins | used | samples |
 |---|---:|---:|---|
-| bio | 330 | 94 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/big_fastq`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/apes`, `sequences/basics`, `sequences/haemoglobin`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
+| bio | 330 | 94 | `core/biolang_code`, `core/errors_sessions`, `core/streams`, `formats/big_fastq`, `formats/blast_protein`, `formats/databases`, `formats/fasta`, `formats/fastq`, `formats/fastq_qc`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/alignment`, `sequences/apes`, `sequences/basics`, `sequences/haemoglobin`, `sequences/hello_genomics`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `visualization/plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/structures`, `workflows/trees`, `workflows/variant_annotation` |
 | stats | 214 | 41 | `core/biolang_code`, `core/provenance`, `core/streams`, `formats/fastq`, `formats/fastq_qc`, `formats/intervals`, `formats/patient_variants`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/descriptive`, `stats/multivariate`, `stats/tests`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `visualization/steroid_plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/pathways`, `workflows/rnaseq_models`, `workflows/steroid_genes` |
 | table | 100 | 30 | `core/biolang_code`, `formats/blast_protein`, `formats/fasta`, `formats/fastq`, `formats/genbank_alignments`, `formats/intervals`, `formats/patient_variants`, `formats/sam`, `formats/vcf`, `sequences/haemoglobin`, `singlecell/qc_normalize`, `stats/correlation_regression`, `stats/multivariate`, `stats/trial`, `tables/gene_table`, `tables/joins_pivot_missing`, `tables/verbs`, `visualization/plots`, `visualization/steroid_plots`, `workflows/airway`, `workflows/diff_expr`, `workflows/pathways`, `workflows/rnaseq_models`, `workflows/steroid_genes`, `workflows/variant_annotation` |
-| api | 91 | 0 | not covered: calls public web APIs (NCBI, Ensembl, UniProt and others): needs the network |
+| api | 91 | 11 | `formats/databases` |
 | plot | 69 | 8 | `sequences/apes`, `visualization/plots`, `visualization/steroid_plots` |
 | singlecell | 59 | 6 | `singlecell/qc_normalize` |
 | matrix | 35 | 12 | `singlecell/qc_normalize`, `stats/multivariate`, `workflows/trees` |
@@ -500,7 +512,7 @@ samples.
 | map | 5 | 3 | `core/provenance`, `core/utilities`, `sequences/kmers_motifs`, `sequences/protein`, `sequences/translation`, `workflows/enrichment` |
 | llm | 3 | 0 | not covered: calls a language-model provider: needs an API key |
 
-319 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
+330 of 1313 builtins are used by at least one sample. The catalogue entry of each sample lists the builtins it uses.
 <!-- coverage:end -->
 
 ## Plots
