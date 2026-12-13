@@ -1,7 +1,8 @@
 # Streams: read a FASTQ file record by record instead of loading it.
-# bl.fastq() returns a lazy BioLang stream; in Python it is an opaque
-# bl.Value (not a Python iterator), and stream_take() pulls the next records
-# from it as a list of dicts. Each step pulls only the records it needs.
+# bl.fastq() returns a lazy BioLang stream. `for read in bl.fastq(path)` goes
+# through it one record at a time; stream_take() pulls the next records as a
+# list of dicts, which is faster over a whole file. Each step pulls only the
+# records it needs.
 # Per read: mean quality = mean Phred score, GC = gc_content (a fraction).
 # Means over many reads are means of the per-read values.
 # The single pass at the end is about twice as fast in BioLang code: see
