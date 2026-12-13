@@ -1,0 +1,25 @@
+{
+  "title": "Hello Genomics: the ten steps of the first tutorial, from a DNA sequence to a small report",
+  "builtins": [
+    "len",
+    "type",
+    "base_counts",
+    "gc_content",
+    "reverse_complement",
+    "transcribe",
+    "translate",
+    "slice",
+    "find_motif",
+    "concat"
+  ],
+  "inputs": [],
+  "notes": [
+    "The steps and sequences are those of https://biolang.dev/docs/tutorials/hello-genomics.html.",
+    "BioLang's translate() ends at the first stop codon and leaves out a last codon that is not whole. Biopython uses to_stop=True on the whole codons; the R version also translates only the whole codons and cuts at the first '*'.",
+    "Positions count from 0 and a slice leaves its end out, as in BioLang and Python; the R version adds or takes away 1.",
+    "Biopython's Seq does not know whether it holds DNA, RNA or protein, so the Biopython version tells from the letters.",
+    "Plain BioLang joins sequences with ++; the SDKs call the concat builtin, which does the same."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

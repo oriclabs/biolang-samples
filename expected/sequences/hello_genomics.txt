@@ -1,0 +1,29 @@
+sequence ATGCGATCGATCGATCG
+length 17
+type DNA
+base_counts A 4 C 4 G 5 T 4
+gc_content 0.5294
+at_content 0.4706
+reverse_complement CGATCGCAT
+round_trip true
+transcription AUGCGAUCG
+type RNA
+translation MASK
+type Protein
+first_five ATGCG
+rest ATCGATCGATCG
+first_codon ATG
+class medium GC
+starts_with_ATG true
+report length 37 bp
+report GC 48.65%
+report protein MASKFPGIDRSM (12 aa)
+report ATG sites [0, 33]
+A ########## (10)
+T ######### (9)
+G ########## (10)
+C ######## (8)
+joined ATGGCTTAA
+summary length 15 GC medium start true
+summary length 15 GC high start false
+summary length 16 GC low start false

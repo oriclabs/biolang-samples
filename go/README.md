@@ -57,6 +57,7 @@ that holds `data/` and `expected/`, so `go run` from inside `go/` works too.
 
 | Sample | File | What it shows |
 |---|---|---|
+| sequences/hello_genomics | `sequences/hello_genomics/main.go` | Start here: the ten steps of the [first tutorial](https://biolang.dev/docs/tutorials/hello-genomics.html), from a DNA sequence to a small report |
 | sequences/basics | `sequences/basics/main.go` | `biolang.DNA`, validation (an error from `Dna`), base counts, GC content, complements, transcription, translation |
 | sequences/translation | `sequences/translation/main.go` | translation to the first stop codon and, with `to_stop` off, through stops; six frames; codon usage; a TTG start |
 | sequences/kmers_motifs | `sequences/kmers_motifs/main.go` | k-mer and canonical k-mer counts ranked in Go, motif positions, restriction sites, ORFs on both strands as structs |

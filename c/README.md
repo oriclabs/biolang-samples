@@ -87,6 +87,7 @@ program from the repository root.
 
 | Sample | File | What it shows |
 |---|---|---|
+| sequences/hello_genomics | `sequences/hello_genomics.c` | Start here: the ten steps of the [first tutorial](https://biolang.dev/docs/tutorials/hello-genomics.html), from a DNA sequence to a small report |
 | sequences/basics | `sequences/basics.c` | `$dna` values, validation (`try_call` on `dna()`), base counts, GC content, complements, transcription, translation |
 | sequences/translation | `sequences/translation.c` | translation to the first stop codon and, with `to_stop` off, through stops; six frames; codon usage; a TTG start |
 | sequences/kmers_motifs | `sequences/kmers_motifs.c` | k-mer and canonical k-mer counts ranked with qsort, motif positions, restriction sites, ORFs on both strands as structs |

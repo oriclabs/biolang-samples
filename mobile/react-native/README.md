@@ -101,7 +101,7 @@ cat "$(xcrun simctl get_app_container booted dev.biolang.rnsamples data)/Library
 ```
 
 `../tools/check_results.py biolang-results.json --app react-native` compares
-the outputs and fails unless all 31 samples pass.
+the outputs and fails unless all the samples pass.
 
 ## Results
 
