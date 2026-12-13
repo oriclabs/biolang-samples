@@ -1,0 +1,17 @@
+HBA_HUMAN 142 amino acids
+HBB_HUMAN 147 amino acids
+HBB1_MOUSE 147 amino acids
+leucine 18 histidine 9 cysteine 2
+HBA_HUMAN 15.3 kDa, isoelectric point 8.72
+HBB_HUMAN 16.0 kDa, isoelectric point 6.74
+HBB1_MOUSE 15.8 kDa, isoelectric point 7.13
+cysteines at 94, 113
+healthy MVHLTPEEKS
+sickle  MVHLTPVEKS
+score E to V -2, E to D 2
+charge -0.72 to 0.28
+hydropathy 0.014 to 0.066
+alpha and beta score 286
+human and mouse score 638, same 118 of 147
+first differences P6D E7A S10A T13S A14C
+saved 3 rows
