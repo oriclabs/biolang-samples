@@ -1,0 +1,18 @@
+patients 15
+placebo 5 low 5 high 5
+mean 12.07 median 12.10
+standard deviation 1.38
+middle half 11.10 to 12.90
+placebo mean 10.76 high mean 13.36
+difference 2.60 p 0.0023
+95% interval 1.24 to 3.96
+U 25 p 0.0079
+mean change 2.42 p 0.0015
+F 10.51 p 0.0023
+Pearson 0.939
+Spearman 0.929
+start 10.77 per mg 0.130
+R squared 0.636
+at 15 mg 12.72
+adjusted 0.005 0.030 0.047 0.056 0.200
+below 0.05: 4 before, 3 after
