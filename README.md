@@ -234,25 +234,32 @@ sample's catalogue entry says why.
 | [workflows/variant_annotation](catalogue/workflows/variant_annotation.json)<br>Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene | [variant_annotation.bl](bl/workflows/variant_annotation.bl) | [variant_annotation.py](python/workflows/variant_annotation.py) | [variant_annotation.R](r/workflows/variant_annotation.R) | [variant_annotation.mjs](javascript/workflows/variant_annotation.mjs) | [VariantAnnotation.cs](dotnet/Workflows/VariantAnnotation.cs) | [main.go](go/workflows/variant_annotation/main.go) | [variant_annotation.dart](dart/bin/workflows/variant_annotation.dart) | [variant_annotation.c](c/workflows/variant_annotation.c) | [variant_annotation.py](biopython/workflows/variant_annotation.py) | [variant_annotation.R](bioconductor/workflows/variant_annotation.R) |
 <!-- samples:end -->
 
-The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the open pull requests merged together, Biopython 1.87, Bioconductor 3.23):
+The last full run of `run-all` (2026-12-14, Windows 11 x64, BioLang 1.9.1 from each package registry, R from the GitHub release, Biopython 1.87, Bioconductor 3.24). The same run on Linux x64 and macOS arm64 gave the same table:
 
 <!-- runall:start -->
 | sample | Biopython and Bioconductor agree | bl | python | r | javascript | dotnet | go | dart | c |
 |---|---|---|---|---|---|---|---|---|---|
+| core/biolang_code | no external reference | match | match | match | match | match | match | match | match |
 | core/errors_sessions | yes | match | match | match | match | match | match | match | match |
 | core/provenance | no external reference | match | match | match | match (partly n/a) | match | match | match | match |
 | core/streams | yes | match | match | match | match | match | match | match | match |
 | core/text_files | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | core/utilities | yes | match | match | match | match | match | match | match | match |
+| formats/big_fastq | yes | match | match | match | match | match | match | match | match |
 | formats/blast_protein | biopython only | match | match | match | match | match | match | match | match |
 | formats/fasta | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | formats/fastq | yes | match | match | match | match | match | match | match | match |
+| formats/fastq_qc | yes | match | match | match | match | match | match | match | match |
 | formats/genbank_alignments | biopython only | match | match | match | match | match | match | match | match |
 | formats/intervals | yes | match | match | match | match | match | match | match | match |
+| formats/patient_variants | yes | match | match | match | match | match | match | match | match |
 | formats/sam | yes | match | match | match | match | match | match | match | match |
 | formats/vcf | yes | match | match | match | match (partly n/a) | match | match | match | match |
 | sequences/alignment | yes | match | match | match | match | match | match | match | match |
+| sequences/apes | yes | match | match | match | match | match | match | match | match |
 | sequences/basics | yes | match | match | match | match | match | match | match | match |
+| sequences/haemoglobin | yes | match | match | match | match | match | match | match | match |
+| sequences/hello_genomics | yes | match | match | match | match | match | match | match | match |
 | sequences/kmers_motifs | yes | match | match | match | match | match | match | match | match |
 | sequences/protein | yes | match | match | match | match | match | match | match | match |
 | sequences/translation | yes | match | match | match | match | match | match | match | match |
@@ -261,16 +268,22 @@ The last full run of `run-all` (Windows 11 x64, BioLang 1.9.0 built from the ope
 | stats/descriptive | yes | match | match | match | match | match | match | match | match |
 | stats/multivariate | yes | match | match | match | match | match | match | match | match |
 | stats/tests | yes | match | match | match | match | match | match | match | match |
+| stats/trial | yes | match | match | match | match | match | match | match | match |
+| tables/gene_table | yes | match | match | match | match | match | match | match | match |
 | tables/joins_pivot_missing | yes | match | match | match | match | match | match | match | match |
 | tables/verbs | yes | match | match | match | match | match | match | match | match |
 | visualization/plots | yes | match | match | match | match | match | match | match | match |
+| visualization/steroid_plots | yes | match | match | match | match | match | match | match | match |
+| workflows/airway | yes | match | match | match | match | match | match | match | match |
 | workflows/diff_expr | yes | match | match | match | match | match | match | match | match |
 | workflows/enrichment | yes | match | match | match | n/a | match | match | match | match |
+| workflows/graphs | yes | match | match | match | match | match | match | match | match |
+| workflows/pathways | yes | match | match | match | match | match | match | match | match |
 | workflows/rnaseq_models | bioconductor only | match | match | match | match | match | match | match | match |
+| workflows/steroid_genes | yes | match | match | match | match | match | match | match | match |
 | workflows/structures | biopython only | match | match | match | match | match | match | match | match |
-| workflows/trees | yes | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance | match within tolerance |
+| workflows/trees | yes | match (within tolerance) | match (within tolerance) | match (within tolerance) | match (within tolerance) | match (within tolerance) | match (within tolerance) | match (within tolerance) | match (within tolerance) |
 | workflows/variant_annotation | yes | match | match | match | match | match | match | match | match |
-| **matches** (31 samples) | 26 agree | 31 | 31 | 31 | 30 | 31 | 31 | 31 | 31 |
 <!-- runall:end -->
 
 Every BioLang implementation now matches the references on every sample it

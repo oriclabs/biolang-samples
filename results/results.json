@@ -1,22 +1,22 @@
 {
- "run_date": "2026-12-13",
+ "run_date": "2026-12-14",
  "versions": {
-  "bl": "1.9.0",
+  "bl": "1.9.1",
   "sdks": {
-   "python": "1.9.0",
-   "r": "1.9.0",
-   "javascript": "1.9.0",
-   "dotnet": "1.9.0",
-   "go": "1.9.0",
-   "dart": "1.9.0",
-   "c": "1.9.0"
+   "python": "1.9.1",
+   "r": "1.9.1",
+   "javascript": "1.9.1",
+   "dotnet": "1.9.1",
+   "go": "1.9.1",
+   "dart": "1.9.1",
+   "c": "1.9.1"
   },
   "references": {
    "Biopython": "1.87",
-   "Bioconductor": "3.23",
-   "Biostrings": "2.80.1",
-   "Python": "3.13.14",
-   "R": "4.6.1"
+   "Bioconductor": "3.24",
+   "Biostrings": "2.80.2",
+   "Python": "3.13.17",
+   "R": "4.6.2"
   },
   "os": "Windows 11 x64"
  },
@@ -229,6 +229,40 @@
   },
   {
    "area": "formats",
+   "name": "big-fastq",
+   "path": "catalogue/formats/big_fastq.json",
+   "note": "Streaming, the eleventh tutorial: go through a FASTQ file in batches, stop early and filter from file to file",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "formats",
    "name": "blast-protein",
    "path": "catalogue/formats/blast_protein.json",
    "note": "BLAST hits and the best of each query, protein properties as ProtParam reports them, primer melting temperatures",
@@ -332,6 +366,40 @@
   },
   {
    "area": "formats",
+   "name": "fastq-qc",
+   "path": "catalogue/formats/fastq_qc.json",
+   "note": "FASTQ quality control, the second tutorial: check, trim, filter and save sequencing reads in nine steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "formats",
    "name": "genbank-alignments",
    "path": "catalogue/formats/genbank_alignments.json",
    "note": "GenBank features and proteins, a Stockholm alignment, and both written in another format and read back",
@@ -369,6 +437,40 @@
    "name": "intervals",
    "path": "catalogue/formats/intervals.json",
    "note": "BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "patient-variants",
+   "path": "catalogue/formats/patient_variants.json",
+   "note": "Variants, the fifth tutorial: read a VCF file, count, filter, place in genes and save in nine steps",
    "reference": "both",
    "references_agree": true,
    "results": {
@@ -503,9 +605,111 @@
   },
   {
    "area": "sequences",
+   "name": "apes",
+   "path": "catalogue/sequences/apes.json",
+   "note": "Comparing species, the tenth tutorial: which ape is our closest relative, in seven steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "sequences",
    "name": "basics",
    "path": "catalogue/sequences/basics.json",
    "note": "DNA literal, validation, base counts, GC content, complements, transcription and translation",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "haemoglobin",
+   "path": "catalogue/sequences/haemoglobin.json",
+   "note": "Proteins, the seventh tutorial: haemoglobin and the one change behind sickle cell, in nine steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "hello-genomics",
+   "path": "catalogue/sequences/hello_genomics.json",
+   "note": "Hello Genomics: the ten steps of the first tutorial, from a DNA sequence to a small report",
    "reference": "both",
    "references_agree": true,
    "results": {
@@ -808,6 +1012,74 @@
    }
   },
   {
+   "area": "stats",
+   "name": "trial",
+   "path": "catalogue/stats/trial.json",
+   "note": "Statistics, the fourth tutorial: describe, compare groups, correlate, fit a line and correct for many tests in nine steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "tables",
+   "name": "gene-table",
+   "path": "catalogue/tables/gene_table.json",
+   "note": "Working with tables, the third tutorial: choose, filter, sort, group, join, reshape and save a gene table in nine steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
    "area": "tables",
    "name": "joins-pivot-missing",
    "path": "catalogue/tables/joins_pivot_missing.json",
@@ -910,6 +1182,74 @@
    }
   },
   {
+   "area": "visualization",
+   "name": "steroid-plots",
+   "path": "catalogue/visualization/steroid_plots.json",
+   "note": "Plots, the ninth tutorial: see what a steroid does to 14,981 genes, in five steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "airway",
+   "path": "catalogue/workflows/airway.json",
+   "note": "A real RNA-seq study, airway (Himes et al. 2014): 63,677 genes, the response to a steroid by a linear model and by a count model",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
    "area": "workflows",
    "name": "diff-expr",
    "path": "catalogue/workflows/diff_expr.json",
@@ -980,11 +1320,113 @@
   },
   {
    "area": "workflows",
+   "name": "graphs",
+   "path": "catalogue/workflows/graphs.json",
+   "note": "Knowledge graphs, the thirteenth tutorial: the proteins around p53 as a network, in ten steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "pathways",
+   "path": "catalogue/workflows/pathways.json",
+   "note": "Enrichment, the eighth tutorial: which of 1,567 pathways does a steroid turn down, in nine steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "workflows",
    "name": "rnaseq-models",
    "path": "catalogue/workflows/rnaseq_models.json",
    "note": "RNA-seq models with a batch in the design: negative binomial fits and Wald tests, variance-stabilised counts, moderated linear models",
    "reference": "bioconductor",
    "references_agree": null,
+   "results": {
+    "bl": {
+     "status": "match"
+    },
+    "python": {
+     "status": "match"
+    },
+    "r": {
+     "status": "match"
+    },
+    "javascript": {
+     "status": "match"
+    },
+    "dotnet": {
+     "status": "match"
+    },
+    "go": {
+     "status": "match"
+    },
+    "dart": {
+     "status": "match"
+    },
+    "c": {
+     "status": "match"
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "steroid-genes",
+   "path": "catalogue/workflows/steroid_genes.json",
+   "note": "RNA-seq, the sixth tutorial: which of 63,677 genes answer to a steroid, in nine steps",
+   "reference": "both",
+   "references_agree": true,
    "results": {
     "bl": {
      "status": "match"
@@ -1130,21 +1572,30 @@
     "biolang-code",
     "errors-sessions",
     "streams",
+    "big-fastq",
     "blast-protein",
+    "databases",
     "fasta",
     "fastq",
+    "fastq-qc",
     "genbank-alignments",
     "intervals",
+    "patient-variants",
     "sam",
     "vcf",
     "alignment",
+    "apes",
     "basics",
+    "haemoglobin",
+    "hello-genomics",
     "kmers-motifs",
     "protein",
     "translation",
     "plots",
+    "airway",
     "diff-expr",
     "rnaseq-models",
+    "steroid-genes",
     "structures",
     "trees",
     "variant-annotation"
@@ -1157,17 +1608,25 @@
     "provenance",
     "streams",
     "fastq",
+    "fastq-qc",
     "intervals",
+    "patient-variants",
     "qc-normalize",
     "correlation-regression",
     "descriptive",
     "multivariate",
     "tests",
+    "trial",
+    "gene-table",
     "joins-pivot-missing",
     "verbs",
     "plots",
+    "steroid-plots",
+    "airway",
     "diff-expr",
-    "rnaseq-models"
+    "pathways",
+    "rnaseq-models",
+    "steroid-genes"
    ]
   },
   {
@@ -1179,27 +1638,40 @@
     "fastq",
     "genbank-alignments",
     "intervals",
+    "patient-variants",
     "sam",
     "vcf",
+    "haemoglobin",
     "qc-normalize",
     "correlation-regression",
     "multivariate",
+    "trial",
+    "gene-table",
     "joins-pivot-missing",
     "verbs",
     "plots",
+    "steroid-plots",
+    "airway",
     "diff-expr",
+    "graphs",
+    "pathways",
     "rnaseq-models",
+    "steroid-genes",
     "variant-annotation"
    ]
   },
   {
    "category": "api",
-   "samples": []
+   "samples": [
+    "databases"
+   ]
   },
   {
    "category": "plot",
    "samples": [
-    "plots"
+    "apes",
+    "plots",
+    "steroid-plots"
    ]
   },
   {
@@ -1219,7 +1691,8 @@
   {
    "category": "data",
    "samples": [
-    "utilities"
+    "utilities",
+    "graphs"
    ]
   },
   {
@@ -1237,13 +1710,17 @@
     "intervals",
     "sam",
     "vcf",
+    "haemoglobin",
+    "hello-genomics",
     "kmers-motifs",
     "protein",
     "translation",
     "qc-normalize",
     "multivariate",
     "tests",
+    "gene-table",
     "plots",
+    "airway",
     "rnaseq-models",
     "structures",
     "trees"
@@ -1260,7 +1737,9 @@
     "correlation-regression",
     "descriptive",
     "multivariate",
+    "gene-table",
     "plots",
+    "airway",
     "rnaseq-models",
     "structures"
    ]
@@ -1283,6 +1762,7 @@
     "vcf",
     "alignment",
     "basics",
+    "hello-genomics",
     "kmers-motifs",
     "protein",
     "translation",
@@ -1294,6 +1774,7 @@
     "joins-pivot-missing",
     "verbs",
     "plots",
+    "airway",
     "diff-expr",
     "enrichment",
     "rnaseq-models",
@@ -1329,6 +1810,7 @@
     "joins-pivot-missing",
     "verbs",
     "plots",
+    "airway",
     "diff-expr",
     "enrichment",
     "rnaseq-models",
@@ -1373,6 +1855,7 @@
     "utilities",
     "blast-protein",
     "genbank-alignments",
+    "haemoglobin",
     "protein",
     "qc-normalize",
     "multivariate",
@@ -1400,7 +1883,8 @@
   {
    "category": "enrich",
    "samples": [
-    "enrichment"
+    "enrichment",
+    "pathways"
    ]
   },
   {
@@ -1425,7 +1909,8 @@
    "category": "stream",
    "samples": [
     "streams",
-    "utilities"
+    "utilities",
+    "big-fastq"
    ]
   },
   {
