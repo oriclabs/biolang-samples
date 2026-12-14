@@ -7,9 +7,6 @@
 // 1-based with both ends included: length is end - start + 1, and the BED
 // interval for a GFF feature is [start - 1, end). bed_merge joins
 // intervals that overlap or touch.
-//
-// parse_attr is not in the WebAssembly build, so the GFF attribute column
-// (key=value pairs separated by ;) is split here.
 
 import { BioLang } from "biolang";
 import { root } from "../lib/root.mjs";
@@ -53,13 +50,9 @@ const features = bl.readGff("data/gene_models.gff3");
 const types = bl.countBy(features, "type").sort(byKey).map((r) => `${r.key} ${r.count}`);
 console.log(`features by type: ${types.join(", ")}`);
 
-const attribute = (text, key) => {
-  const pair = text.split(";").map((p) => p.split("=")).find(([k]) => k === key);
-  return pair ? pair[1] : null;
-};
 const genes = features.toRows()
   .filter((f) => f.type === "gene")
-  .map((f) => ({ chrom: f.seqid, start: f.start - 1, end: f.end, name: attribute(f.attributes, "Name"), gff_start: f.start }));
+  .map((f) => ({ chrom: f.seqid, start: f.start - 1, end: f.end, name: bl.parseAttr(f.attributes, "Name"), gff_start: f.start }));
 const geneHits = bl.bedIntersect(bl.table(genes), peaks).toRows();
 console.log("genes (GFF 1-based closed -> BED 0-based half-open):");
 for (const g of genes) {

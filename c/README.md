@@ -94,23 +94,33 @@ program from the repository root.
 | sequences/kmers_motifs | `sequences/kmers_motifs.c` | k-mer and canonical k-mer counts ranked with qsort, motif positions, restriction sites, ORFs on both strands as structs |
 | sequences/protein | `sequences/protein.c` | `$protein` values, composition, integer peptide masses, linear and cyclic spectra |
 | sequences/alignment | `sequences/alignment.c` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
+| sequences/hidden_patterns | `sequences/hidden_patterns.c` | binding sites by a weight matrix, a hidden Markov model as a JSON record, a multiple alignment |
 | formats/fasta | `formats/fasta.c` | `read_fasta` as a table, per-record GC, N50, filtering in C, records written with `write_fasta` and read back |
 | formats/fastq | `formats/fastq.c` | Phred decoding, mean quality, 3' trimming, a quality filter, `fastq_stats` of FASTQ text read by C |
 | formats/vcf | `formats/vcf.c` | Variant values as `$handle` values: their fields read in C, the handles sent back to `is_snp`, `to_table` and `tstv_ratio` |
 | formats/intervals | `formats/intervals.c` | BED overlaps, merging, coverage, nearest feature; tables passed back with `to_wire`; GFF genes as a BED table written in C |
 | formats/sam | `formats/sam.c` | AlignedRead values as `$handle` values, their fields read in C, flagstat, FLAG bits, MAPQ filters |
+| formats/alignment_files | `formats/alignment_files.c` | BAM and CRAM reads as a wire table, a region by its index, options as a JSON record, coverage from a bigWig file |
+| formats/mass_spectra | `formats/mass_spectra.c` | mzML spectra as a table whose cells hold the lists of peaks, fragments, the total ion current |
 | formats/genbank_alignments | `formats/genbank_alignments.c` | records and alignments as JSON, each CDS translated, EMBL and Clustal written and read back |
 | formats/blast_protein | `formats/blast_protein.c` | BLAST XML as a wire table, `protein_properties`, `tm` with nearest-neighbour conditions |
+| formats/database_lookups | `formats/database_lookups.c` | one record each from NCBI, Ensembl and GEO; needs the internet |
 | tables/verbs | `tables/verbs.c` | an array of structs through filter and mutate in C, and as a wire table through group_by, arrange and select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.c` | joins, pivot_wider / pivot_longer, JSON `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.c` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `double[]` |
 | stats/correlation_regression | `stats/correlation_regression.c` | Pearson (p-value from `pt`), Spearman, Kendall, simple regression, multiple regression on a table |
 | stats/tests | `stats/tests.c` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions; options as JSON records |
 | stats/multivariate | `stats/multivariate.c` | `$matrix` both ways: transpose, product, inverse, solve; PCA, k-means, a sparse matrix kept in the session |
+| stats/copy_number | `stats/copy_number.c` | log2 ratios read by C, cut into segments (`cbs_segment`), the table passed on to `cn_call` |
+| stats/mixed_models | `stats/mixed_models.c` | `lmer` and `glmer`: repeated measurements of patients, as numbers, yes or no, and counts |
+| stats/populations | `stats/populations.c` | Hardy-Weinberg proportions, and Fst between two populations |
+| stats/survival | `stats/survival.c` | `kaplan_meier`, `log_rank_test`, and `cox_ph` with two ways to treat ties |
 | workflows/diff_expr | `workflows/diff_expr.c` | CPM computed in C, then a per-gene Welch test with Benjamini-Hochberg, ranked in C |
 | workflows/variant_annotation | `workflows/variant_annotation.c` | an interval tree, a Variant handle per row sent back for its type and Ti/Tv, then released; counts per gene in C |
 | workflows/enrichment | `workflows/enrichment.c` | over-representation analysis of GMT gene sets against gene lists read by C (`enrich`) |
+| workflows/gene_set_scores | `workflows/gene_set_scores.c` | gene set enrichment analysis of a ranking (`gsea`) |
 | workflows/rnaseq_models | `workflows/rnaseq_models.c` | design matrix from a formula, `nb_fit` and `nb_test`, `vst`, `gene_lm_fit` on log2 CPM made in C |
+| workflows/shrunken_changes | `workflows/shrunken_changes.c` | `tmm_factors`, and log2 fold changes with and without shrinking (`nb_shrink`) |
 | workflows/trees | `workflows/trees.c` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.c` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.c` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/c/visualization/` |
@@ -121,10 +131,9 @@ program from the repository root.
 | core/text_files | `core/text_files.c` | text read by C through lines, wc, grep, cut, uniq_count, paste; paths; a file written, appended to and read back |
 | core/provenance | `core/provenance.c` | with_provenance records passed back as parents with `to_wire`, provenance chains, checkpoints |
 | singlecell/qc_normalize | `singlecell/qc_normalize.c` | a sparse matrix handle, cell and gene QC tables, filtering in C, normalize_total + log1p, vst HVGs, pseudobulk |
+| singlecell/cell_files | `singlecell/cell_files.c` | a 10x folder and an .h5ad file: its sparse matrix as a handle, its cells and genes as tables |
+| singlecell/clusters | `singlecell/clusters.c` | Leiden groups of 200 cells, and a UMAP picture, a matrix read in C |
 
-formats/fastq, formats/vcf, formats/sam, core/utilities and core/text_files
-print what BioLang itself prints, which differs from the references in one
-or two lines each; the catalogue entry of each sample says why.
 core/provenance has no reference and is compared with the other BioLang
 implementations.
 

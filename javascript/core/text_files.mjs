@@ -1,22 +1,19 @@
-// Text handling on a small tab-separated run log: lines, word counts, grep
-// (plain, inverted, ignoring case, with line numbers), cutting fields,
-// counting values and pasting lists together. The log is read as one
+// Text and file handling on a small tab-separated run log: lines, word
+// counts, grep (plain, inverted, ignoring case, with line numbers), cutting
+// fields, counting values, pasting lists together, path parts, and finally
+// writing a file, appending to it and reading it back. The log is read as one
 // JavaScript string and handed to the builtins.
 //
 // cut numbers fields from 0. uniq_count counts every occurrence (not only
 // adjacent ones, unlike Unix uniq -c), most first, ties in order of first
 // appearance. paste pads the shorter list with empty strings.
-//
-// The WebAssembly build has no file system, and its path builtins are left
-// out with it: path_join, file_exists, basename, extension, mkdir,
-// write_lines, append_text, read_lines and count_lines are not in it. So the
-// last two parts of the BioLang sample, the path parts and writing a file,
-// appending to it and reading it back, are left out.
 
+import { appendFileSync, mkdirSync } from "node:fs";
+import path from "node:path";
 import { BioLang } from "biolang";
 import { root } from "../lib/root.mjs";
 
-const bl = await BioLang.create({ cwd: root() });
+const bl = await BioLang.create({ cwd: root(), write: true });
 const text = bl.readText("data/run_log.tsv");
 const fmtList = (values) => `[${values.join(", ")}]`;
 const countsText = (counts) => counts.map((c) => `${c.value}=${c.count}`).join(" ");
@@ -55,3 +52,23 @@ console.log(`uniq_count status ${countsText(bl.uniqCount(statuses))}`);
 console.log(`paste ${fmtList(bl.paste(bl.take(samples, 3), bl.take(statuses, 3), ":"))}`);
 console.log(`paste unequal ${fmtList(bl.paste(["a", "b", "c"], ["x"], "-"))}`);
 
+// Paths: those of Node itself. join uses the platform's separator; printed with "/".
+const slash = (p) => p.replaceAll("\\", "/");
+const joined = path.join("data", "run_log.tsv");
+console.log(`path_join ${slash(joined)} exists ${bl.fileExists(joined)}`);
+console.log(`path_join three ${slash(path.join("out", "core", "notes.txt"))}`);
+console.log(`basename ${path.basename("data/sc_cells.tsv")} ${path.basename("a/b/reads.fastq.gz")}`);
+const extensions = ["a/b/reads.fastq.gz", "out/report", "notes/.hidden", "data/run_log.tsv"].map((p) => `"${path.extname(p).slice(1)}"`);
+console.log(`extension ${extensions.join(" ")}`);
+console.log(`file_exists missing ${bl.fileExists("data/no_such_file.txt")}`);
+
+// Files: write the passing samples, append one line, read them back.
+const folder = "out/javascript/core";
+mkdirSync(path.join(root(), folder), { recursive: true });
+const file = `${folder}/pass_samples.txt`;
+bl.writeLines(file, pairs.filter(([, status]) => status === "PASS").map(([sample]) => sample));
+console.log(`file written ${path.basename(file)} exists ${bl.fileExists(file)}`);
+appendFileSync(path.join(root(), file), "S99\n");
+const back = bl.readLines(file);
+console.log(`file read back ${back.length} ${fmtList(back)}`);
+console.log(`file count_lines ${bl.countLines(file)} bytes ${bl.wc(file).bytes}`);

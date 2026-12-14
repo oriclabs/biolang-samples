@@ -11,8 +11,6 @@
 // handle: it goes back to builtins as it is, and to_table() gives its rows.
 // INFO is text there, which parse_vcf_info() reads. variant() makes a handle
 // to one Variant, here one for each ALT allele, for the builtins that take one.
-// variant_stats is not in the WebAssembly build, so the transition and
-// transversion counts of the BioLang version are left out; tstv_ratio is there.
 
 import { BioLang } from "biolang";
 import { fixed } from "../lib/format.mjs";
@@ -49,5 +47,8 @@ console.log(`kept: ${kept.map((r) => `${r.chrom}:${r.pos}`).join(" ")}`);
 const perChrom = bl.countBy(bl.table(kept.map((r) => ({ chrom: r.chrom }))), "chrom").sort(byKey).map((r) => `${r.key} ${r.count}`);
 console.log(`kept per chromosome: ${perChrom.join(", ")}`);
 
+const stats = bl.variantStats(bl.toTable(kept.flatMap((r) => r.variants)));
+console.log(`kept transitions: ${stats.transitions}`);
+console.log(`kept transversions: ${stats.transversions}`);
 console.log(`kept ti/tv: ${fixed(bl.tstvRatio(kept.flatMap((r) => r.variants)), 4)}`);
 console.log(`all records ti/tv: ${fixed(bl.tstvRatio(calls), 4)}`);

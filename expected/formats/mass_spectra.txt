@@ -1,0 +1,11 @@
+6 spectra, 3 of fragments
+scan=1 level 1 at 90.0 s, 12 peaks, strongest 343.8819 with 87678.0
+scan=2 level 2 at 90.6 s, 8 peaks, strongest 665.9965 with 16134.0
+  fragments of 343.8819, charge 2
+scan=3 level 1 at 91.2 s, 15 peaks, strongest 313.0827 with 84283.0
+scan=4 level 2 at 91.8 s, 9 peaks, strongest 747.0750 with 19172.5
+  fragments of 313.0827, charge 3
+scan=5 level 1 at 92.4 s, 18 peaks, strongest 742.5981 with 83533.8
+scan=6 level 2 at 93.0 s, 10 peaks, strongest 689.9736 with 18822.1
+  fragments of 742.5981, charge 2
+total ion current 90.0:589312 91.2:717037 92.4:779443

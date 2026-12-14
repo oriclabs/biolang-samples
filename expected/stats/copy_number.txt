@@ -1,0 +1,6 @@
+240 bins
+bins 1 to 70: mean -0.001, copies 2
+bins 71 to 110: mean 0.592, copies 3
+bins 111 to 170: mean 0.061, copies 2
+bins 171 to 190: mean -1.048, copies 1
+bins 191 to 240: mean 0.003, copies 2

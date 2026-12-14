@@ -1,0 +1,29 @@
+{
+  "title": "Single-cell counts from a Cell Ranger folder and an .h5ad file",
+  "builtins": [
+    "all",
+    "col",
+    "filter",
+    "join",
+    "len",
+    "nnz",
+    "println",
+    "range",
+    "read_10x",
+    "read_h5ad",
+    "row",
+    "sparse_row_sums",
+    "sum",
+    "to_dense"
+  ],
+  "inputs": [
+    "data/sc_10x/",
+    "data/sc_cells.h5ad"
+  ],
+  "notes": [
+    "Scanpy and AnnData, and R's Matrix and rhdf5, are the references.",
+    "read_10x gives the counts as rows of numbers, one row for each cell; read_h5ad keeps the sparse matrix of the file."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

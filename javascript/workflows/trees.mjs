@@ -7,25 +7,12 @@
 // genes are Kimura's (1980), and the Robinson-Foulds distance is the number of
 // groups that only one of the two trees has. The tree calls take Newick text,
 // or the table of nodes that nwParse() and the other tree calls return.
-//
-// distance_matrix is not in the WebAssembly build, so Kimura's formula is
-// written out here and the matrix goes to neighborJoining().
 
-import { BioLang, BioMatrixValue } from "biolang";
+import { BioLang } from "biolang";
 import { fixed } from "../lib/format.mjs";
 import { root } from "../lib/root.mjs";
 
 const bl = await BioLang.create({ cwd: root() });
-
-/** Kimura's distance: transitions (A-G, C-T) and transversions apart. */
-function k80(a, b) {
-  const purine = (base) => "AG".includes(base);
-  const differ = [...a].map((x, i) => [x, b[i]]).filter(([x, y]) => x !== y);
-  const transitions = differ.filter(([x, y]) => purine(x) === purine(y)).length;
-  const p = transitions / a.length;
-  const q = (differ.length - transitions) / a.length;
-  return -0.5 * Math.log((1 - 2 * p - q) * Math.sqrt(1 - 2 * q));
-}
 
 const primates = bl.nwParse(bl.readText("data/primates.nwk").trim());
 console.log(`tips ${bl.treeLeaves(primates).join(", ")}`);
@@ -37,13 +24,7 @@ console.log(`without the gibbon ${bl.toNewick(bl.treePrune(rooted, "gibbon"))}`)
 
 const genes = bl.readAlignment("data/primate_cytb.fa");
 console.log(`genes ${genes.n_seqs} of ${genes.length} bases`);
-const distances = new BioMatrixValue({
-  nrow: genes.n_seqs,
-  ncol: genes.n_seqs,
-  data: Float64Array.from(genes.sequences.flatMap((a) => genes.sequences.map((b) => (a === b ? 0 : k80(a, b))))),
-  rowNames: genes.names,
-  columnNames: genes.names,
-});
+const distances = bl.distanceMatrix(genes, { model: "k80" }); // a BioMatrixValue with row names
 genes.names.slice(1).forEach((name, i) => {
   console.log(`human to ${name} ${fixed(distances.at(0, i + 1), 4)}`);
 });

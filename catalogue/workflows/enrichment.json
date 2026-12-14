@@ -22,8 +22,6 @@
     "enrich() counts every gene in a set toward K, whether or not it is in the background, and n is the length of the query list as given (duplicates included); the inputs here have neither problem. Its genes column (the overlapping genes) is not printed.",
     "Rows are sorted by adjusted p, then term; two sets tie at padj 1."
   ],
-  "not_applicable": {
-    "javascript": "enrich, read_gmt and read_lines are not in the WebAssembly build the npm package uses"
-  },
+  "not_applicable": {},
   "failing": {}
 }

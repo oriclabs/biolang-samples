@@ -329,6 +329,18 @@ jobs:
             bioc::scuttle
             bioc::DESeq2
             bioc::limma
+            bioc::edgeR
+            bioc::DNAcopy
+            bioc::fgsea
+            bioc::KEGGREST
+            bioc::msa
+            bioc::mzR
+            bioc::rhdf5
+            any::HMM
+            any::hierfstat
+            any::lme4
+            any::survival
+            any::uwot
 
       - name: Biopython and the Python packages (the Python references)
         continue-on-error: true

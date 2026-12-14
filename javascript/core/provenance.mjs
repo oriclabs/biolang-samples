@@ -7,16 +7,12 @@
 //
 // Only deterministic things are printed: with_provenance stamps each record
 // with the current time, so the sample checks the timestamp's form, not its
-// value.
-//
-// The WebAssembly build has no file system: checkpoint returns its value but
-// saves nothing, and resumeCheckpoint returns null, so the two lines that
-// read a saved checkpoint back are left out.
+// value. checkpoint writes ~/.biolang/checkpoints/<name>.json.
 
 import { BioLang } from "biolang";
 import { root } from "../lib/root.mjs";
 
-const bl = await BioLang.create({ cwd: root() });
+const bl = await BioLang.create({ cwd: root(), write: true });
 const show = (v) => (v === null ? "nil" : Array.isArray(v) ? `[${v.map(show).join(", ")}]` : String(v));
 const sortedKeys = (record) => Object.keys(record).sort();
 const operations = (chain) => chain.map((p) => p.operation);
@@ -52,8 +48,12 @@ console.log(`provenance of a plain list ${show(bl.provenance(counts))} of a stri
 console.log(`chain of a plain list ${show(bl.provenanceChain(counts))}`);
 
 // Checkpoints: checkpoint returns its value unchanged; resumeCheckpoint gives
-// null for a name never saved. Records are compared by their printed text.
+// back what was saved under the name, and null for a name never saved. Records
+// are compared by their printed text.
 const summary = { genes: ["TP53", "BRCA1"], kept: kept.__value.length, total: total.__value };
 const saved = bl.checkpoint("biolang_samples_core_provenance", summary);
 console.log(`checkpoint returns its value ${bl.str(saved) === bl.str(summary)}`);
+const resumed = bl.resumeCheckpoint("biolang_samples_core_provenance");
+console.log(`resume_checkpoint text ${bl.str(resumed)}`);
+console.log(`resume_checkpoint same text as saved ${bl.str(resumed) === bl.str(summary)}`);
 console.log(`resume_checkpoint never saved ${show(bl.resumeCheckpoint("biolang_samples_core_provenance_never_saved"))}`);

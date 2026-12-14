@@ -1,0 +1,19 @@
+score ~ arm * visit + (visit | patient)
+(Intercept) 49.742 se 0.824
+armplacebo -0.658 se 1.165
+visit 2.915 se 0.365
+armplacebo:visit -2.053 se 0.516
+spread of (Intercept) 2.373
+spread of visit 1.085
+spread of Residual 2.048
+REML log-likelihood -296.105
+responded ~ arm * visit + (1 | patient)
+(Intercept) -1.05 se 0.64
+armplacebo -0.58 se 0.94
+visit 0.48 se 0.22
+armplacebo:visit -0.17 se 0.32
+AIC 155.00
+relapses ~ arm + (1 | patient)
+(Intercept) -0.63 se 0.19
+armplacebo 0.83 se 0.24
+AIC 350.59

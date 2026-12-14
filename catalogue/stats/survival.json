@@ -1,0 +1,20 @@
+{
+  "title": "Survival: Kaplan-Meier, the log-rank test and Cox regression with ties",
+  "builtins": [
+    "concat",
+    "cox_ph",
+    "kaplan_meier",
+    "len",
+    "log_rank_test",
+    "map",
+    "println",
+    "range"
+  ],
+  "inputs": [],
+  "reference": "bioconductor",
+  "notes": [
+    "R's survival package is the reference. The data are the 6-mercaptopurine trial of Freireich et al. 1963."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

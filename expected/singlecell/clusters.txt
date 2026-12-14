@@ -1,0 +1,6 @@
+4 groups
+group of 60 cells, all of kind 1: true
+group of 80 cells, all of kind 0: true
+group of 40 cells, all of kind 2: true
+group of 20 cells, all of kind 3: true
+nearest in the picture is of the same kind: 200 of 200

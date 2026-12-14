@@ -1,0 +1,16 @@
+# Two steps of an RNA-seq analysis that decide what the list of genes looks
+# like: how the samples are made comparable, and how far the changes of genes
+# with few reads are pulled towards zero.
+let counts = read_tsv("data/rnaseq_counts.tsv")
+let samples = read_tsv("data/rnaseq_samples.tsv")
+
+# Trimmed means of M values (Robinson & Oshlack 2010).
+println("tmm " + (tmm_factors(counts).factors |> map(|f| f"{f:.4f}") |> join(" ")))
+
+# A model of the counts, and its changes with and without shrinking (Love et al. 2014).
+let fit = nb_fit(counts, model_matrix(samples, "~ batch + condition", {rows: "sample"}))
+let shrunken = nb_shrink(fit, "conditiontreated", {prior: "normal"}).results
+for gene in ["gene001", "gene002", "gene003", "gene004", "gene005", "gene006"] {
+  let row = (shrunken |> filter(|r| r.gene == gene))[0]
+  println(f"{gene} log2 change {row.unshrunk:.2f}, shrunken {row.log2fc:.2f}")
+}

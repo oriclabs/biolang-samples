@@ -75,68 +75,45 @@ import map to the published copy:
 | sequences/kmers_motifs | `sequences/kmers_motifs.mjs` | k-mer and canonical k-mer counts, motif positions, restriction sites, ORFs on both strands |
 | sequences/protein | `sequences/protein.mjs` | `bl.protein()`, composition, integer peptide masses, linear and cyclic spectra |
 | sequences/alignment | `sequences/alignment.mjs` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
-| formats/fasta | `formats/fasta.mjs` | FASTA rows as objects, per-record GC, totals, N50, filtering in JavaScript; no writing (see below) |
+| sequences/hidden_patterns | `sequences/hidden_patterns.mjs` | binding sites by a weight matrix, a hidden Markov model as an object, a multiple alignment |
+| formats/fasta | `formats/fasta.mjs` | FASTA rows as objects, per-record GC, totals, N50, filtering in JavaScript, writing with `writeFasta` |
 | formats/fastq | `formats/fastq.mjs` | Phred decoding, mean quality, 3' trimming, a quality filter, statistics of FASTQ text read by Node |
 | formats/vcf | `formats/vcf.mjs` | Variants as table rows and as handles, SNP/indel counts, QUAL and INFO filters, Ti/Tv |
 | formats/intervals | `formats/intervals.mjs` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals built in JavaScript |
 | formats/sam | `formats/sam.mjs` | SAM rows, AlignedRead handles and their fields, flagstat, FLAG bits, MAPQ filters |
-| formats/genbank_alignments | `formats/genbank_alignments.mjs` | records and alignments as objects, each CDS translated, EMBL and Clustal as text and back (no files, see below) |
+| formats/alignment_files | `formats/alignment_files.mjs` | BAM and CRAM reads as rows, a region by its index, coverage from a bigWig file |
+| formats/mass_spectra | `formats/mass_spectra.mjs` | mzML spectra as rows that hold the lists of peaks, fragments, the total ion current |
+| formats/genbank_alignments | `formats/genbank_alignments.mjs` | records and alignments as objects, each CDS translated, EMBL and Clustal written and read back |
 | formats/blast_protein | `formats/blast_protein.mjs` | BLAST XML as rows, `proteinProperties`, `tm` with nearest-neighbour conditions |
+| formats/database_lookups | `formats/database_lookups.mjs` | one record each from NCBI, Ensembl and GEO; needs the internet |
 | tables/verbs | `tables/verbs.mjs` | an array of objects as a table through filter, mutate, group_by + summarize, arrange, sort_by, select, with JavaScript functions |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing.mjs` | joins, pivot_wider / pivot_longer, `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive.mjs` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis |
 | stats/correlation_regression | `stats/correlation_regression.mjs` | Pearson, Spearman, Kendall, simple regression, multiple regression on a table of arrays |
 | stats/tests | `stats/tests.mjs` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions; options as objects |
 | stats/multivariate | `stats/multivariate.mjs` | matrices from nested arrays: transpose, product, inverse, solve; PCA, k-means, a sparse matrix handle |
+| stats/copy_number | `stats/copy_number.mjs` | log2 ratios cut into segments (`cbsSegment`), the table passed on to `cnCall` |
+| stats/mixed_models | `stats/mixed_models.mjs` | `lmer` and `glmer`: repeated measurements of patients, as numbers, yes or no, and counts |
+| stats/populations | `stats/populations.mjs` | Hardy-Weinberg proportions, and Fst between two populations |
+| stats/survival | `stats/survival.mjs` | `kaplanMeier`, `logRankTest`, and `coxPh` with two ways to treat ties |
 | workflows/diff_expr | `workflows/diff_expr.mjs` | CPM in JavaScript, then a per-gene Welch test with Benjamini-Hochberg (`diff_expr`) |
 | workflows/variant_annotation | `workflows/variant_annotation.mjs` | Variant values made from JavaScript rows, an interval tree, variant type and Ti/Tv, counts per gene |
+| workflows/enrichment | `workflows/enrichment.mjs` | over-representation analysis of gene sets from a GMT file (`readGmt`, `enrich`) |
+| workflows/gene_set_scores | `workflows/gene_set_scores.mjs` | gene set enrichment analysis of a ranking (`gsea`) |
 | workflows/rnaseq_models | `workflows/rnaseq_models.mjs` | design matrix from a formula, `nbFit` and `nbTest`, `vst`, `geneLmFit` on log2 CPM made in JavaScript |
-| workflows/trees | `workflows/trees.mjs` | trees as tables of nodes: rooting, pruning, a `BioMatrixValue` of distances made in JavaScript (see below), neighbour joining, Robinson-Foulds |
+| workflows/shrunken_changes | `workflows/shrunken_changes.mjs` | `tmmFactors`, and log2 fold changes with and without shrinking (`nbShrink`) |
+| workflows/trees | `workflows/trees.mjs` | trees as tables of nodes: rooting, pruning, `distanceMatrix` as a `BioMatrixValue`, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.mjs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots.mjs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVG text from BioLang saved by Node in `out/javascript/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.mjs` | a sparse matrix handle, cell and gene QC tables, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
+| singlecell/cell_files | `singlecell/cell_files.mjs` | a 10x folder and an .h5ad file: the sparse matrix, its cells and genes as tables |
+| singlecell/clusters | `singlecell/clusters.mjs` | a UMAP picture of cells and their clusters (`umap`, `leidenCluster`) |
 | core/biolang_code | `core/biolang_code.mjs` | `evalValue`, `setValue` and `callValue`: JavaScript data in, results out, a BioLang `fn` as a JavaScript function, a handle disposed, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `core/errors_sessions.mjs` | BioLang errors as exceptions, two separate sessions, a `.bl` file registered as a module and imported |
 | core/streams | `core/streams.mjs` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities.mjs` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists with JavaScript lambdas, sets, coordinates, ICD-10 |
-| core/text_files | `core/text_files.mjs` | lines, wc, grep with options as objects, cut, uniq_count, paste; no paths or files (see below) |
-| core/provenance | `core/provenance.mjs` | with_provenance records as objects, provenance chains, checkpoint; no saved checkpoint to resume (see below) |
-
-Not done, or done in part, because the WebAssembly build lacks something:
-
-- workflows/enrichment: `enrich`, `read_gmt` and `read_lines` are not in
-  the build, so there is no JavaScript version.
-- formats/fasta: `write_fasta` and `mkdir` are not in the build (no file
-  writing), so the last step, writing the kept records and reading them back,
-  is left out; `fasta_stats` is not either, so the totals come from
-  `sum`, `min`, `max`, `mean` and `median` of the columns.
-- formats/vcf: `variant_stats` is not in the build, so the transition and
-  transversion counts are left out (the Ti/Tv ratios are printed).
-- formats/fastq, formats/intervals, formats/sam: `parse_qual`, `parse_attr`
-  and `sam_header` are not in the build; the samples decode the quality
-  string, split the GFF attributes and read the `@SQ` lines in JavaScript.
-- core/text_files: the build has no file system, and `path_join`,
-  `file_exists`, `basename`, `extension`, `mkdir`, `write_lines`,
-  `append_text`, `read_lines` and `count_lines` are not in it, so the path
-  lines and the last step, writing a file, appending to it and reading it
-  back, are left out.
-- core/provenance: `checkpoint` returns its value but saves nothing, and
-  `resume_checkpoint` returns `null`, so the two lines that read a saved
-  checkpoint back are left out.
-- singlecell/qc_normalize: `read_lines` is not in the build, so the gene
-  list is `lines(read_text(...))`.
-- formats/genbank_alignments: no file writing, so the record and the
-  alignment are written to text (`genbank_text`, `alignment_text`) and read
-  back from it; `conservation_scores` is not in the build, so the columns are
-  compared in JavaScript.
-- workflows/trees: `distance_matrix` is not in the build, so the sample
-  works Kimura's distances out itself and passes them on as a matrix.
-- `read_tsv` used to fail in the build ("operation not supported on this
-  platform"), so most samples read `.tsv` files with `read_csv`.
-  workflows/rnaseq_models uses `read_tsv`, which works in 1.9.0.
-
-formats/fastq, formats/vcf, formats/sam and core/utilities print the same
-wrong answers as the BioLang versions; their catalogue entries say why.
+| core/text_files | `core/text_files.mjs` | lines, wc, grep with options as objects, cut, uniq_count, paste, path parts, writing a file and reading it back |
+| core/provenance | `core/provenance.mjs` | with_provenance records as objects, provenance chains, checkpoint and resume_checkpoint |
 
 ## Testing a local build
 

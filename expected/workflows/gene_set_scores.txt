@@ -1,0 +1,5 @@
+half_raised score 0.5202, leading edge 14, enriched
+lowered score -0.4988, leading edge 13, enriched
+raised score 0.7547, leading edge 21, enriched
+unrelated_a score 0.2354, leading edge 16, not enriched
+unrelated_b score -0.2643, leading edge 9, not enriched

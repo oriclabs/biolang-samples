@@ -65,23 +65,33 @@ that starts at once, with the library next to it.
 | sequences/kmers_motifs | `bin/sequences/kmers_motifs.dart` | k-mer and canonical k-mer counts ranked in Dart, motif positions, restriction sites, ORFs on both strands as Dart records |
 | sequences/protein | `bin/sequences/protein.dart` | `Protein` values, composition, integer peptide masses, linear and cyclic spectra |
 | sequences/alignment | `bin/sequences/alignment.dart` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
+| sequences/hidden_patterns | `bin/sequences/hidden_patterns.dart` | binding sites by a weight matrix, a hidden Markov model as maps, a multiple alignment |
 | formats/fasta | `bin/formats/fasta.dart` | `read_fasta` as a `BlTable`, per-record GC, N50, filtering in Dart, records written with `write_fasta` and read back |
 | formats/fastq | `bin/formats/fastq.dart` | Phred decoding, mean quality, 3' trimming, a quality filter, `fastq_stats` of FASTQ text read by Dart |
 | formats/vcf | `bin/formats/vcf.dart` | Variant values as `Opaque` handles: their fields read in Dart, the handles sent back to `is_snp`, `to_table` and `tstv_ratio` |
 | formats/intervals | `bin/formats/intervals.dart` | BED overlaps, merging, coverage, nearest feature, GFF genes as a BED `BlTable` built in Dart |
 | formats/sam | `bin/formats/sam.dart` | AlignedRead values as `Opaque` handles, their fields read in Dart, flagstat, FLAG bits, MAPQ filters |
+| formats/alignment_files | `bin/formats/alignment_files.dart` | BAM and CRAM reads as a `BlTable`, a region by its index, options as a map, coverage from a bigWig file |
+| formats/mass_spectra | `bin/formats/mass_spectra.dart` | mzML spectra as a table whose cells hold the lists of peaks, fragments, the total ion current |
 | formats/genbank_alignments | `bin/formats/genbank_alignments.dart` | records and alignments as maps, each CDS translated, EMBL and Clustal written and read back |
 | formats/blast_protein | `bin/formats/blast_protein.dart` | BLAST XML as a `BlTable`, `proteinProperties`, `tm` with nearest-neighbour conditions |
+| formats/database_lookups | `bin/formats/database_lookups.dart` | one record each from NCBI, Ensembl and GEO; needs the internet |
 | tables/verbs | `bin/tables/verbs.dart` | `BlTable.fromRecords` through filter and mutate in Dart, and group_by, arrange and select |
 | tables/joins_pivot_missing | `bin/tables/joins_pivot_missing.dart` | joins, pivot_wider / pivot_longer, Dart `null` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `bin/stats/descriptive.dart` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `List<double>` |
 | stats/correlation_regression | `bin/stats/correlation_regression.dart` | Pearson (p-value from `pt`), Spearman, Kendall, simple regression, multiple regression on a `BlTable` |
 | stats/tests | `bin/stats/tests.dart` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions; options as maps |
 | stats/multivariate | `bin/stats/multivariate.dart` | `Matrix` both ways: transpose, product, inverse, solve; PCA, k-means, a sparse matrix kept in the session |
+| stats/copy_number | `bin/stats/copy_number.dart` | a `List<double>` of log2 ratios cut into segments (`cbsSegment`), the table passed on to `cnCall` |
+| stats/mixed_models | `bin/stats/mixed_models.dart` | `lmer` and `glmer`: repeated measurements of patients, as numbers, yes or no, and counts |
+| stats/populations | `bin/stats/populations.dart` | Hardy-Weinberg proportions, and Fst between two populations |
+| stats/survival | `bin/stats/survival.dart` | `kaplanMeier`, `logRankTest`, and `coxPh` with two ways to treat ties |
 | workflows/diff_expr | `bin/workflows/diff_expr.dart` | CPM computed in Dart, then a per-gene Welch test with Benjamini-Hochberg, ranked in Dart |
 | workflows/variant_annotation | `bin/workflows/variant_annotation.dart` | an interval tree, a Variant handle per row sent back for its type and Ti/Tv, then released; counts per gene in Dart |
 | workflows/enrichment | `bin/workflows/enrichment.dart` | over-representation analysis of GMT gene sets against gene lists read by Dart (`enrich`) |
+| workflows/gene_set_scores | `bin/workflows/gene_set_scores.dart` | gene set enrichment analysis of a ranking (`gsea`) |
 | workflows/rnaseq_models | `bin/workflows/rnaseq_models.dart` | design matrix from a formula, `nbFit` and `nbTest`, `vst`, `geneLmFit` on log2 CPM made in Dart |
+| workflows/shrunken_changes | `bin/workflows/shrunken_changes.dart` | `tmmFactors`, and log2 fold changes with and without shrinking (`nbShrink`) |
 | workflows/trees | `bin/workflows/trees.dart` | trees as tables of nodes: rooting, pruning, a `Matrix` of distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `bin/workflows/structures.dart` | a structure as a `BlTable` of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `bin/visualization/plots.dart` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dart/visualization/` |
@@ -92,10 +102,9 @@ that starts at once, with the library next to it.
 | core/text_files | `bin/core/text_files.dart` | text read by Dart through lines, wc, grep, cut, uniq_count, paste; paths; a file written, appended to and read back |
 | core/provenance | `bin/core/provenance.dart` | with_provenance records as Dart maps passed back as parents, provenance chains, checkpoints |
 | singlecell/qc_normalize | `bin/singlecell/qc_normalize.dart` | a sparse matrix handle, cell and gene QC tables, filtering in Dart, normalize_total + log1p, vst HVGs, pseudobulk |
+| singlecell/cell_files | `bin/singlecell/cell_files.dart` | a 10x folder and an .h5ad file: its sparse matrix as a handle, its cells and genes as tables |
+| singlecell/clusters | `bin/singlecell/clusters.dart` | Leiden groups of 200 cells, and a UMAP picture as a `Matrix` |
 
-formats/fastq, formats/vcf, formats/sam, core/utilities and core/text_files
-print what BioLang itself prints, which differs from the references in one
-or two lines each; the catalogue entry of each sample says why.
 core/provenance has no reference and is compared with the other BioLang
 implementations.
 

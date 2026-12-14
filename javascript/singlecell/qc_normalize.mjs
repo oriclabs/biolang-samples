@@ -9,10 +9,6 @@
 // Filters: cells with total counts >= 100 and percent mitochondrial < 15
 // (both from the QC on all cells), then genes detected in >= 3 of the kept
 // cells.
-//
-// read_lines is not in the WebAssembly build, so the gene list is
-// lines(read_text(...)); read_tsv fails there, so the tables are read with
-// read_csv and a tab separator.
 
 import { BioLang } from "biolang";
 import { fixed } from "../lib/format.mjs";
@@ -23,10 +19,10 @@ const fmtList = (values) => `[${values.join(", ")}]`;
 // A table's rows as objects keyed by column name.
 const records = (table) => table.rows.map((r) => Object.fromEntries(table.columns.map((c, i) => [c, r[i]])));
 
-const genes = bl.lines(bl.readText("data/sc_genes.txt"));
-const cells = records(bl.readCsv("data/sc_cells.tsv", { sep: "\t" }));
+const genes = bl.readLines("data/sc_genes.txt");
+const cells = records(bl.readTsv("data/sc_cells.tsv"));
 const cellNames = cells.map((c) => c.cell);
-const entries = records(bl.readCsv("data/sc_counts.tsv", { sep: "\t" })).map((e) => ({
+const entries = records(bl.readTsv("data/sc_counts.tsv")).map((e) => ({
   row: cellNames.indexOf(e.cell), col: genes.indexOf(e.gene), val: e.count,
 }));
 const counts = bl.sparseMatrix(cellNames.length, genes.length, entries);

@@ -1,0 +1,22 @@
+{
+  "title": "Mixed models of repeated measurements: numbers, yes or no, and counts",
+  "builtins": [
+    "each",
+    "glmer",
+    "len",
+    "lmer",
+    "println",
+    "range",
+    "read_tsv",
+    "round"
+  ],
+  "inputs": [
+    "data/clinic_visits.tsv"
+  ],
+  "reference": "bioconductor",
+  "notes": [
+    "lme4 is the reference (lmer and glmer). The last digits depend on where the search for the best fit stops, so fewer are printed for glmer."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

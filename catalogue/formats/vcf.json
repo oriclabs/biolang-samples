@@ -27,14 +27,5 @@
     "The QUAL filter leaves out the site with no QUAL in every version (None, NA or nil: read_vcf() gives nil for a missing QUAL, so v.qual == nil finds it)."
   ],
   "not_applicable": {},
-  "failing": {},
-  "partial": {
-    "javascript": {
-      "reason": "variant_stats is not in the WebAssembly build, so the transition and transversion counts of the kept calls are left out",
-      "omit": [
-        "kept transitions:",
-        "kept transversions:"
-      ]
-    }
-  }
+  "failing": {}
 }

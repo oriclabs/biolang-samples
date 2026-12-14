@@ -8,9 +8,7 @@ import { root } from "../lib/root.mjs";
 
 const bl = await BioLang.create({ cwd: root() });
 
-// read_tsv() fails in the WebAssembly build ("operation not supported on this
-// platform"); read_csv() reads the same file, taking the tab separator as an option.
-const counts = bl.readCsv("data/de_counts.tsv", { sep: "\t" });
+const counts = bl.readTsv("data/de_counts.tsv");
 const samples = bl.columns(counts).filter((c) => c !== "gene");
 
 // Counts per million, computed in JavaScript on the rows: each count over its

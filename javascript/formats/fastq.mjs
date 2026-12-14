@@ -4,9 +4,6 @@
 // Trimming keeps a read up to the end of the rightmost 5-base window whose
 // mean quality is at least 20; a read with no such window is trimmed to
 // nothing. trim_quality takes the quality string and returns the part kept.
-//
-// parse_qual is not in the WebAssembly build, so the first read's scores are
-// decoded here (character code - 33), which is what parse_qual does.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,7 +18,7 @@ const reads = bl.readFastq("data/reads.fastq").toRows();
 console.log(`reads: ${reads.length}`);
 
 const firstRead = reads[0];
-const scores = Array.from(firstRead.quality, (ch) => ch.charCodeAt(0) - 33);
+const scores = bl.parseQual(firstRead.quality);
 console.log(`${firstRead.id} length: ${firstRead.length}`);
 console.log(`${firstRead.id} first 10 phred: [${scores.slice(0, 10).join(", ")}]`);
 const q = firstRead.quality;

@@ -1,0 +1,32 @@
+{
+  "title": "Groups of cells by the Leiden method, and a UMAP picture",
+  "builtins": [
+    "collect",
+    "filter",
+    "first",
+    "leiden_cluster",
+    "len",
+    "map",
+    "max",
+    "println",
+    "range",
+    "read_tsv",
+    "row",
+    "sort",
+    "sort_by",
+    "str",
+    "to_records",
+    "umap",
+    "unique"
+  ],
+  "inputs": [
+    "data/cell_embedding.tsv"
+  ],
+  "notes": [
+    "igraph and umap-learn in Python, igraph and uwot in R.",
+    "UMAP starts at random, so no two programs give the same coordinates. What is compared is whether the nearest cell in the picture is of the same kind.",
+    "Every version ties each cell to its 15 nearest with the weight 1 / (1 + distance), and finds the groups with the best modularity."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

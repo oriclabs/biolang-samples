@@ -1,0 +1,14 @@
+# What a mass spectrometer measured, from an mzML file: which spectra there are,
+# what was broken into fragments, and the strongest peaks.
+let spectra = read_mzml("data/small_spectra.mzML")
+println(f"{nrow(spectra)} spectra, {nrow(filter(spectra, |s| s.ms_level == 2))} of fragments")
+for s in spectra {
+  let strongest = max(s.intensity)
+  let at = s.mz[index_of(s.intensity, strongest)]
+  println(f"{s.id} level {s.ms_level} at {s.rt:.1f} s, {len(s.mz)} peaks, strongest {at:.4f} with {strongest:.1f}")
+  if s.ms_level == 2 {
+    println(f"  fragments of {s.precursor_mz:.4f}, charge {s.precursor_charge}")
+  }
+}
+let tic = mzml_chromatograms("data/small_spectra.mzML")[0]
+println("total ion current " + (range(0, len(tic.time)) |> map(|i| f"{tic.time[i]:.1f}:{tic.intensity[i]:.0f}") |> join(" ")))

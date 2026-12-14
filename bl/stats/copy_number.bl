@@ -1,0 +1,8 @@
+# Where does a chromosome's copy number change? Log2 ratios of tumour to
+# normal, cut into segments by circular binary segmentation.
+let ratios = read_lines("data/log2_ratios.txt") |> map(|line| float(line)) |> collect()
+println(f"{len(ratios)} bins")
+let segments = cbs_segment(ratios)
+for s in cn_call(segments, 2) {
+  println(f"bins {s.start + 1} to {s.end}: mean {s.mean_ratio:.3f}, copies {s.copy_number}")
+}

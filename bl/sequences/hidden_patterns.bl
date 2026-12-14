@@ -1,0 +1,30 @@
+# Patterns that are not written out in a sequence: a binding site, the states
+# behind a series, and which letters of related proteins belong together.
+
+# A site is known from six examples; where else does it look like that?
+let sites = ["TATAAT", "TATGAT", "TACAAT", "TATACT", "GATAAT", "TAAAAT"]
+let profile = pwm(sites)
+for hit in pwm_scan("GCTATAATGCGTACGATAATCCTACTATAGTT", profile, 2.0) {
+  println(f"site at {hit.pos + 1} score {hit.score:.4f}")
+}
+
+# A casino changes between a fair die and a loaded one (Durbin et al. 1998).
+let even = |p, six| {"1": p, "2": p, "3": p, "4": p, "5": p, "6": six}
+let casino = {
+  states: ["fair", "loaded"], symbols: ["1", "2", "3", "4", "5", "6"],
+  initial: {fair: 0.5, loaded: 0.5},
+  transition: {fair: {fair: 0.95, loaded: 0.05}, loaded: {fair: 0.1, loaded: 0.9}},
+  emission: {fair: even(1 / 6, 1 / 6), loaded: even(0.1, 0.5)}
+}
+let rolls = "315116246446644245311321631164152133625144543631656626566666651166453132651245636664631636663162326455236266666625151631"
+println("rolls " + rolls)
+println("state " + join(viterbi(rolls, casino) |> map(|state| upper(slice(state, 0, 1))), ""))
+
+# The same dice learnt from the rolls, in five rounds.
+let learnt = hmm_baum_welch(rolls, casino, 5)
+println(f"a six from the loaded die {learnt.emission.loaded["6"]:.4f}, from the fair one {learnt.emission.fair["6"]:.4f}")
+println(f"stays loaded {learnt.transition.loaded.loaded:.4f}, stays fair {learnt.transition.fair.fair:.4f}")
+
+# The first 30 letters of haemoglobin alpha in four versions, two of them a letter short.
+let family = ["MVLSPADKTNVKAAWGKVGAHAGEYGAEAL", "MVLSGEDKSNIKAAWGKIGGHGAEYGAEAL", "MVLSAADKTNVKAAWSKVGGHAGEYGEAL", "MVLSANDKSNVKAAWGKVGNHAGEYGEAL"]
+for row in msa(family).sequences { println(str(row)) }

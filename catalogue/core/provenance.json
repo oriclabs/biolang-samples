@@ -25,15 +25,6 @@
   ],
   "reference": "none",
   "not_applicable": {},
-  "partial": {
-    "javascript": {
-      "reason": "the WebAssembly build has no file system: checkpoint does not save, and resume_checkpoint returns nil",
-      "omit": [
-        "resume_checkpoint text",
-        "resume_checkpoint same"
-      ]
-    }
-  },
   "failing": {},
   "phone": "Left out of the phone apps: what it shows is a record of a desktop run and a checkpoint to resume after a crash, and it has no expected output to check against."
 }

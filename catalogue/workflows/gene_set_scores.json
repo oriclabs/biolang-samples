@@ -1,0 +1,22 @@
+{
+  "title": "Gene set enrichment analysis of a ranking",
+  "builtins": [
+    "gsea",
+    "len",
+    "println",
+    "read_gmt",
+    "read_tsv",
+    "sort_by",
+    "split"
+  ],
+  "inputs": [
+    "data/gene_ranking.tsv",
+    "data/ranking_sets.gmt"
+  ],
+  "reference": "bioconductor",
+  "notes": [
+    "fgsea is the reference. A p-value comes from shuffled scores, so only on which side of 0.05 it is is compared."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

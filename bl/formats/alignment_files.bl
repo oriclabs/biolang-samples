@@ -1,0 +1,27 @@
+# Sequencing reads that were placed on a genome, from a BAM and a CRAM file, and
+# how many reads lie over each base, from a bigWig file.
+
+fn describe(name, reads) {
+  println(f"{name}: {nrow(reads)} reads")
+  for chrom in ["chr1", "chr2"] {
+    # 16 in the flag: the read is on the other strand.
+    let here = reads |> filter(|r| r.rname == chrom)
+    let reverse = here |> filter(|r| r.flag % 32 >= 16)
+    println(f"{chrom} {nrow(here)} reads, {nrow(reverse)} on the reverse strand, mean quality {mean(col(here, "mapq")):.3f}")
+  }
+  for r in head(reads, 3) { println(f"{r.qname} {r.flag} {r.rname}:{r.pos} {r.mapq} {r.cigar} {r.seq} {r.qual}") }
+}
+
+describe("BAM", read_bam("data/small_reads.bam"))
+# CRAM files are smaller, as they leave out what the genome already says.
+describe("CRAM", read_cram("data/small_reads.cram", {reference: "data/small_reference.fa"}))
+
+# Only the reads over a place: the index says where in the file they are.
+let over = read_bam("data/small_reads.bam", "chr1:1500-1520")
+println("over chr1:1500-1520 " + join(col(over, "qname"), " "))
+
+# Each step is a stretch of bases with as many reads. The first and the last one
+# reach over the ends of the region.
+let steps = read_bigwig("data/small_coverage.bw", "chr1:1501-1600")
+let bases = steps |> map(|s| (min([s.end, 1600]) - max([s.start, 1500])) * s.value)
+println(f"coverage of chr1:1501-1600 {sum(bases) / 100:.2f}, at most {max(col(steps, "value")):.0f}")

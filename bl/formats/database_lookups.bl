@@ -1,0 +1,17 @@
+# Three questions to public databases: a record by its number, a gene by its
+# Ensembl name, and what a data set at GEO is about.
+
+# NCBI: the messenger RNA of human beta-globin, as FASTA text.
+let lines = ncbi_fetch("NM_000518.5", "nucleotide") |> trim() |> split("\n")
+let bases = lines |> drop(1) |> join("")
+println(slice(lines[0], 1, len(lines[0])))
+println(f"{len(bases)} bases, starting {slice(bases, 0, 30)}")
+
+# Ensembl: where the gene is.
+let gene = ensembl_gene("ENSG00000244734")
+println(f"{gene.symbol} {gene.biotype} on chromosome {gene.chromosome}, strand {gene.strand}, {gene.canonical_transcript}")
+
+# GEO: the data set behind the airway samples.
+let series = geo_series("GSE52778")
+println(f"{series.accession} {series.organism}, {series.n_samples} samples on {series.platform}")
+println(series.title)

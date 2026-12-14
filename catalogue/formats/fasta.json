@@ -25,13 +25,5 @@
     "Each implementation writes out/<implementation>/formats/filtered.fa and reads it back; the printed count is the point, the files are not compared."
   ],
   "not_applicable": {},
-  "failing": {},
-  "partial": {
-    "javascript": {
-      "reason": "the WebAssembly build cannot write files (no write_fasta or mkdir), so the write-and-read-back step is left out; fasta_stats is missing too, and the totals are computed from the length column instead",
-      "omit": [
-        "read back:"
-      ]
-    }
-  }
+  "failing": {}
 }

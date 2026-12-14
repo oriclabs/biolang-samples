@@ -1,0 +1,5 @@
+NM_000518.5 Homo sapiens hemoglobin subunit beta (HBB), mRNA
+628 bases, starting ACATTTGCTTCTGACACAACTGTGTTCACT
+HBB protein_coding on chromosome 11, strand -1, ENST00000335295
+GSE52778 Homo sapiens, 16 samples on GPL11154
+Human Airway Smooth Muscle Transcriptome Changes in Response to Asthma Medications

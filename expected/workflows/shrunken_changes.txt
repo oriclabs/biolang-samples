@@ -1,0 +1,7 @@
+tmm 1.0479 1.0946 1.0756 1.1195 1.0897 1.0933 0.9320 0.9525 0.9175 0.9298 0.9063 0.8856
+gene001 log2 change 0.08, shrunken 0.08
+gene002 log2 change -0.23, shrunken -0.22
+gene003 log2 change 0.24, shrunken 0.23
+gene004 log2 change -0.29, shrunken -0.26
+gene005 log2 change -0.21, shrunken -0.20
+gene006 log2 change 0.01, shrunken 0.01

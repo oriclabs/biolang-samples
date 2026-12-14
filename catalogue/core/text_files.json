@@ -41,17 +41,5 @@
   ],
   "reference": "both",
   "not_applicable": {},
-  "partial": {
-    "javascript": {
-      "reason": "the WebAssembly build cannot write files, so the write, append and read-back part is left out; path_join, basename, extension and file_exists are not in that build either",
-      "omit": [
-        "file ",
-        "path_join",
-        "basename",
-        "extension",
-        "file_exists"
-      ]
-    }
-  },
   "failing": {}
 }

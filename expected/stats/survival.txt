@@ -1,0 +1,10 @@
+week 6: 0.8571 of 21
+week 7: 0.8067 of 17
+week 10: 0.7529 of 15
+week 13: 0.6902 of 12
+week 16: 0.6275 of 11
+week 22: 0.5378 of 7
+week 23: 0.4482 of 6
+log-rank chi2=16.7929 p=4.169e-05
+efron hazard ratio 0.2076 (0.0925 to 0.4659) p=1.378e-04 concordance 0.6900
+breslow hazard ratio 0.2211 (0.0991 to 0.4934) p=2.288e-04 concordance 0.6900

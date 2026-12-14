@@ -7,23 +7,17 @@
 // read can still carry its mate's RNAME and POS, so per-chromosome counts
 // use mapped records only. SAM POS is 1-based; the BED interval of an
 // alignment is [POS - 1, POS - 1 + aligned length).
-//
-// sam_header is not in the WebAssembly build, so the @SQ header lines are
-// read here from the file's text.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { BioLang } from "biolang";
 import { root } from "../lib/root.mjs";
 
 const bl = await BioLang.create({ cwd: root() });
 const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
-const text = readFileSync(join(root(), "data/small_alignments.sam"), "utf8");
-const sq = text.split(/\r?\n/)
-  .filter((line) => line.startsWith("@SQ\t"))
-  .map((line) => Object.fromEntries(line.split("\t").slice(1).map((f) => [f.slice(0, 2), f.slice(3)])))
-  .map((h) => `${h.SN} ${h.LN}`);
+// The header is an array of {tag, fields} objects.
+const sq = bl.samHeader("data/small_alignments.sam")
+  .filter((h) => h.tag === "SQ")
+  .map((h) => `${h.fields.SN} ${h.fields.LN}`);
 console.log(`reference sequences: ${sq.join(", ")}`);
 
 // aligned_read() turns a SAM row into an AlignedRead, which stays in the

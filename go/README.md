@@ -64,37 +64,45 @@ that holds `data/` and `expected/`, so `go run` from inside `go/` works too.
 | sequences/kmers_motifs | `sequences/kmers_motifs/main.go` | k-mer and canonical k-mer counts ranked in Go, motif positions, restriction sites, ORFs on both strands as structs |
 | sequences/protein | `sequences/protein/main.go` | `biolang.Protein`, composition, integer peptide masses, linear and cyclic spectra |
 | sequences/alignment | `sequences/alignment/main.go` | global and local alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance |
+| sequences/hidden_patterns | `sequences/hidden_patterns/main.go` | binding sites by a weight matrix, a hidden Markov model as maps, a multiple alignment |
 | formats/fasta | `formats/fasta/main.go` | FASTA rows as structs, per-record GC, N50, filtering in Go, a `biolang.Table` written and read back |
 | formats/fastq | `formats/fastq/main.go` | Phred decoding, mean quality, 3' trimming, a quality filter, statistics of FASTQ text read by Go |
 | formats/vcf | `formats/vcf/main.go` | Variant values as `biolang.Opaque` handles: their fields read in Go, the handles sent back to `is_snp`, `to_table` and `tstv_ratio` |
 | formats/intervals | `formats/intervals/main.go` | BED overlaps, merging, coverage, nearest feature, GFF genes as BED intervals built in Go |
 | formats/sam | `formats/sam/main.go` | AlignedRead values as `biolang.Opaque` handles, their fields read in Go, flagstat, FLAG bits, MAPQ filters |
+| formats/alignment_files | `formats/alignment_files/main.go` | BAM and CRAM reads as a `biolang.Table`, a region by its index, options as a map, coverage from a bigWig file |
+| formats/mass_spectra | `formats/mass_spectra/main.go` | mzML spectra as a table whose cells hold the lists of peaks, fragments, the total ion current |
 | formats/genbank_alignments | `formats/genbank_alignments/main.go` | records and alignments as maps, each CDS translated, EMBL and Clustal written and read back |
 | formats/blast_protein | `formats/blast_protein/main.go` | BLAST XML as a `biolang.Table`, `ProteinProperties`, `Tm` with nearest-neighbour conditions |
+| formats/database_lookups | `formats/database_lookups/main.go` | one record each from NCBI, Ensembl and GEO; needs the internet |
 | tables/verbs | `tables/verbs/main.go` | structs through filter and mutate in Go, and as a `biolang.Table` through group_by, arrange and select |
 | tables/joins_pivot_missing | `tables/joins_pivot_missing/main.go` | joins, pivot_wider / pivot_longer, a nil `*float64` as nil, drop_null, fill_null, count_by |
 | stats/descriptive | `stats/descriptive/main.go` | mean, median, sd, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis of a `[]float64` |
 | stats/correlation_regression | `stats/correlation_regression/main.go` | Pearson (p-value from `Pt`), Spearman, Kendall, simple regression, multiple regression on a table |
 | stats/tests | `stats/tests/main.go` | t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment, distributions; options as maps |
 | stats/multivariate | `stats/multivariate/main.go` | `biolang.Matrix` both ways: transpose, product, inverse, solve; PCA, k-means, a sparse matrix |
+| stats/copy_number | `stats/copy_number/main.go` | a `[]float64` of log2 ratios cut into segments (`CbsSegment`), the table passed on to `CnCall` |
+| stats/mixed_models | `stats/mixed_models/main.go` | `Lmer` and `Glmer`: repeated measurements of patients, as numbers, yes or no, and counts |
+| stats/populations | `stats/populations/main.go` | Hardy-Weinberg proportions, and Fst between two populations |
+| stats/survival | `stats/survival/main.go` | `KaplanMeier`, `LogRankTest`, and `CoxPh` with two ways to treat ties |
 | workflows/diff_expr | `workflows/diff_expr/main.go` | CPM computed in Go, then a per-gene Welch test with Benjamini-Hochberg, ranked in Go |
 | workflows/variant_annotation | `workflows/variant_annotation/main.go` | an interval tree, a Variant handle per row sent back for its type and Ti/Tv, then released; counts per gene in Go |
 | workflows/enrichment | `workflows/enrichment/main.go` | over-representation analysis of GMT gene sets against gene lists read by Go (`Enrich`) |
+| workflows/gene_set_scores | `workflows/gene_set_scores/main.go` | gene set enrichment analysis of a ranking (`Gsea`) |
 | workflows/rnaseq_models | `workflows/rnaseq_models/main.go` | design matrix from a formula, `NbFit` and `NbTest`, `Vst`, `GeneLmFit` on log2 CPM made in Go |
+| workflows/shrunken_changes | `workflows/shrunken_changes/main.go` | `TmmFactors`, and log2 fold changes with and without shrinking (`NbShrink`) |
 | workflows/trees | `workflows/trees/main.go` | trees as tables of nodes: rooting, pruning, a `biolang.Matrix` of distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures/main.go` | a structure as a `biolang.Table` of atoms: torsion angles, contacts, surface, superposition |
 | visualization/plots | `visualization/plots/main.go` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/go/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize/main.go` | a sparse matrix handle, cell and gene QC tables, filtering in Go, normalize_total + log1p, vst HVGs, pseudobulk |
+| singlecell/cell_files | `singlecell/cell_files/main.go` | a 10x folder and an .h5ad file: its sparse matrix as a handle, its cells and genes as tables |
+| singlecell/clusters | `singlecell/clusters/main.go` | Leiden groups of 200 cells, and a UMAP picture as a `biolang.Matrix` |
 | core/biolang_code | `core/biolang_code/main.go` | `Eval`, `Set` and `Call`: Go data in, results out, a BioLang function as a Go function, a handle released, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `core/errors_sessions/main.go` | `*biolang.Error`, two sessions, functions from a .bl file called with `Session.Call()` |
 | core/streams | `core/streams/main.go` | a FASTQ stream handle: take, skip, batches pulled with `stream_take`, a QC report per batch, running totals |
 | core/utilities | `core/utilities/main.go` | strings, regex, hashes, dates, JSON, records, type checks, maths, lists, sets, coordinates, ICD-10 |
 | core/text_files | `core/text_files/main.go` | lines, wc, grep with options as maps, cut, uniq_count, paste, paths, writing, appending and reading a file |
 | core/provenance | `core/provenance/main.go` | with_provenance records as maps, provenance chains, checkpoint and resume_checkpoint |
-
-formats/fastq, formats/vcf, formats/sam and core/utilities print what BioLang
-itself prints, which differs from the references in one line each; the
-catalogue entry of each sample says why.
 
 ## Go values to keep in mind
 

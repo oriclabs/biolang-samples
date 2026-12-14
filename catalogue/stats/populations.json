@@ -1,0 +1,15 @@
+{
+  "title": "Hardy-Weinberg proportions, and how far apart two populations are",
+  "builtins": [
+    "fst_weir_cockerham",
+    "hwe_test",
+    "println"
+  ],
+  "inputs": [],
+  "reference": "bioconductor",
+  "notes": [
+    "hwe_test is compared with chisq.test and pchisq in R (one degree of freedom, as a frequency was estimated from the data), and fst_weir_cockerham with hierfstat. fst_weir_cockerham gets the reference alleles and all alleles at each place."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

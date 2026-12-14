@@ -1,0 +1,19 @@
+# The same counts as two kinds of file: a folder that 10x Genomics' Cell Ranger
+# writes, and an .h5ad file of AnnData, with what is known about each cell.
+let tenx = read_10x("data/sc_10x")
+println(f"10x folder: {tenx.n_cells} cells, {tenx.n_genes} genes")
+for i in range(0, 3) {
+  println(f"{tenx.barcodes[i]} {sum(tenx.matrix[i]):.0f} counts of {tenx.matrix[i] |> filter(|n| n > 0) |> len()} genes")
+}
+
+let h5ad = read_h5ad("data/sc_cells.h5ad")
+println(f"h5ad file: {h5ad.n_cells} cells, {h5ad.n_genes} genes, {nnz(h5ad.matrix)} counts that are not 0")
+let totals = sparse_row_sums(h5ad.matrix)
+for i in range(0, 3) {
+  let cell = h5ad.obs[i]
+  println(f"{cell.barcode} sample {cell.sample} group {cell.group} {totals[i]:.0f} counts")
+}
+println("mitochondrial " + join(h5ad.var |> filter(|g| g.mitochondrial) |> col("gene"), " "))
+let dense = to_dense(h5ad.matrix)
+let same = range(0, h5ad.n_cells) |> all(|i| row(dense, i) == tenx.matrix[i])
+println(f"the same counts in both: {same}")

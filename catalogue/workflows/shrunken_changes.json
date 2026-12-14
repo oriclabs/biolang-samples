@@ -1,0 +1,24 @@
+{
+  "title": "RNA-seq: TMM factors and shrunken changes",
+  "builtins": [
+    "filter",
+    "join",
+    "map",
+    "model_matrix",
+    "nb_fit",
+    "nb_shrink",
+    "println",
+    "read_tsv",
+    "tmm_factors"
+  ],
+  "inputs": [
+    "data/rnaseq_counts.tsv",
+    "data/rnaseq_samples.tsv"
+  ],
+  "reference": "bioconductor",
+  "notes": [
+    "edgeR and DESeq2 are the references. DESeq2 today takes the prior's width from weighted quantiles; the sample gives it the plain quantile of the paper (Love et al. 2014), as BioLang does."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

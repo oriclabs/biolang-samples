@@ -1,0 +1,10 @@
+10x folder: 60 cells, 42 genes
+C01 327 counts of 28 genes
+C02 298 counts of 27 genes
+C03 531 counts of 32 genes
+h5ad file: 60 cells, 42 genes, 1690 counts that are not 0
+C01 sample S1 group A 327 counts
+C02 sample S2 group A 298 counts
+C03 sample S1 group A 531 counts
+mitochondrial MT-CO1 MT-ND1 MT-ATP6
+the same counts in both: true

@@ -1,0 +1,22 @@
+{
+  "title": "Where copy number changes: circular binary segmentation",
+  "builtins": [
+    "cbs_segment",
+    "cn_call",
+    "collect",
+    "float",
+    "len",
+    "map",
+    "println",
+    "read_lines"
+  ],
+  "inputs": [
+    "data/log2_ratios.txt"
+  ],
+  "reference": "bioconductor",
+  "notes": [
+    "DNAcopy is the reference. A copy number is 2 * 2^mean, rounded."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

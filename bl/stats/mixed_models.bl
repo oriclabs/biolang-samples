@@ -1,0 +1,24 @@
+# Repeated measurements: 24 patients seen five times, on a drug or a placebo.
+# Each patient has a level and a trend of their own, which a mixed model
+# separates from what the drug does.
+let visits = read_tsv("data/clinic_visits.tsv")
+let show = |fit, digits| range(0, len(fit.terms)) |> each(|i| println(f"{fit.terms[i]} {round(fit.coefficients[i], digits)} se {round(fit.standard_errors[i], digits)}"))
+
+# A number: the score, with a level and a slope for each patient.
+let score = lmer("score ~ arm * visit + (visit | patient)", visits)
+println(score.formula)
+show(score, 3)
+for v in score.variance_components { println(f"spread of {if v.effect == "" { v.group } else { v.effect }} {round(v.sd, 3)}") }
+println(f"REML log-likelihood {round(score.log_likelihood, 3)}")
+
+# Yes or no: whether the patient responded.
+let response = glmer("responded ~ arm * visit + (1 | patient)", visits, "binomial")
+println(response.formula)
+show(response, 2)
+println(f"AIC {response.aic:.2f}")
+
+# A count: relapses since the visit before.
+let relapses = glmer("relapses ~ arm + (1 | patient)", visits, "poisson")
+println(relapses.formula)
+show(relapses, 2)
+println(f"AIC {relapses.aic:.2f}")

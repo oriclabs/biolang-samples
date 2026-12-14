@@ -1,0 +1,24 @@
+{
+  "title": "Binding sites by a weight matrix, hidden Markov models, and a multiple alignment",
+  "builtins": [
+    "hmm_baum_welch",
+    "join",
+    "map",
+    "msa",
+    "println",
+    "pwm",
+    "pwm_scan",
+    "slice",
+    "str",
+    "upper",
+    "viterbi"
+  ],
+  "inputs": [],
+  "reference": "bioconductor",
+  "notes": [
+    "Biostrings, HMM and msa are the references. Positions are 1-based.",
+    "viterbi and hmm_baum_welch get the casino of Durbin et al. 1998."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

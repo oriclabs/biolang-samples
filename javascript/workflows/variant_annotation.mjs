@@ -13,9 +13,7 @@ const bl = await BioLang.create({ cwd: root() });
 const genes = bl.readBed("data/va_genes.bed");
 const tree = bl.intervalTree(genes);
 
-// read_tsv() fails in the WebAssembly build ("operation not supported on this
-// platform"); read_csv() reads the same file, taking the tab separator as an option.
-const variants = bl.readCsv("data/va_variants.tsv", { sep: "\t" }).toRows();
+const variants = bl.readTsv("data/va_variants.tsv").toRows();
 
 // variant() makes a Variant, which stays in the engine as a handle and goes
 // back into variant_type() and is_transition() as is. Each handle is disposed

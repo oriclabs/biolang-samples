@@ -1,0 +1,33 @@
+{
+  "title": "Reads from a BAM and a CRAM file, reads over a place, and coverage from a bigWig file",
+  "builtins": [
+    "col",
+    "filter",
+    "head",
+    "join",
+    "map",
+    "max",
+    "mean",
+    "min",
+    "nrow",
+    "println",
+    "read_bam",
+    "read_bigwig",
+    "read_cram",
+    "sum"
+  ],
+  "inputs": [
+    "data/small_reads.bam",
+    "data/small_reads.cram",
+    "data/small_reference.fa",
+    "data/small_coverage.bw"
+  ],
+  "reference": "bioconductor",
+  "notes": [
+    "Rsamtools and rtracklayer are the reference. Rsamtools has no reader for CRAM, so its reads come from the BAM file; pysam, which wrote both files, reads the same 240 from each. pysam does not run on Windows, so it is not a reference here.",
+    "Positions are 1-based, as in SAM text. A bigWig step is 0-based and half-open, and the first and the last step reach over the ends of the region that was asked for.",
+    "The reads, the genome and the coverage were made by data/make_alignment_files.py."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

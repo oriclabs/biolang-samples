@@ -8,20 +8,18 @@
 //   scatter:   least-squares line, response ~ dose.
 //   heatmap:   row z-scores (sample SD) of log2(CPM + 1), genes in file order.
 //
-// The plot builtins return the SVG as a string. WebAssembly cannot write
-// files (save_svg fails with "operation not supported on this platform"), so
-// Node writes the string BioLang returned.
+// The plot builtins return the SVG as a string, and saveSvg writes it.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { BioLang } from "biolang";
 import { fixed } from "../lib/format.mjs";
 import { root } from "../lib/root.mjs";
 
-const bl = await BioLang.create({ cwd: root() });
-const out = join(root(), "out/javascript/visualization");
-mkdirSync(out, { recursive: true });
-const saveSvg = (svg, name) => writeFileSync(join(out, name), svg);
+const bl = await BioLang.create({ cwd: root(), write: true });
+const out = "out/javascript/visualization";
+mkdirSync(join(root(), out), { recursive: true });
+const saveSvg = (svg, name) => bl.saveSvg(svg, `${out}/${name}`);
 const fmtList = (xs) => `[${xs.map((x) => fixed(x, 4)).join(", ")}]`;
 
 // Histogram of read lengths.
@@ -32,9 +30,8 @@ console.log(`histogram read length n ${hist.n_included}`);
 for (const b of hist.bins.toRows()) console.log(`bin ${Math.trunc(b.left)} ${Math.trunc(b.right)} ${b.count}`);
 saveSvg(bl.histogram(lengths, { breaks, title: "Read length" }), "histogram.svg");
 
-// Box plots of response by group. read_csv() takes the tab separator from
-// the .tsv extension (read_tsv() fails in the WebAssembly build).
-const points = bl.readCsv("data/plot_points.tsv");
+// Box plots of response by group.
+const points = bl.readTsv("data/plot_points.tsv");
 const rows = points.toRows();
 const groups = [...new Set(rows.map((r) => r.group))].sort();
 for (const g of groups) {

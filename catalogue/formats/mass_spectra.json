@@ -1,0 +1,25 @@
+{
+  "title": "Mass spectra from an mzML file: levels, strongest peaks, fragments and the total ion current",
+  "builtins": [
+    "filter",
+    "index_of",
+    "join",
+    "len",
+    "map",
+    "max",
+    "mzml_chromatograms",
+    "nrow",
+    "println",
+    "range",
+    "read_mzml"
+  ],
+  "inputs": [
+    "data/small_spectra.mzML"
+  ],
+  "notes": [
+    "pyteomics and mzR are the references. Times are in seconds; the file stores minutes.",
+    "The spectra were made by data/make_mass_spectra.py."
+  ],
+  "not_applicable": {},
+  "failing": {}
+}

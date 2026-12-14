@@ -1,0 +1,5 @@
+rs1 p=0.5425 expected 294.31 496.39 209.31 chi2=0.2215 pvalue=6.3791e-01
+rs2 p=0.9541 expected 1467.40 141.21 3.40 chi2=0.8309 pvalue=3.6200e-01
+rs3 p=0.7500 expected 112.50 75.00 12.50 chi2=8.0000 pvalue=4.6777e-03
+fst 0.066451
+fst with itself -0.026079
