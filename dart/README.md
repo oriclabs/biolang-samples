@@ -17,7 +17,7 @@ repository root, and has the two number formats the output uses (`fixed`,
 
 ## Install
 
-Dart 3.6 or later (or Flutter, which includes it). The package, version
+Dart 3.10 or later (or Flutter, which includes it). The package, version
 1.9.1, is already a dependency in `pubspec.yaml`; in a project of your own:
 
 ```
