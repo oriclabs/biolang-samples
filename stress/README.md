@@ -46,8 +46,8 @@ environment variables as `tools/run_samples.py` (`PYTHON`, `RSCRIPT`, `NODE`, `D
 `builtins/metadata.json` is the output of `bl metadata` for the version tested, and
 `builtins/wasm-builtins.json` is the list of builtins in the WebAssembly build used by
 the JavaScript package; refresh both when testing a new version.
-`metadata.json` is newer than the results in `RESULTS.md`: it lists the 1313 builtins of
-1.9.0, the results cover the 1265 there were when the harness ran.
+`metadata.json` is newer than the results in `RESULTS.md`: it lists the 1316 builtins of
+1.10, the results cover the 1265 there were when the harness ran.
 
 ## Limits and safety
 
