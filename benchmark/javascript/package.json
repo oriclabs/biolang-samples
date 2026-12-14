@@ -1,0 +1,8 @@
+{
+  "name": "biolang-benchmark-javascript",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "biolang": "1.9.1"
+  }
+}

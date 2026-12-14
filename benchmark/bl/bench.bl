@@ -1,0 +1,65 @@
+# The benchmark in BioLang itself: BENCH_DATA=<data folder> BENCH_REPEATS=10 bl run benchmark/bl/bench.bl
+let data = env("BENCH_DATA")
+let repeats = int(env("BENCH_REPEATS"))
+let warmup = 2
+
+fn genome() { read_fasta(data + "/genome.fa")[0].seq }
+
+let words = read_lines(data + "/words.txt") |> collect()
+let numbers = read_lines(data + "/numbers.txt") |> map(|line| float(line)) |> collect()
+let model = {
+  states: ["A", "B"], symbols: ["x", "y", "z"],
+  transition: {A: {A: 0.641, B: 0.359}, B: {A: 0.729, B: 0.271}},
+  emission: {A: {x: 0.117, y: 0.691, z: 0.192}, B: {x: 0.097, y: 0.42, z: 0.483}}
+}
+let pairs = [
+  [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [3, 1, 5, 2, 7, 4, 9, 6, 10, 8]],
+  [[3, 10, 8, 2, 5, 4, 7, 1, 6, 9], [5, 2, 3, 1, 7, 4, 10, 8, 6, 9]],
+  [[8, 6, 7, 9, 4, 1, 3, 10, 2, 5], [8, 2, 7, 6, 9, 1, 5, 3, 10, 4]]
+]
+
+fn fasta() {
+  let reads = read_fasta(data + "/reads.fa")
+  f"{nrow(reads)} {reads |> map(|r| seq_len(r.seq)) |> sum()}"
+}
+fn fastq() {
+  let reads = read_fastq(data + "/reads.fastq")
+  f"{nrow(reads)} {sum(col(reads, "length"))}"
+}
+fn intervals() {
+  let merged = bed_merge(read_bed(data + "/intervals.bed"))
+  f"{nrow(merged)} {sum(col(merged, "end")) - sum(col(merged, "start"))}"
+}
+fn edit() {
+  let g = str(genome())
+  edit_distance(substr(g, 0, 2000), substr(g, 5000, 2000))
+}
+# Without to_stop it ends at the first stop codon.
+fn protein() {
+  let p = str(translate(genome(), {to_stop: false}))
+  f"{len(p)} {substr(p, 0, 12)}"
+}
+
+let jobs = [
+  ["reverse_complement", || substr(str(reverse_complement(genome())), 0, 12)],
+  ["gc_content", || f"{gc_content(genome()):.6f}"],
+  ["translate", || protein()],
+  ["edit_distance", || edit()],
+  ["fasta", || fasta()],
+  ["fastq", || fastq()],
+  ["kmers", || nrow(kmer_count(genome(), 8))],
+  ["intervals", || intervals()],
+  ["viterbi", || viterbi(trim(read_text(data + "/observed.txt")), model) |> head(12) |> join("")],
+  ["suffix_array", || suffix_array(substr(str(genome()), 0, 200000)) |> head(4) |> map(|i| str(i)) |> join(",")],
+  ["reversal_distance", || pairs |> map(|p| str(reversal_distance(p[0], p[1]))) |> join(" ")],
+  ["small_calls", || range(0, len(words) - 1) |> map(|i| hamming_distance(words[i], words[i + 1])) |> sum()],
+  ["numbers", || f"{mean(numbers):.6f}"]
+]
+
+for [name, job] in jobs {
+  let answer = nil
+  for i in range(0, warmup) { answer = job() }
+  # bench() tells the time of one run in nanoseconds.
+  let times = range(0, repeats) |> map(|i| bench(job, [], 1).mean_ns / 1000000) |> collect()
+  println(f"{name}\t{answer}\t{times |> map(|t| f"{t:.4f}") |> join(" ")}")
+}

@@ -24,3 +24,15 @@ stress/go/go.work.sum
 stress/c/build/
 stress/reports/*-builtins.json
 stress/builtins/cases.jsonl
+benchmark/data/
+benchmark/out/
+benchmark/dotnet/bin/
+benchmark/dotnet/obj/
+benchmark/go/bin/
+benchmark/go/go.sum
+benchmark/dart/.dart_tool/
+benchmark/dart/build/
+benchmark/dart/pubspec.lock
+benchmark/dart/pubspec_overrides.yaml
+benchmark/c/build/
+results/benchmark/

@@ -29,12 +29,16 @@ on:
         description: "Or a branch, tag or commit of oriclabs/biolang to build everything from (overrides biolang_version)"
         type: string
         default: ""
+      benchmark:
+        description: "Measure the speed (benchmark/ here, benchmarks/ and bench/ of oriclabs/biolang) instead of running the samples"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: samples-${{ github.ref }}-${{ inputs.biolang_ref || inputs.biolang_version || 'latest' }}
+  group: ${{ inputs.benchmark && 'benchmark' || 'samples' }}-${{ github.ref }}-${{ inputs.biolang_ref || inputs.biolang_version || 'latest' }}
   cancel-in-progress: true
 
 env:
@@ -573,6 +577,7 @@ jobs:
       # ---- Run and judge ----
 
       - name: Run every sample
+        if: ${{ !inputs.benchmark }}
         env:
           SAMPLE_TIMEOUT: "600"
         run: |
@@ -580,7 +585,73 @@ jobs:
           sh run-all.sh -v || echo "::warning::run-all exited with status $?; the next step says why"
 
       - name: Check the results
+        if: ${{ !inputs.benchmark }}
         run: python tools/ci_check.py
+
+      # ---- Or measure ----
+
+      - name: The packages of the benchmark
+        if: ${{ inputs.benchmark }}
+        run: |
+          source .github/scripts/ci-lib.sh
+          "$PYTHON_REF" -m pip install -r benchmark/biopython/requirements.txt
+          # Each SDK as the steps above installed it for the samples.
+          (cd benchmark/javascript &&
+           npm pkg set "dependencies.biolang=$(node -p "require('../../javascript/package.json').dependencies.biolang")" &&
+           npm install --no-package-lock --no-audit --no-fund)
+          sed -i.orig -E "s/(Include=\"BioLang\" Version=\")[^\"]*/\1$V/" benchmark/dotnet/Benchmark.csproj
+          if [ -f go/go.work ]; then
+            (cd benchmark/go && go work init . "$SRC/sdk/go")
+          else
+            (cd benchmark/go && go get "github.com/oriclabs/biolang/sdk/go@v$V")
+          fi
+          # Not there when the Dart step failed; the others still run.
+          if [ -f dart/pubspec_overrides.yaml ]; then cp dart/pubspec_overrides.yaml benchmark/dart/; fi
+          if [ -d dart/.biolang ]; then
+            cp -R dart/.biolang benchmark/dart/
+            printf '\nhooks:\n  user_defines:\n    biolang:\n      prebuilt: .biolang/%s\n' "$LIBRARY" >> benchmark/dart/pubspec.yaml
+          fi
+
+      - name: Every SDK, the same jobs
+        if: ${{ inputs.benchmark }}
+        run: python benchmark/run.py --out results/benchmark/sdks
+
+      # The 32 scripts and the single operations of biolang.dev/benchmarks.
+      - name: Whole scripts
+        if: ${{ inputs.benchmark && !cancelled() && runner.os != 'macOS' }}
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          source .github/scripts/ci-lib.sh
+          export PATH="$(dirname "$BL"):$(dirname "$PYTHON_REF"):$PATH"
+          cd biolang-src/benchmarks
+          "$PYTHON_REF" generate_data.py
+          "$PYTHON_REF" download_data.py
+          if [ "$RUNNER_OS" = Windows ]; then
+            pwsh -NoProfile -File run_all.ps1
+          else
+            command -v bc || sudo apt-get install -y bc
+            ./run_all.sh
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/results/benchmark/scripts"
+          find results -maxdepth 1 -type f -exec cp {} "$GITHUB_WORKSPACE/results/benchmark/scripts/" ';'
+
+      - name: Single operations
+        if: ${{ inputs.benchmark && !cancelled() && runner.os != 'macOS' }}
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          source .github/scripts/ci-lib.sh
+          export PATH="$(dirname "$BL"):$(dirname "$PYTHON_REF"):$PATH"
+          cd biolang-src
+          "$PYTHON_REF" bench/harness.py --json "$GITHUB_WORKSPACE/results/benchmark/operations.json"
+
+      - name: The results
+        if: ${{ inputs.benchmark && !cancelled() }}
+        run: |
+          if [ -f results/benchmark/sdks.md ]; then
+            { echo "## Speed ($RUNNER_OS)"; echo; cat results/benchmark/sdks.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: How each part was installed
         if: always()
@@ -603,9 +674,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: samples-${{ matrix.name }}
+          name: ${{ inputs.benchmark && 'benchmark' || 'samples' }}-${{ matrix.name }}
           path: |
             results/results.json
+            results/benchmark/
             out/
             !out/bin/**
           if-no-files-found: warn

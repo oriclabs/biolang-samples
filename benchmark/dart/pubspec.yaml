@@ -1,0 +1,9 @@
+name: biolang_benchmark
+description: The benchmark with the Dart SDK; benchmark/run.py runs it.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  biolang: ^1.9.1
