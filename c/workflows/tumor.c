@@ -125,16 +125,17 @@ int main(void) {
     printf("patient A: %.0f of %.0f repeats changed, score %.1f\n", field(a, "unstable"), field(a, "tested"), field(a, "score"));
 
     /* Step 4: the repeats that became shortest */
-    char *changed = part(a, "sites");
-    char *chroms = call("col", "[%s, \"chrom\"]", changed);
+    char *changed = part(a, "sites"); /* a row for each repeat that was tested */
+    int tested = rows(changed);
+    char *chroms = call("col", "[%s, \"chrom\"]", changed), *repeated = call("col", "[%s, \"unit\"]", changed);
     char *before = call("col", "[%s, \"normal_length\"]", changed), *after = call("col", "[%s, \"tumor_length\"]", changed);
-    double *lost = malloc(n * sizeof *lost);
-    for (int i = 0; i < n; i++) lost[i] = atof(item(before, i, text)) - atof(item(after, i, text));
-    for (int k = 0; k < 3; k++) {
+    double *lost = malloc(tested * sizeof *lost);
+    for (int i = 0; i < tested; i++) lost[i] = atof(item(before, i, text)) - atof(item(after, i, text));
+    for (int k = 0; k < 3 && k < tested; k++) {
         int most = 0;
-        for (int i = 1; i < n; i++)
+        for (int i = 1; i < tested; i++)
             if (lost[i] > lost[most]) most = i;
-        printf("%s %s: %.1f", item(chroms, most, chrom), item(units, most, unit), atof(item(before, most, text)));
+        printf("%s %s: %.1f", item(chroms, most, chrom), item(repeated, most, unit), atof(item(before, most, text)));
         printf(" to %.1f bases\n", atof(item(after, most, text)));
         lost[most] = -1000; /* so that the next one is found */
     }
@@ -167,7 +168,7 @@ int main(void) {
         printf("patient %c: repeats %s, mutations %s\n", "AB"[i], field(scores[i], "score") >= 10 ? "unstable" : "stable",
                atof(cell(sure, "burden", i, text)) >= 10 ? "many" : "few");
 
-    char *all[] = {sites, units, a, changed, chroms, before, after, b, mutations, panel, first, sure, coding};
+    char *all[] = {sites, units, a, changed, chroms, repeated, before, after, b, mutations, panel, first, sure, coding};
     for (size_t i = 0; i < sizeof all / sizeof *all; i++) free(all[i]);
     free(lost);
     bl_session_close(bl);

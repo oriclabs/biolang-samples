@@ -36,11 +36,12 @@ public static class Tumor
 
         // Step 4: the repeats that became shortest
         var chroms = bl.Col(a["sites"], "chrom");
+        var repeated = bl.Col(a["sites"], "unit");
         var before = bl.Col(a["sites"], "normal_length");
         var after = bl.Col(a["sites"], "tumor_length");
-        var shortest = Enumerable.Range(0, sites.RowCount).OrderBy(i => (double)after[i]! - (double)before[i]!).Take(3);
+        var shortest = Enumerable.Range(0, chroms.Count).OrderBy(i => (double)after[i]! - (double)before[i]!).Take(3);
         foreach (var i in shortest)
-            Console.WriteLine($"{chroms[i]} {units[i]}: {Fixed(before[i])} to {Fixed(after[i])} bases");
+            Console.WriteLine($"{chroms[i]} {repeated[i]}: {Fixed(before[i])} to {Fixed(after[i])} bases");
 
         // Step 5: patient B
         var b = bl.MsiScore("data/tumor_b.bam", "data/normal_b.bam", sites);
