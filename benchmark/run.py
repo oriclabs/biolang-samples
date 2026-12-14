@@ -53,7 +53,8 @@ def tool(variable: str, *names: str) -> str:
         return os.environ[variable]
     for name in names:
         if found := shutil.which(name):
-            return found
+            # On Windows `which` may say dart.EXE, and Dart then starts itself as dart.EXE.exe.
+            return found[:-4] + ".exe" if found.endswith(".EXE") else found
     raise FileNotFoundError(f"{names[0]} is not here; name it with {variable}")
 
 

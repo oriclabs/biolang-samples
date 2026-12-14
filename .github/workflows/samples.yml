@@ -623,7 +623,9 @@ jobs:
           PYTHONUTF8: "1"
         run: |
           source .github/scripts/ci-lib.sh
-          export PATH="$(dirname "$BL"):$(dirname "$PYTHON_REF"):$PATH"
+          # On Windows these are D:/..., whose colon would end an entry of PATH.
+          slash() { if [ "$RUNNER_OS" = Windows ]; then cygpath -u "$1"; else echo "$1"; fi; }
+          export PATH="$(slash "$(dirname "$BL")"):$(slash "$(dirname "$PYTHON_REF")"):$PATH"
           cd biolang-src/benchmarks
           "$PYTHON_REF" generate_data.py
           "$PYTHON_REF" download_data.py
@@ -631,7 +633,7 @@ jobs:
             pwsh -NoProfile -File run_all.ps1
           else
             command -v bc || sudo apt-get install -y bc
-            ./run_all.sh
+            bash run_all.sh
           fi
           mkdir -p "$GITHUB_WORKSPACE/results/benchmark/scripts"
           find results -maxdepth 1 -type f -exec cp {} "$GITHUB_WORKSPACE/results/benchmark/scripts/" ';'
@@ -642,7 +644,9 @@ jobs:
           PYTHONUTF8: "1"
         run: |
           source .github/scripts/ci-lib.sh
-          export PATH="$(dirname "$BL"):$(dirname "$PYTHON_REF"):$PATH"
+          # On Windows these are D:/..., whose colon would end an entry of PATH.
+          slash() { if [ "$RUNNER_OS" = Windows ]; then cygpath -u "$1"; else echo "$1"; fi; }
+          export PATH="$(slash "$(dirname "$BL")"):$(slash "$(dirname "$PYTHON_REF")"):$PATH"
           cd biolang-src
           "$PYTHON_REF" bench/harness.py --json "$GITHUB_WORKSPACE/results/benchmark/operations.json"
 
