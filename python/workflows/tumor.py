@@ -1,4 +1,4 @@
-# Two scores of a tumour, from Python: how many of its repeats changed, and how many mutations it has.
+# Two scores of a tumor, from Python: how many of its repeats changed, and how many mutations it has.
 # https://biolang.dev/docs/tutorials/tumor-scores.html
 import biolang as bl
 
@@ -17,7 +17,7 @@ units = [len(row["unit"]) for row in sites.to_dicts()]
 for n in range(1, 5):
     print(f"unit of {n}: {units.count(n)}")
 
-# Step 3: patient A's tumour beside the same patient's blood
+# Step 3: patient A's tumor beside the same patient's blood
 a = bl.msi_score("data/tumor_a.bam", "data/normal_a.bam", sites)
 print(f"patient A: {a['unstable']} of {a['tested']} repeats changed, score {a['score']:.1f}")
 
@@ -31,7 +31,7 @@ for s in rows[:3]:
 b = bl.msi_score("data/tumor_b.bam", "data/normal_b.bam", sites)
 print(f"patient B: {b['unstable']} of {b['tested']} repeats changed, score {b['score']:.1f}")
 
-# Step 6: the mutations found in both tumours
+# Step 6: the mutations found in both tumors
 mutations = bl.read_tsv("data/tumor_mutations.maf")
 print(f"{bl.nrow(mutations)} mutations")
 

@@ -1,4 +1,4 @@
-// Two scores of a tumour, from JavaScript: how many of its repeats changed, and how many mutations it has.
+// Two scores of a tumor, from JavaScript: how many of its repeats changed, and how many mutations it has.
 // https://biolang.dev/docs/tutorials/tumor-scores.html
 import { BioLang } from "biolang";
 
@@ -16,7 +16,7 @@ for (const n of [1, 2, 3, 4]) {
   console.log(`unit of ${n}: ${bl.col(sites, "unit").filter((unit) => unit.length === n).length}`);
 }
 
-// Step 3: patient A's tumour beside the same patient's blood
+// Step 3: patient A's tumor beside the same patient's blood
 const a = bl.msiScore("data/tumor_a.bam", "data/normal_a.bam", sites);
 console.log(`patient A: ${a.unstable} of ${a.tested} repeats changed, score ${a.score.toFixed(1)}`);
 
@@ -30,7 +30,7 @@ for (const s of a.sites.toRows().sort((x, y) => change(x) - change(y)).slice(0, 
 const b = bl.msiScore("data/tumor_b.bam", "data/normal_b.bam", sites);
 console.log(`patient B: ${b.unstable} of ${b.tested} repeats changed, score ${b.score.toFixed(1)}`);
 
-// Step 6: the mutations found in both tumours
+// Step 6: the mutations found in both tumors
 const mutations = bl.readTsv("data/tumor_mutations.maf");
 console.log(`${bl.nrow(mutations)} mutations`);
 

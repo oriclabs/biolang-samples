@@ -83,7 +83,7 @@ that holds `data/` and `expected/`, so `go run` from inside `go/` works too.
 | workflows/rnaseq_models | `workflows/rnaseq_models/main.go` | design matrix from a formula, `NbFit` and `NbTest`, `Vst`, `GeneLmFit` on log2 CPM made in Go |
 | workflows/trees | `workflows/trees/main.go` | trees as tables of nodes: rooting, pruning, a `biolang.Matrix` of distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures/main.go` | a structure as a `biolang.Table` of atoms: torsion angles, contacts, surface, superposition |
-| workflows/tumor | `workflows/tumor/main.go` | repeats that changed length (`MsiScore`) and mutations for each million bases (`MutationBurden`) of two tumours (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
+| workflows/tumor | `workflows/tumor/main.go` | repeats that changed length (`MsiScore`) and mutations for each million bases (`MutationBurden`) of two tumors (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `visualization/plots/main.go` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/go/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize/main.go` | a sparse matrix handle, cell and gene QC tables, filtering in Go, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/biolang_code | `core/biolang_code/main.go` | `Eval`, `Set` and `Call`: Go data in, results out, a BioLang function as a Go function, a handle released, an error caught, one table job by methods and as a pipeline |

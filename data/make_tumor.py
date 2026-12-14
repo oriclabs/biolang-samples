@@ -1,15 +1,15 @@
-"""Writes the files of the tumour lesson: two patients, each with a tumour and
+"""Writes the files of the tumor lesson: two patients, each with a tumor and
 a normal sample. All of it is made up.
 
     python data/make_tumor.py
 
 data/tumor_reference.fa   short pieces of reference, each with one repeat
-data/tumor_{a,b}.bam      reads of the tumours over the repeats
+data/tumor_{a,b}.bam      reads of the tumors over the repeats
 data/normal_{a,b}.bam     reads of the same patients' blood
 data/tumor_panel.bed      the 1.1 million bases a gene panel reads
-data/tumor_mutations.maf  the mutations found in the two tumours
+data/tumor_mutations.maf  the mutations found in the two tumors
 
-The repair of copying errors is broken in patient A's tumour: many of its
+The repair of copying errors is broken in patient A's tumor: many of its
 repeats changed length and it has many mutations. Patient B's works.
 """
 
@@ -56,7 +56,7 @@ def reads(sample, unstable):
     for p, (_, sequence, start, length, unit) in enumerate(pieces):
         for n in range(rng.randint(40, 60)):
             slip = -unit if rng.random() < 0.05 else 0  # copying errors of the laboratory
-            if p in unstable and rng.random() < 0.6:  # 60 in 100 cells are the tumour's
+            if p in unstable and rng.random() < 0.6:  # 60 in 100 cells are the tumor's
                 slip = -unit * rng.choice([1, 2, 2, 3])
             before = rng.randint(10, READ - length - 10)
             at = start - before

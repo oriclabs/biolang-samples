@@ -1,4 +1,4 @@
-// Two scores of a tumour, from Go: how many of its repeats changed, and how many mutations it has.
+// Two scores of a tumor, from Go: how many of its repeats changed, and how many mutations it has.
 // https://biolang.dev/docs/tutorials/tumor-scores.html
 package main
 
@@ -52,7 +52,7 @@ func main() {
 		fmt.Printf("unit of %d: %d\n", n, units[n])
 	}
 
-	// Step 3: patient A's tumour beside the same patient's blood
+	// Step 3: patient A's tumor beside the same patient's blood
 	a := must(s.MsiScore("data/tumor_a.bam", "data/normal_a.bam", sites))
 	fmt.Printf("patient A: %d of %d repeats changed, score %.1f\n", a["unstable"], a["tested"], a["score"])
 
@@ -68,7 +68,7 @@ func main() {
 	b := must(s.MsiScore("data/tumor_b.bam", "data/normal_b.bam", sites))
 	fmt.Printf("patient B: %d of %d repeats changed, score %.1f\n", b["unstable"], b["tested"], b["score"])
 
-	// Step 6: the mutations found in both tumours
+	// Step 6: the mutations found in both tumors
 	mutations := must(s.ReadTsv("data/tumor_mutations.maf"))
 	fmt.Printf("%d mutations\n", must(s.Nrow(mutations)))
 

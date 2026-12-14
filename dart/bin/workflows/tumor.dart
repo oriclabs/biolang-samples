@@ -1,4 +1,4 @@
-// Two scores of a tumour, from Dart: how many of its repeats changed, and how many mutations it has.
+// Two scores of a tumor, from Dart: how many of its repeats changed, and how many mutations it has.
 // https://biolang.dev/docs/tutorials/tumor-scores.html
 import 'package:biolang/biolang.dart';
 
@@ -20,7 +20,7 @@ void main() {
     print('unit of $n: ${sites.column('unit').where((unit) => (unit as String).length == n).length}');
   }
 
-  // Step 3: patient A's tumour beside the same patient's blood
+  // Step 3: patient A's tumor beside the same patient's blood
   final a = bl.msiScore('data/tumor_a.bam', 'data/normal_a.bam', sites);
   print('patient A: ${a['unstable']} of ${a['tested']} repeats changed, score ${fixed(a['score'])}');
 
@@ -35,7 +35,7 @@ void main() {
   final b = bl.msiScore('data/tumor_b.bam', 'data/normal_b.bam', sites);
   print('patient B: ${b['unstable']} of ${b['tested']} repeats changed, score ${fixed(b['score'])}');
 
-  // Step 6: the mutations found in both tumours
+  // Step 6: the mutations found in both tumors
   final mutations = bl.readTsv('data/tumor_mutations.maf');
   print('${bl.nrow(mutations)} mutations');
 

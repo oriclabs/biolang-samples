@@ -84,7 +84,7 @@ that starts at once, with the library next to it.
 | workflows/rnaseq_models | `bin/workflows/rnaseq_models.dart` | design matrix from a formula, `nbFit` and `nbTest`, `vst`, `geneLmFit` on log2 CPM made in Dart |
 | workflows/trees | `bin/workflows/trees.dart` | trees as tables of nodes: rooting, pruning, a `Matrix` of distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `bin/workflows/structures.dart` | a structure as a `BlTable` of atoms: torsion angles, contacts, surface, superposition |
-| workflows/tumor | `bin/workflows/tumor.dart` | repeats that changed length (`msiScore`) and mutations for each million bases (`mutationBurden`) of two tumours (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
+| workflows/tumor | `bin/workflows/tumor.dart` | repeats that changed length (`msiScore`) and mutations for each million bases (`mutationBurden`) of two tumors (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `bin/visualization/plots.dart` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dart/visualization/` |
 | core/biolang_code | `bin/core/biolang_code.dart` | `eval`, `session['x'] = ...` and `call`: Dart data in, results out, a BioLang function as a Dart function, a handle released, an error caught, one table job by methods and as a pipeline |
 | core/errors_sessions | `bin/core/errors_sessions.dart` | `BioLangException`, two sessions, functions from a .bl file called with `Session.call()` |

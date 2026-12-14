@@ -1,5 +1,5 @@
 {
-  "title": "Tumour scores, a tutorial: how many of a tumour's repeats changed, and how many mutations it has, in ten steps",
+  "title": "Tumor scores, a tutorial: how many of a tumor's repeats changed, and how many mutations it has, in ten steps",
   "builtins": [
     "microsatellites",
     "msi_score",
@@ -29,7 +29,7 @@
     "Every script stands alone, with no helper files, so it can be copied into an empty project.",
     "The two patients are made up; data/make_tumor.py writes their files.",
     "No Bioconductor package gives these two scores, so the reference works them out: the lengths of the repeats from the CIGARs (GenomicAlignments), chisq.test and p.adjust for each repeat, and the size of the panel from its regions, joined where they overlap (GenomicRanges).",
-    "A repeat has changed when the chi-square test of its lengths in the tumour and in the normal sample has an adjusted p-value below 0.05.",
+    "A repeat has changed when the chi-square test of its lengths in the tumor and in the normal sample has an adjusted p-value below 0.05.",
     "The limits in step 10 (10 for each score) are for the lesson. Laboratories set their own.",
     "It needs BioLang 1.10."
   ],

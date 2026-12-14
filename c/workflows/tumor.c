@@ -1,5 +1,5 @@
 /*
- * Two scores of a tumour, from C: how many of its repeats changed, and how many mutations it has.
+ * Two scores of a tumor, from C: how many of its repeats changed, and how many mutations it has.
  * https://biolang.dev/docs/tutorials/tumor-scores.html
  *
  * Values cross as JSON text. Each call takes its arguments as a JSON array
@@ -120,7 +120,7 @@ int main(void) {
         printf("unit of %zu: %d\n", size, count);
     }
 
-    /* Step 3: patient A's tumour beside the same patient's blood */
+    /* Step 3: patient A's tumor beside the same patient's blood */
     char *a = call("msi_score", "[\"data/tumor_a.bam\", \"data/normal_a.bam\", %s]", sites);
     printf("patient A: %.0f of %.0f repeats changed, score %.1f\n", field(a, "unstable"), field(a, "tested"), field(a, "score"));
 
@@ -143,7 +143,7 @@ int main(void) {
     char *b = call("msi_score", "[\"data/tumor_b.bam\", \"data/normal_b.bam\", %s]", sites);
     printf("patient B: %.0f of %.0f repeats changed, score %.1f\n", field(b, "unstable"), field(b, "tested"), field(b, "score"));
 
-    /* Step 6: the mutations found in both tumours */
+    /* Step 6: the mutations found in both tumors */
     char *mutations = call("read_tsv", "[\"data/tumor_mutations.maf\"]");
     printf("%d mutations\n", rows(mutations));
 

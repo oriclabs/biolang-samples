@@ -134,6 +134,16 @@ Then go through a big FASTQ file in batches, without loading it, in
 [C](c/formats/big_fastq.c) or
 [BioLang](bl/formats/big_fastq.bl).
 
+Then score two tumors: how many of their short repeats changed, and how many mutations they have, in
+[Python](python/workflows/tumor.py),
+[R](r/workflows/tumor.R),
+[JavaScript](javascript/workflows/tumor.mjs),
+[C#](dotnet/Workflows/Tumor.cs),
+[Go](go/workflows/tumor/main.go),
+[Dart](dart/bin/workflows/tumor.dart),
+[C](c/workflows/tumor.c) or
+[BioLang](bl/workflows/tumor.bl).
+
 Then follow one mutation through NCBI, Ensembl, UniProt, KEGG and PDB (this one
 needs the internet), in
 [Python](python/formats/databases.py),

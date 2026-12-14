@@ -1,4 +1,4 @@
-// Two scores of a tumour, from C#: how many of its repeats changed, and how many mutations it has.
+// Two scores of a tumor, from C#: how many of its repeats changed, and how many mutations it has.
 // https://biolang.dev/docs/tutorials/tumor-scores.html
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -30,7 +30,7 @@ public static class Tumor
         for (var n = 1; n <= 4; n++)
             Console.WriteLine($"unit of {n}: {units.Count(unit => unit.Length == n)}");
 
-        // Step 3: patient A's tumour beside the same patient's blood
+        // Step 3: patient A's tumor beside the same patient's blood
         var a = bl.MsiScore("data/tumor_a.bam", "data/normal_a.bam", sites);
         Console.WriteLine($"patient A: {a["unstable"]} of {a["tested"]} repeats changed, score {Fixed(a["score"])}");
 
@@ -46,7 +46,7 @@ public static class Tumor
         var b = bl.MsiScore("data/tumor_b.bam", "data/normal_b.bam", sites);
         Console.WriteLine($"patient B: {b["unstable"]} of {b["tested"]} repeats changed, score {Fixed(b["score"])}");
 
-        // Step 6: the mutations found in both tumours
+        // Step 6: the mutations found in both tumors
         var found = bl.ReadTsv("data/tumor_mutations.maf");
         Console.WriteLine($"{bl.Nrow(found)} mutations");
 

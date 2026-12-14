@@ -1,4 +1,4 @@
-# Two scores of a tumour: how many of its repeats changed, and how many mutations it has.
+# Two scores of a tumor: how many of its repeats changed, and how many mutations it has.
 # https://biolang.dev/docs/tutorials/tumor-scores.html
 
 # Step 1: the repeats of the reference
@@ -10,7 +10,7 @@ for n in [1, 2, 3, 4] {
   println(f"unit of {n}: {sites |> filter(|s| len(s.unit) == n) |> nrow()}")
 }
 
-# Step 3: patient A's tumour beside the same patient's blood
+# Step 3: patient A's tumor beside the same patient's blood
 let a = msi_score("data/tumor_a.bam", "data/normal_a.bam", sites)
 println(f"patient A: {a.unstable} of {a.tested} repeats changed, score {a.score:.1f}")
 
@@ -24,7 +24,7 @@ for s in shortened |> take(3) {
 let b = msi_score("data/tumor_b.bam", "data/normal_b.bam", sites)
 println(f"patient B: {b.unstable} of {b.tested} repeats changed, score {b.score:.1f}")
 
-# Step 6: the mutations found in both tumours
+# Step 6: the mutations found in both tumors
 let mutations = read_tsv("data/tumor_mutations.maf")
 println(f"{nrow(mutations)} mutations")
 

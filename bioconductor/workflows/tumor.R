@@ -1,4 +1,4 @@
-# Two scores of a tumour, with Biostrings and GenomicAlignments: how many of
+# Two scores of a tumor, with Biostrings and GenomicAlignments: how many of
 # its repeats changed, and how many mutations it has.
 suppressPackageStartupMessages({
   library(Biostrings)
@@ -50,7 +50,7 @@ cat(nrow(sites), "repeats\n")
 # Step 2: how long their units are
 cat(sprintf("unit of %d: %d\n", 1:4, tabulate(nchar(sites$unit), 4)), sep = "")
 
-# Step 3: patient A's tumour beside the same patient's blood
+# Step 3: patient A's tumor beside the same patient's blood
 a <- score("data/tumor_a.bam", "data/normal_a.bam", sites)
 cat(sprintf("patient A: %d of %d repeats changed, score %.1f\n", a$unstable, a$tested, a$score))
 
@@ -62,7 +62,7 @@ cat(sprintf("%s %s: %.1f to %.1f bases\n", shortest$chrom, shortest$unit, shorte
 b <- score("data/tumor_b.bam", "data/normal_b.bam", sites)
 cat(sprintf("patient B: %d of %d repeats changed, score %.1f\n", b$unstable, b$tested, b$score))
 
-# Step 6: the mutations found in both tumours
+# Step 6: the mutations found in both tumors
 mutations <- read.delim("data/tumor_mutations.maf")
 cat(nrow(mutations), "mutations\n")
 

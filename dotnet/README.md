@@ -74,7 +74,7 @@ run from inside `dotnet/`: `Common.Root` walks up to the folder that holds
 | workflows/rnaseq_models | `Workflows/RnaseqModels.cs` | design matrix from a formula, `NbFit` and `NbTest`, `Vst`, `GeneLmFit` on log2 CPM made in C# |
 | workflows/trees | `Workflows/Trees.cs` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `Workflows/Structures.cs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
-| workflows/tumor | `Workflows/Tumor.cs` | repeats that changed length (`MsiScore`) and mutations for each million bases (`MutationBurden`) of two tumours (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
+| workflows/tumor | `Workflows/Tumor.cs` | repeats that changed length (`MsiScore`) and mutations for each million bases (`MutationBurden`) of two tumors (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `Visualization/Plots.cs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dotnet/visualization/` |
 | singlecell/qc_normalize | `Singlecell/QcNormalize.cs` | a sparse matrix handle, cell and gene QC tables, filtering in .NET, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/biolang_code | `Core/BiolangCode.cs` | `Eval`, `Set` and `Call`: .NET data in, results out, a BioLang function as a method, a handle released, an error caught, one table job by methods and as a pipeline |
