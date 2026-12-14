@@ -445,17 +445,17 @@ The plots in the gallery are in `docs/gallery/<implementation>/`.
 ## Requirements
 
 Each language folder's README says how to install its SDK from the package
-registry, version 1.9.0:
+registry, version 1.9.1:
 
 | implementation | needs |
 |---|---|
 | [bl](bl/) | the `bl` command, from https://biolang.dev |
-| [python](python/) | Python 3.9+, `pip install biolang==1.9.0 pandas` |
+| [python](python/) | Python 3.9+, `pip install biolang==1.9.1 pandas` |
 | [r](r/) | R 4.2+, the `biolang` package from R-universe |
 | [javascript](javascript/) | Node.js 18+, `npm install` (the `biolang` package) |
 | [dotnet](dotnet/) | .NET 8 SDK, the `BioLang` NuGet package |
 | [go](go/) | Go 1.22+ with cgo, the Go module and the BioLang C library |
-| [dart](dart/) | Dart 3.6+, `dart pub get` (its build hook fetches the engine) |
+| [dart](dart/) | Dart 3.10+, `dart pub get` (its build hook fetches the engine) |
 | [c](c/) | a C compiler and CMake, the `biolang-c` release archive |
 | [biopython](biopython/) | Python with `pip install -r biopython/requirements.txt` |
 | [bioconductor](bioconductor/) | R with the Bioconductor packages listed in [bioconductor/README.md](bioconductor/README.md) |
@@ -543,7 +543,7 @@ compared like any other. Each implementation also draws the plots into
 
 ## Testing a local build
 
-Before 1.9.0 is published, or to test an unreleased engine, point each
+To test an unreleased engine, point each
 language at local packages instead of the registries:
 
 | implementation | how to use a local package |

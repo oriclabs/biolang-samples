@@ -14,7 +14,7 @@ sample needs something it lacks, the sample says so in its header comment.
 
 ## Install
 
-Node.js 18 or later, then the package, version 1.9.0, from npm:
+Node.js 18 or later, then the package, version 1.9.1, from npm:
 
 ```
 cd javascript
@@ -62,7 +62,7 @@ node javascript/browser/check.mjs # runs the page in headless Chrome or Edge
 Chrome or Edge (set `BROWSER` to its path if it is not found) and prints
 what the page wrote. To use the page without `npm install`, change the
 import map to the published copy:
-`"biolang": "https://cdn.jsdelivr.net/npm/biolang@1.9.0/browser.js"`.
+`"biolang": "https://cdn.jsdelivr.net/npm/biolang@1.9.1/browser.js"`.
 
 ## Samples
 
@@ -138,7 +138,7 @@ Not done, or done in part, because the WebAssembly build lacks something:
 formats/fastq, formats/vcf, formats/sam and core/utilities print the same
 wrong answers as the BioLang versions; their catalogue entries say why.
 
-## Before 1.9.0 is published / testing a local build
+## Testing a local build
 
 The samples import the bare name `biolang`, so they use whatever copy is in
 `javascript/node_modules/biolang`. To test an unpublished build, install it
@@ -146,7 +146,7 @@ from a folder or a packed tarball without changing `package.json`:
 
 ```
 cd javascript
-npm install --no-save /path/to/biolang-package-folder   # or /path/to/biolang-1.9.0.tgz
+npm install --no-save /path/to/biolang-package-folder   # or /path/to/biolang-1.9.1.tgz
 ```
 
 `npm pack` in the SDK's `npm/` folder (after building the WebAssembly

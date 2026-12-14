@@ -8,7 +8,7 @@ Every program prints exactly `expected/<area>/<sample>.txt`.
 
 ## Install
 
-R 4.3 or later, then the package, version 1.9.0, from R-universe (binaries
+R 4.3 or later, then the package, version 1.9.1, from R-universe (binaries
 for Windows, macOS and Linux):
 
 ```r
@@ -87,13 +87,13 @@ catalogue entry of each sample says why.
   matrices) come back as `bl_value` handles, which go back to BioLang
   unchanged; `bl$to_record(v)` gives a value's fields as a named list.
 
-## Before 1.9.0 is published / testing a local build
+## Testing a local build
 
 Install the package into a private library and point R at it with
 `R_LIBS`, so the samples load that build instead of an installed release:
 
 ```
-R CMD INSTALL --library=/path/to/rlib biolang_1.9.0.zip     # or a .tgz / source .tar.gz
+R CMD INSTALL --library=/path/to/rlib biolang_1.9.1.zip     # or a .tgz / source .tar.gz
 export R_LIBS=/path/to/rlib
 export RSCRIPT=/path/to/Rscript    # if Rscript is not on PATH
 python tools/run_samples.py --impl r -v

@@ -7,6 +7,6 @@
     "check:browser": "node browser/check.mjs"
   },
   "dependencies": {
-    "biolang": "1.9.0"
+    "biolang": "1.9.1"
   }
 }

@@ -9,7 +9,7 @@ Every program prints `expected/<area>/<sample>.txt`.
 
 ## Install
 
-Python 3.9 or later, then the package, version 1.9.0, from PyPI (wheels for
+Python 3.9 or later, then the package, version 1.9.1, from PyPI (wheels for
 Windows x64, Linux x86_64 and aarch64, and macOS), with pandas and NumPy:
 
 ```
@@ -95,14 +95,14 @@ catalogue entry of each sample says why.
 - Module-level calls (`bl.gc_content(...)`, `bl.eval(...)`) share one session;
   `bl.Session()` makes a separate one.
 
-## Before 1.9.0 is published / testing a local build
+## Testing a local build
 
 Install the wheel (or a build from a BioLang checkout) into a separate virtual
 environment and point run-all at that interpreter with `PYTHON`:
 
 ```
 python -m venv /path/to/venv
-/path/to/venv/bin/pip install /path/to/biolang-1.9.0-<platform>.whl pandas numpy
+/path/to/venv/bin/pip install /path/to/biolang-1.9.1-<platform>.whl pandas numpy
 export PYTHON=/path/to/venv/bin/python      # Windows: /path/to/venv/Scripts/python.exe
 python tools/run_samples.py --impl python -v
 ```

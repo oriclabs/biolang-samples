@@ -15,12 +15,12 @@ and the two number formats the output uses.
 
 ## Install
 
-The .NET 8 SDK or later, then the package, version 1.9.0, from NuGet. The
+The .NET 8 SDK or later, then the package, version 1.9.1, from NuGet. The
 project file already refers to it:
 
 ```
 cd dotnet
-dotnet add package BioLang --version 1.9.0     # already in BioLangSamples.csproj
+dotnet add package BioLang --version 1.9.1     # already in BioLangSamples.csproj
 ```
 
 The package carries the engine for Windows x64, Linux x64 and arm64 (glibc
@@ -112,10 +112,10 @@ catalogue entry of each sample says why.
 - A C# lambda cannot be passed to BioLang, so where a builtin takes a
   function (`filter`, `mutate`, `map`...) the samples do that step in LINQ.
 
-## Before 1.9.0 is published / testing a local build
+## Testing a local build
 
-The project needs `BioLang` 1.9.0 from some package source. Put a local
-`BioLang.1.9.0.nupkg` (from a GitHub release, or `dotnet pack` of
+The project needs `BioLang` 1.9.1 from some package source. Put a local
+`BioLang.1.9.1.nupkg` (from a GitHub release, or `dotnet pack` of
 `sdk/dotnet/BioLang` in a BioLang checkout after building the native
 library) in a folder, and add that folder as a source for the restore.
 Use a separate package cache, so the local package does not stay in the
