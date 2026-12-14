@@ -1,0 +1,41 @@
+{
+  "title": "Tumour scores, a tutorial: how many of a tumour's repeats changed, and how many mutations it has, in ten steps",
+  "builtins": [
+    "microsatellites",
+    "msi_score",
+    "mutation_burden",
+    "read_bed",
+    "read_tsv",
+    "each",
+    "filter",
+    "len",
+    "mutate",
+    "nrow",
+    "println",
+    "sort_by",
+    "take"
+  ],
+  "inputs": [
+    "data/tumor_reference.fa",
+    "data/tumor_a.bam",
+    "data/normal_a.bam",
+    "data/tumor_b.bam",
+    "data/normal_b.bam",
+    "data/tumor_mutations.maf",
+    "data/tumor_panel.bed"
+  ],
+  "reference": "bioconductor",
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "The two patients are made up; data/make_tumor.py writes their files.",
+    "No Bioconductor package gives these two scores, so the reference works them out: the lengths of the repeats from the CIGARs (GenomicAlignments), chisq.test and p.adjust for each repeat, and the size of the panel from its regions, joined where they overlap (GenomicRanges).",
+    "A repeat has changed when the chi-square test of its lengths in the tumour and in the normal sample has an adjusted p-value below 0.05.",
+    "The limits in step 10 (10 for each score) are for the lesson. Laboratories set their own.",
+    "It needs BioLang 1.10."
+  ],
+  "not_applicable": {
+    "biopython": "Biopython does not read BAM files. Bioconductor is the reference."
+  },
+  "failing": {},
+  "phone": "Left out of the phone apps: it is the script of a tutorial that runs on a computer."
+}

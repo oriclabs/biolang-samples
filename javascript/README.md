@@ -93,6 +93,7 @@ import map to the published copy:
 | workflows/rnaseq_models | `workflows/rnaseq_models.mjs` | design matrix from a formula, `nbFit` and `nbTest`, `vst`, `geneLmFit` on log2 CPM made in JavaScript |
 | workflows/trees | `workflows/trees.mjs` | trees as tables of nodes: rooting, pruning, a `BioMatrixValue` of distances made in JavaScript (see below), neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.mjs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
+| workflows/tumor | `workflows/tumor.mjs` | repeats that changed length (`msiScore`) and mutations for each million bases (`mutationBurden`) of two tumours (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `visualization/plots.mjs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVG text from BioLang saved by Node in `out/javascript/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.mjs` | a sparse matrix handle, cell and gene QC tables, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
 | core/biolang_code | `core/biolang_code.mjs` | `evalValue`, `setValue` and `callValue`: JavaScript data in, results out, a BioLang `fn` as a JavaScript function, a handle disposed, an error caught, one table job by methods and as a pipeline |
