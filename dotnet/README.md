@@ -84,6 +84,7 @@ run from inside `dotnet/`: `Common.Root` walks up to the folder that holds
 | workflows/shrunken_changes | `Workflows/ShrunkenChanges.cs` | `TmmFactors`, and log2 fold changes with and without shrinking (`NbShrink`) |
 | workflows/trees | `Workflows/Trees.cs` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `Workflows/Structures.cs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
+| workflows/tumor | `Workflows/Tumor.cs` | repeats that changed length (`MsiScore`) and mutations for each million bases (`MutationBurden`) of two tumors (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `Visualization/Plots.cs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/dotnet/visualization/` |
 | singlecell/qc_normalize | `Singlecell/QcNormalize.cs` | a sparse matrix handle, cell and gene QC tables, filtering in .NET, normalize_total + log1p, vst HVGs, pseudobulk |
 | singlecell/cell_files | `Singlecell/CellFiles.cs` | a 10x folder and an .h5ad file: its sparse matrix as a handle, its cells and genes as tables |

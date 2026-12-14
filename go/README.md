@@ -93,6 +93,7 @@ that holds `data/` and `expected/`, so `go run` from inside `go/` works too.
 | workflows/shrunken_changes | `workflows/shrunken_changes/main.go` | `TmmFactors`, and log2 fold changes with and without shrinking (`NbShrink`) |
 | workflows/trees | `workflows/trees/main.go` | trees as tables of nodes: rooting, pruning, a `biolang.Matrix` of distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures/main.go` | a structure as a `biolang.Table` of atoms: torsion angles, contacts, surface, superposition |
+| workflows/tumor | `workflows/tumor/main.go` | repeats that changed length (`MsiScore`) and mutations for each million bases (`MutationBurden`) of two tumors (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `visualization/plots/main.go` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/go/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize/main.go` | a sparse matrix handle, cell and gene QC tables, filtering in Go, normalize_total + log1p, vst HVGs, pseudobulk |
 | singlecell/cell_files | `singlecell/cell_files/main.go` | a 10x folder and an .h5ad file: its sparse matrix as a handle, its cells and genes as tables |

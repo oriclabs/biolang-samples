@@ -72,6 +72,7 @@ version" warning; it goes to standard error, which is not compared.
 | workflows/shrunken_changes | `workflows/shrunken_changes.R` | `tmm_factors`, and log2 fold changes with and without shrinking (`nb_shrink`) |
 | workflows/trees | `workflows/trees.R` | trees as data frames of nodes: rooting, pruning, a named distance matrix, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.R` | a structure as a data frame of atoms: torsion angles, contacts, surface, superposition |
+| workflows/tumor | `workflows/tumor.R` | repeats that changed length (`msi_score`) and mutations for each million bases (`mutation_burden`) of two tumors, as data frames (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `visualization/plots.R` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/r/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.R` | a sparse count matrix handle from R rows, cell and gene QC as data frames, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
 | singlecell/cell_files | `singlecell/cell_files.R` | a 10x folder and an .h5ad file: the sparse matrix, its cells and genes as tables |

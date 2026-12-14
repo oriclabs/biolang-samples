@@ -104,6 +104,7 @@ import map to the published copy:
 | workflows/shrunken_changes | `workflows/shrunken_changes.mjs` | `tmmFactors`, and log2 fold changes with and without shrinking (`nbShrink`) |
 | workflows/trees | `workflows/trees.mjs` | trees as tables of nodes: rooting, pruning, `distanceMatrix` as a `BioMatrixValue`, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.mjs` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
+| workflows/tumor | `workflows/tumor.mjs` | repeats that changed length (`msiScore`) and mutations for each million bases (`mutationBurden`) of two tumors (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `visualization/plots.mjs` | histogram, box plots, scatter with fit, heatmap: the data printed, SVG text from BioLang saved by Node in `out/javascript/visualization/` |
 | singlecell/qc_normalize | `singlecell/qc_normalize.mjs` | a sparse matrix handle, cell and gene QC tables, filtering, normalize_total + log1p, vst HVGs, pseudobulk |
 | singlecell/cell_files | `singlecell/cell_files.mjs` | a 10x folder and an .h5ad file: the sparse matrix, its cells and genes as tables |

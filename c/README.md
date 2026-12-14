@@ -123,6 +123,7 @@ program from the repository root.
 | workflows/shrunken_changes | `workflows/shrunken_changes.c` | `tmm_factors`, and log2 fold changes with and without shrinking (`nb_shrink`) |
 | workflows/trees | `workflows/trees.c` | trees as tables of nodes: rooting, pruning, distances, neighbour joining, Robinson-Foulds |
 | workflows/structures | `workflows/structures.c` | a structure as a table of atoms: torsion angles, contacts, surface, superposition |
+| workflows/tumor | `workflows/tumor.c` | repeats that changed length (`msi_score`) and mutations for each million bases (`mutation_burden`) of two tumors (the [tutorial](https://biolang.dev/docs/tutorials/tumor-scores.html)) |
 | visualization/plots | `visualization/plots.c` | histogram, box plots, scatter with fit, heatmap: the data printed, SVGs in `out/c/visualization/` |
 | core/biolang_code | `core/biolang_code.c` | `bl_eval`, `bl_set` and `bl_call`: JSON in, results out, a BioLang function as a C function, a handle released, an error caught, one table job by calls and as a pipeline |
 | core/errors_sessions | `core/errors_sessions.c` | errors as `{"ok": false}`, two sessions (one read with `bl_get` directly), functions from a .bl file |

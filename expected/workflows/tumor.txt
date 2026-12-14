@@ -1,0 +1,19 @@
+30 repeats
+unit of 1: 14
+unit of 2: 11
+unit of 3: 2
+unit of 4: 3
+patient A: 13 of 30 repeats changed, score 43.3
+repeat29 AGAT: 27.7 to 22.6 bases
+repeat28 AGAT: 19.7 to 15.4 bases
+repeat27 AAT: 17.8 to 14.0 bases
+patient B: 0 of 30 repeats changed, score 0.0
+88 mutations
+A 57 51.8
+B 5 4.5
+A 45 40.9
+B 5 4.5
+A 61 55.5
+B 5 4.5
+patient A: repeats unstable, mutations many
+patient B: repeats stable, mutations few
