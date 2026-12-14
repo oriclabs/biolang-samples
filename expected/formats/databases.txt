@@ -1,0 +1,19 @@
+3043 HBB 11p15.4 hemoglobin subunit beta
+85344 KRT89P 12q13.13 keratin 89, pseudogene
+ENSG00000244734 chromosome 11, reverse strand
+main transcript ENST00000335295
+444 bases ATGGTGCATCTGACTCCTGAG ... TAA
+147 amino acids MVHLTPEEKS same as UniProt: yes
+Hemoglobin subunit beta, Homo sapiens
+Involved in oxygen transport from the lung to the various peripheral tissues
+codon 7 GAG to GTG
+amino acid 7 E to V
+T/A missense_variant MODERATE
+in G-Makassar; dbSNP:rs334
+in Hb C; confers resistance to severe malaria; dbSNP:rs33930165
+in Machida; dbSNP:rs33930165
+in SKCA; Hb S; at heterozygosity confers resistance to malaria; dbSNP:rs334
+hsa05143 African trypanosomiasis - Homo sapiens (human)
+hsa05144 Malaria - Homo sapiens (human)
+THE HIGH RESOLUTION CRYSTAL STRUCTURE OF DEOXYHEMOGLOBIN S, 2.05 angstrom
+Nature 1956: A specific chemical difference between the globins of normal human and sickle-cell anaemia haemoglobin.

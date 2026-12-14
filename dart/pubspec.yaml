@@ -3,7 +3,7 @@ description: BioLang from Dart, the same samples as every other language in this
 publish_to: none
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.10.0
 
 dependencies:
-  biolang: ^1.9.0
+  biolang: ^1.9.1

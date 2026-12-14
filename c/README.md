@@ -37,8 +37,8 @@ stays a Float. BioLang code can be run too, with `bl_eval`: see
 ## Install
 
 A C compiler (gcc, clang, or MSVC) and CMake 3.16 or later. Then the
-engine, version 1.9.0: download the C package for your platform from the
-[v1.9.0 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.0)
+engine, version 1.9.1: download the C package for your platform from the
+[v1.9.1 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.1)
 (`biolang-c-linux-x64.tar.gz`, `biolang-c-linux-arm64.tar.gz`,
 `biolang-c-macos-arm64.tar.gz`, `biolang-c-macos-x64.tar.gz` or
 `biolang-c-windows-x64.zip`) and unpack it. It holds `include/biolang.h`
@@ -144,7 +144,7 @@ implementations.
 - What BioLang prints comes back in each result's `"output"` (the helper
   writes it to stdout); `bl_session_set_output` streams it instead.
 
-## Before 1.9.0 is published / testing a local build
+## Testing a local build
 
 Any folder with `include/biolang.h` and `lib/` works as `BIOLANG_C_DIR`. To
 use a library built from a BioLang checkout (`cargo build --release -p

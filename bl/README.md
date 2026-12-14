@@ -4,7 +4,7 @@ Each sample as one BioLang script, run with the `bl` command.
 
 ## Install
 
-Install `bl` 1.9.0 by following https://biolang.dev, or by downloading it from the
+Install `bl` 1.9.1 by following https://biolang.dev, or by downloading it from the
 GitHub release. Check the installed version with:
 
 ```

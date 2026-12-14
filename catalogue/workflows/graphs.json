@@ -1,0 +1,30 @@
+{
+  "title": "Knowledge graphs, the thirteenth tutorial: the proteins around p53 as a network, in ten steps",
+  "builtins": [
+    "read_tsv",
+    "graph",
+    "add_edge",
+    "node_count",
+    "edge_count",
+    "neighbors",
+    "has_edge",
+    "nodes",
+    "degree",
+    "shortest_path",
+    "connected_components",
+    "remove_node",
+    "subgraph"
+  ],
+  "inputs": [
+    "data/p53_interactions.tsv"
+  ],
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "data/p53_interactions.tsv holds the physical interactions of 19 human proteins in STRING 12.0 with a score of 0.9 or more (CC BY 4.0).",
+    "The arrows of step 10 are textbook knowledge and written in the script: p53 switches on MDM2 and CDKN1A, MDM2 marks p53 for destruction, and the others are the steps into copying the DNA.",
+    "The expected output comes from networkx and igraph. Biopython and Bioconductor's core packages have no graphs of this kind."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps to keep them small. Nothing in it needs a computer."
+}

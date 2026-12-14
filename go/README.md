@@ -17,15 +17,15 @@ the repository root, and has the two number formats the output uses.
 ## Install
 
 Go 1.22 or later and a C compiler for cgo (gcc or clang; on Windows, for
-example, MinGW-w64). Then the module, version 1.9.0:
+example, MinGW-w64). Then the module, version 1.9.1:
 
 ```
 cd go
-go get github.com/oriclabs/biolang/sdk/go@v1.9.0     # already in go.mod
+go get github.com/oriclabs/biolang/sdk/go@v1.9.1     # already in go.mod
 ```
 
 The module does not contain the engine. Download the C library for your
-platform from the [v1.9.0 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.0)
+platform from the [v1.9.1 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.1)
 (`biolang-c-linux-x64.tar.gz`, `biolang-c-linux-arm64.tar.gz`,
 `biolang-c-macos-arm64.tar.gz`, `biolang-c-macos-x64.tar.gz` or
 `biolang-c-windows-x64.zip`), unpack it, and set `BIOLANG_LIBRARY` to the
@@ -114,7 +114,7 @@ catalogue entry of each sample says why.
 - A Go function cannot be passed to BioLang, so where a builtin takes a
   function (`filter`, `mutate`, `map`...) the samples do that step in Go.
 
-## Before 1.9.0 is published / testing a local build
+## Testing a local build
 
 Point the module at a BioLang checkout's `sdk/go` with a workspace file
 (`go/go.work` is ignored by git), and `BIOLANG_LIBRARY` at a library built

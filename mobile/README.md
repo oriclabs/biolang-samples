@@ -18,10 +18,10 @@ and the expected output.
 
 ## What is bundled
 
-32 of the 43 samples, their inputs from `data/` (3.4 MB, most of it
+32 of the 46 samples, their inputs from `data/` (3.4 MB, most of it
 `many_reads.fastq` for core/streams) and their expected outputs. Left out are
-core/provenance, formats/fastq_qc, formats/patient_variants, tables/gene_table,
-sequences/apes, sequences/haemoglobin, stats/trial, visualization/steroid_plots, workflows/airway, workflows/pathways and workflows/steroid_genes,
+core/provenance, formats/big_fastq, formats/databases, formats/fastq_qc, formats/patient_variants, tables/gene_table,
+sequences/apes, sequences/haemoglobin, stats/trial, visualization/steroid_plots, workflows/airway, workflows/graphs, workflows/pathways and workflows/steroid_genes,
 for the reason each one's catalogue entry gives under `phone`.
 core/biolang_code has no reference outside BioLang, so its expected output is
 what the desktop versions all print (`tools/expected/`). Each

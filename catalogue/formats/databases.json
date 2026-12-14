@@ -1,0 +1,28 @@
+{
+  "title": "Databases, the twelfth tutorial: follow the mutation behind sickle cell through NCBI, Ensembl, UniProt, KEGG and PDB",
+  "builtins": [
+    "ncbi_search",
+    "ncbi_summary",
+    "ensembl_symbol",
+    "ensembl_sequence",
+    "ensembl_vep",
+    "translate",
+    "uniprot_fasta",
+    "uniprot_entry",
+    "uniprot_features",
+    "kegg_link",
+    "kegg_get",
+    "pdb_entry"
+  ],
+  "inputs": [],
+  "internet": true,
+  "notes": [
+    "Every script stands alone, with no helper files, so it can be copied into an empty project.",
+    "It asks public databases, so it needs the internet. Their answers change now and then: a new line in expected/ means a database was updated. run_samples.py runs it only with --internet.",
+    "The JavaScript package has no functions for databases: the script uses fetch, and BioLang for the sequences.",
+    "Biopython and Bioconductor have modules for some of the databases; for the others the references ask the same web addresses."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps, which work without the internet."
+}
