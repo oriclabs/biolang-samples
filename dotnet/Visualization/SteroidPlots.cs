@@ -22,7 +22,7 @@ public static class SteroidPlots
         // Step 2: draw a histogram of the changes
         var changes = bl.Col(results, "log2fc");
         Console.WriteLine($"less than doubled or halved {changes.Count(x => Math.Abs((double)x!) < 1)}");
-        var histogram = bl.Histogram(changes, new JsonObject { ["title"] = "Most genes hardly change" });
+        var histogram = bl.Histogram(changes, new JsonObject { ["bins"] = 20, ["bin_rule"] = "span", ["title"] = "Most genes hardly change" });
         bl.SaveSvg(histogram, "out/dotnet-histogram.svg");
 
         // Step 3: draw a volcano plot
@@ -60,7 +60,7 @@ public static class SteroidPlots
         }
         var boxplot = bl.LayeredPlot(one, new JsonObject
         {
-            ["x"] = "group", ["y"] = "level", ["title"] = "PER1",
+            ["x"] = "group", ["y"] = "level", ["x_levels"] = new JsonArray("untreated", "treated"), ["title"] = "PER1",
             ["layers"] = new JsonArray(new JsonObject { ["geom"] = "boxplot" }, new JsonObject { ["geom"] = "point" }),
         });
         bl.SaveSvg(boxplot, "out/dotnet-boxplot.svg");
