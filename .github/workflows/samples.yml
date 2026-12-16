@@ -505,15 +505,43 @@ jobs:
           grep -n 'Include="BioLang"' dotnet/BioLangSamples.csproj
           # Never a cached copy of a package built elsewhere with the same
           # version (the cache may hold one from a run that built it).
-          rm -rf "$NUGET_PACKAGES/biolang"
+          rm -rf "$NUGET_PACKAGES/biolang" "$NUGET_PACKAGES"/biolang.native.*
           if ! source_only && dotnet restore dotnet; then
             how=NuGet; detail="BioLang $V from nuget.org"
           else
-            rm -rf "$NUGET_PACKAGES/biolang"
+            rm -rf "$NUGET_PACKAGES/biolang" "$NUGET_PACKAGES"/biolang.native.*
             feed="$T/nuget-feed"
             mkdir -p "$feed"
+            # From 1.10 the engine is in one BioLang.Native.<platform> package
+            # per platform, and BioLang for net8.0 depends on the five desktop
+            # ones; up to 1.9 BioLang carried every engine itself.
+            desktop="win-x64 linux-x64 linux-arm64 osx-x64 osx-arm64"
             if from_release "BioLang.$V.nupkg" "$feed"; then
               how="GitHub release"; detail="BioLang.$V.nupkg from v$V"
+              natives=0
+              for p in $desktop; do
+                from_release "BioLang.Native.$p.$V.nupkg" "$feed" && natives=$((natives + 1))
+              done
+              [ "$natives" -gt 0 ] && detail="$detail, with $natives BioLang.Native packages"
+            elif [ -d "$SRC/sdk/dotnet/BioLang.Native" ]; then
+              step "dotnet pack sdk/dotnet/BioLang and BioLang.Native"
+              native="$SRC/sdk/dotnet/BioLang.Native"
+              mkdir -p "$native/runtimes/$RID/native"
+              # On Windows a native biolang.dll would overwrite the managed
+              # BioLang.dll, so the package wants it under another name.
+              cp "$BIOLANG_LIBRARY" "$native/runtimes/$RID/native/${LIBRARY/#biolang.dll/biolang_native.dll}"
+              # Only this runner's library is built. The other desktop
+              # packages hold a note instead, so that restore finds every
+              # package BioLang names; this app never runs on them.
+              for p in $desktop; do
+                if [ "$p" != "$RID" ]; then
+                  mkdir -p "$native/runtimes/$p/native"
+                  echo "Placeholder: the samples CI built the engine for $RID only." > "$native/runtimes/$p/native/NOT-BUILT.txt"
+                fi
+                dotnet pack "$native" -c Release -o "$feed" -p:BioLangPlatform=$p
+              done
+              dotnet pack "$SRC/sdk/dotnet/BioLang" -c Release -o "$feed"
+              how="built from source"; detail="dotnet pack sdk/dotnet/BioLang and BioLang.Native, oriclabs/biolang@$SRC_REF, with the C library above ($RID only)"
             else
               step "dotnet pack sdk/dotnet/BioLang"
               native_dir="$SRC/sdk/dotnet/BioLang/runtimes/$RID/native"
