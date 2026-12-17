@@ -5,6 +5,12 @@ sample prints exactly the same text. `run-all` runs each one and compares its
 standard output, byte for byte after line endings are normalised, with
 `expected/<area>/<sample>.txt`. Follow these rules so that stays true.
 
+## Branches
+
+`main` holds the samples for the published BioLang release; `next` holds those
+for the next one, and is merged into `main` when that release is published.
+Pull requests for new samples go into `next`.
+
 ## Layout
 
 The repository is organised by language: each language folder is one
