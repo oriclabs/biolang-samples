@@ -33,7 +33,29 @@ library in its `lib` folder:
 
 ```
 export BIOLANG_LIBRARY=/path/to/biolang-c-linux-x64/lib/libbiolang.so
-# macOS: .../lib/libbiolang.dylib   Windows: ...\lib\biolang.dll
+# macOS: .../lib/libbiolang.dylib
+```
+
+On Windows, in PowerShell:
+
+```
+$env:BIOLANG_LIBRARY = "C:\path\to\biolang-c-windows-x64\lib\biolang.dll"
+```
+
+In cmd, either leave the quotes out or put them around the whole
+assignment. cmd keeps quotes as part of the value, so
+`set BIOLANG_LIBRARY="C:\...\biolang.dll"` names a file that does not
+exist, and the program stops with `cannot load "C:\...\biolang.dll"`:
+
+```
+set "BIOLANG_LIBRARY=C:\path\to\biolang-c-windows-x64\lib\biolang.dll"
+```
+
+`echo %BIOLANG_LIBRARY%` should print the path with no quotes. To set it
+for every new window (cmd and PowerShell), run once and open a new window:
+
+```
+setx BIOLANG_LIBRARY "C:\path\to\biolang-c-windows-x64\lib\biolang.dll"
 ```
 
 The module's README describes how Go values map to BioLang values, errors
