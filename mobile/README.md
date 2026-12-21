@@ -85,7 +85,7 @@ Then see each app's README.
 Each app can run everything by itself: MAUI and React Native when started with
 an auto-run argument, Flutter in its integration test (see each README). It
 writes the output and time of each sample and the device check as JSON, then
-shows, each for 8 seconds, the list and one sample of each area (`TOUR` in
+shows, each for 12 seconds, the list and one sample of each area (`TOUR` in
 `tools/port_samples.py`: formats/fasta, sequences/translation,
 tables/joins_pivot_missing, stats/descriptive, the pictures of
 visualization/plots and visualization/steroid_plots, workflows/graphs and

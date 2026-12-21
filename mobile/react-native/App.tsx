@@ -127,7 +127,7 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
       // The list, one sample of each area and one result, each held while
       // screens.sh takes its picture; the result stays on the screen, for the
       // run's own picture.
-      const hold = () => new Promise<void>((resolve) => setTimeout(resolve, 8000));
+      const hold = () => new Promise<void>((resolve) => setTimeout(resolve, 12000));
       const show = (result: SampleResult | null, tab: Tab = 'output') =>
         new Promise<void>((resolve) => {
           drawn.current = () => setTimeout(resolve, 500);

@@ -11,7 +11,7 @@
 #                screen.txt in its data container);
 #   adb:<path>   such a file on the emulator;
 #   log:<path>   a log on this machine; the name is the last "RESULT screen".
-# Each picture is <copy to>/screen-<name>.png, 600 pixels wide. Runs until it is stopped; a
+# Each picture is <copy to>/screen-<name>.png (shrink-pictures.sh makes them smaller). Runs until it is stopped; a
 # picture never decides whether the run passed.
 set -uo pipefail
 system=$1 udid=$2 source=$3 out=$4
@@ -26,6 +26,12 @@ current() {
   esac
 }
 
+# The status bar every picture shows, as ios-picture.sh sets it.
+if [ "$system" = ios ]; then
+  xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+    --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+fi
+
 taken=""
 while true; do
   name=$(current)
@@ -33,14 +39,11 @@ while true; do
     taken="$taken $name"
     # The app has drawn it; let any scrolling settle.
     sleep 1
-    if [ "$system" = ios ]; then bash "$here/ios-picture.sh" "$udid" "$out/screen-$name.png"
+    # Quick, so that no screen is missed: the status bar is set once, and the
+    # pictures are made smaller after the run (shrink-pictures.sh).
+    if [ "$system" = ios ]; then xcrun simctl io "$udid" screenshot "$out/screen-$name.png" > /dev/null
     else bash "$here/android-picture.sh" "$out/screen-$name.png"; fi || echo "::warning::no picture of the $name screen"
-    # 600 pixels wide is enough for a web page (Learn shows them at about 270);
-    # left as taken when neither tool is there.
-    if [ -f "$out/screen-$name.png" ]; then
-      if command -v sips >/dev/null; then sips --resampleWidth 600 "$out/screen-$name.png" >/dev/null
-      elif command -v convert >/dev/null; then convert "$out/screen-$name.png" -resize 600x "$out/screen-$name.png"; fi
-    fi
+    echo "picture of the $name screen"
   fi
   sleep 1
 done

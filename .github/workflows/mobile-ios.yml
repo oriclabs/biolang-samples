@@ -244,6 +244,9 @@ jobs:
             --title "Flutter on the iOS simulator" --sdk-version "$VERSION" --run-url "$RUN_URL" --simulator \
             --system "$SYSTEM" --device "$DEVICE" --out "$RUNNER_TEMP/phone/results.json" || [ "$code" != 0 ] || code=1
           exit "$code"
+      - name: Shrink the pictures
+        if: always()
+        run: bash .github/scripts/shrink-pictures.sh "$RUNNER_TEMP/phone"
       - name: Keep the results and the picture
         if: always()
         uses: actions/upload-artifact@v4
@@ -322,6 +325,9 @@ jobs:
             --title ".NET MAUI on the iOS simulator" --sdk-version "$VERSION" --run-url "$RUN_URL" --simulator \
             --system "$SYSTEM" --device "$DEVICE" --out "$RUNNER_TEMP/phone/results.json"
           exit "$code"
+      - name: Shrink the pictures
+        if: always()
+        run: bash .github/scripts/shrink-pictures.sh "$RUNNER_TEMP/phone"
       - name: Keep the results and the picture
         if: always()
         uses: actions/upload-artifact@v4
@@ -397,6 +403,9 @@ jobs:
             --title "React Native on the iOS simulator" --sdk-version "$VERSION" --run-url "$RUN_URL" --simulator \
             --system "$SYSTEM" --device "$DEVICE" --out "$RUNNER_TEMP/phone/results.json"
           exit "$code"
+      - name: Shrink the pictures
+        if: always()
+        run: bash .github/scripts/shrink-pictures.sh "$RUNNER_TEMP/phone"
       - name: Keep the results and the picture
         if: always()
         uses: actions/upload-artifact@v4
@@ -521,6 +530,9 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash .github/scripts/android-samples.sh "$APP" "$RUNNER_TEMP/phone"
+      - name: Shrink the pictures
+        if: always() && env.WANTED == 'true'
+        run: bash .github/scripts/shrink-pictures.sh "$RUNNER_TEMP/phone"
       - name: Keep the results and the picture
         if: always() && env.WANTED == 'true'
         uses: actions/upload-artifact@v4

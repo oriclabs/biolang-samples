@@ -13,7 +13,7 @@
 //
 // With --dart-define=PICTURE=true the list after "Run all" and one sample of
 // each area (`tour`, with its pictures when it draws) each stay on the screen
-// for 8 seconds after "RESULT screen <name>", and one sample's result for 30
+// for 12 seconds after "RESULT screen <name>", and one sample's result for 30
 // seconds after "RESULT shown", for pictures of them (see screens.sh).
 
 import 'dart:convert';
@@ -31,7 +31,7 @@ const _holdForPicture = bool.fromEnvironment('PICTURE');
 Future<void> _screen(WidgetTester tester, String name) async {
   // ignore: avoid_print
   print('RESULT screen $name');
-  if (_holdForPicture) await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 8)));
+  if (_holdForPicture) await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 12)));
 }
 
 void main() {

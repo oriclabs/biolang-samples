@@ -176,7 +176,7 @@ public sealed class MainPage : ContentPage
                 // The list, one sample of each area and one result, each held while
                 // screens.sh takes its picture; the result stays on the screen, for the
                 // run's own picture.
-                static Task Hold() => Task.Delay(TimeSpan.FromSeconds(8));
+                static Task Hold() => Task.Delay(TimeSpan.FromSeconds(12));
                 // In the window there is now: Android may have replaced this page's.
                 var window = Application.Current?.Windows.LastOrDefault();
                 var navigation = window?.Page?.Navigation ?? Navigation;
