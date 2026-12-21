@@ -16,7 +16,9 @@ mkdir -p "$out"
 (
   while ! grep -q "RESULT shown" "$out/log.txt"; do sleep 1; done
   if [ "$system" = ios ]; then bash "$here/ios-picture.sh" "$device" "$out/screen.png"
-  else bash "$here/android-picture.sh" "$out/screen.png"; fi || echo "::warning::no picture of the screen"
+  # The bar is left set: screens.sh may still take the result's picture.
+  else bash "$here/android-picture.sh" --bar && bash "$here/android-picture.sh" --now "$out/screen.png"
+  fi || echo "::warning::no picture of the screen"
 ) &
 watcher=$!
 # The test prints the folder it reads taken.txt from ("RESULT folder").
