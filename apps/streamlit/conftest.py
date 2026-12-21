@@ -6,13 +6,19 @@ import platform
 from datetime import datetime, timezone
 from importlib.metadata import version
 
+import pytest
+
 _checks = []
 
 
-def pytest_runtest_logreport(report):
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Each test, by the first line of its docstring, and whether it passed."""
+    report = yield
     if report.when == "call" or (report.when == "setup" and report.failed):
-        doc = report.head_line.replace("test_", "").replace("_", " ")
-        _checks.append({"name": doc, "ok": report.passed})
+        name = (item.function.__doc__ or item.name).strip().splitlines()[0]
+        _checks.append({"name": name, "ok": report.passed})
+    return report
 
 
 def pytest_sessionfinish(session, exitstatus):

@@ -23,18 +23,21 @@ def run(**sliders):
 
 
 def test_the_counts_are_the_desktop_samples():
+    """the number of genes, up and down are the desktop sample's"""
     _, metrics = run()
     assert f"genes {metrics['Genes'].replace(',', '')}" in EXPECTED
     assert f"up {metrics['Up']}, down {metrics['Down']}" in EXPECTED
 
 
 def test_the_counts_follow_the_sliders():
+    """the counts follow the controls"""
     _, strict = run(**{"Adjusted p-value": 0.001, "Change of at least": 2.0})
     _, loose = run()
     assert int(strict["Up"]) < int(loose["Up"]) and int(strict["Down"]) < int(loose["Down"])
 
 
 def test_every_tab_draws():
+    """every tab draws, and the genes that pass, PER1's medians and the reads are the desktop sample's"""
     app, _ = run()
     assert [t.label for t in app.tabs] == ["Volcano plot", "Changes", "Genes that pass", "Top genes", "Reads"]
     assert len(app.get("image")) == 5  # volcano, histogram, heatmap, box plot, read lengths
