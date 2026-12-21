@@ -133,7 +133,10 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
           setTab(tab);
           setShown(result);
           // The list has no "drawn" signal; and should one not come, go on.
-          setTimeout(resolve, result === null ? 1000 : 3000);
+          // On the iOS simulator the screen after the steroid study's plots
+          // (15,000 points) can take over a minute to come up, so a sample
+          // waits for its own "drawn" that long rather than three seconds.
+          setTimeout(resolve, result === null ? 1000 : 120000);
         });
       await show(null);
       await showing(resultsDir, 'samples');

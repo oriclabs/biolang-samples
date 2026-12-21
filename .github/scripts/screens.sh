@@ -68,10 +68,12 @@ while true; do
     taken="$taken $name"
     # The app has drawn it; let any scrolling settle.
     sleep 1
-    # Quick, so that no screen is missed: the status bar is set once, and the
-    # pictures are made smaller after the run (shrink-pictures.sh).
+    # The app waits for the picture, so time is no worry here. Android's demo
+    # bar is set again each time: starting Flutter's test leaves demo mode.
+    # The pictures are made smaller after the run (shrink-pictures.sh).
     if [ "$system" = ios ]; then xcrun simctl io "$udid" screenshot "$out/screen-$name.png" > /dev/null
-    else bash "$here/android-picture.sh" --now "$out/screen-$name.png"; fi || echo "::warning::no picture of the $name screen"
+    else bash "$here/android-picture.sh" --bar && bash "$here/android-picture.sh" --now "$out/screen-$name.png"
+    fi || echo "::warning::no picture of the $name screen"
     echo "picture of the $name screen"
     taken_by_app "$name" || echo "::warning::could not tell the app the $name picture is taken"
   fi
