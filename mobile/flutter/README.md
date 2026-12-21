@@ -3,7 +3,8 @@
 The Dart samples of this repository (`dart/`) in a Flutter app. "Run all"
 runs each bundled sample on a background isolate and compares its output
 with `expected/<area>/<sample>.txt` (see [../README.md](../README.md)); tap
-a sample for its output and the expected output. "Check device" reports the
+a sample for its output, the expected output and, for a sample that draws, the
+pictures it drew. "Check device" reports the
 engine version, the ABI, how long a 1,000,000-element list and a
 100,000-row table take to go into a session and back, and whether a running
 `evalAsync` stops when `interrupt()` is called.

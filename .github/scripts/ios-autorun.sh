@@ -5,7 +5,9 @@
 #   ios-autorun.sh <udid> <app> <bundle id> <file in the data container> <text that ends it> <copy to>
 #
 # <copy to> is a folder: log.txt, biolang-results.json (from the same folder as
-# the file) and screen.png, a picture of the sample the app left on the screen.
+# the file), screen.png, a picture of the sample the app left on the screen,
+# and screen-<name>.png for each screen the app named in screen.txt, in that
+# folder too (see screens.sh).
 #
 # The file is read rather than the simulator's log, which drops lines. If it
 # does not come within 10 minutes, or the app stops, the app's log and crash
@@ -19,6 +21,9 @@ mkdir -p "$out"
 xcrun simctl install "$udid" "$app"
 xcrun simctl launch "$udid" "$id" --autorun
 data=$(xcrun simctl get_app_container "$udid" "$id" data)
+bash "$here/screens.sh" ios "$udid" "file:$data/$(dirname "$file")/screen.txt" "$out" &
+screens=$!
+trap 'kill "$screens" 2> /dev/null || true' EXIT
 
 gone=0
 for _ in $(seq 1 120); do
@@ -27,6 +32,7 @@ for _ in $(seq 1 120); do
     cp "$data/$file" "$out/log.txt"
     cat "$out/log.txt"
     cp "$data/$(dirname "$file")/biolang-results.json" "$out/"
+    kill "$screens" 2> /dev/null || true
     # A picture never decides whether the run passed.
     bash "$here/ios-picture.sh" "$udid" "$out/screen.png" || echo "::warning::no picture of the screen"
     exit 0

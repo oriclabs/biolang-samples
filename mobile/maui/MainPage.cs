@@ -3,7 +3,8 @@
 // the output with expected/<area>/<sample>.txt the way tools/run_samples.py
 // does. Tap a sample for its output and the expected output. "Check device"
 // reports the engine, the architecture, how long large values take to cross,
-// and whether a running eval can be interrupted.
+// and whether a running eval can be interrupted. A sample that draws also shows
+// the pictures it drew, in a WebView.
 using System.Diagnostics;
 using BioLangSamples;
 
@@ -84,12 +85,16 @@ public sealed class MainPage : ContentPage
         var tap = new TapGestureRecognizer();
         tap.Tapped += async (_, _) =>
         {
-            if (_results.TryGetValue(info.Name, out var r)) await Navigation.PushAsync(new DetailPage(r));
+            if (_results.TryGetValue(info.Name, out var r)) await Navigation.PushAsync(new DetailPage(r, PicturesOf(info.Name)));
             else if (!_busy) await RunOne(info);
         };
         row.GestureRecognizers.Add(tap);
         return row;
     }
+
+    /// <summary>A drawing sample's pictures, else null: no Pictures button.</summary>
+    List<(string Name, string Svg)>? PicturesOf(string name) =>
+        Drawings.Of(name) && _samples is { } s ? Drawings.Read(s.Root, name) : null;
 
     void Show(SampleResult r)
     {
@@ -166,15 +171,37 @@ public sealed class MainPage : ContentPage
             ResultLog.Write("RESULT summary: " + _summary.Text);
             var json = AutoRun.ResultsPath is { } log ? Path.ChangeExtension(log, ".json") : Path.Combine(ResultLog.Folder, "biolang-results.json");
             ResultLog.WriteJson(json, _results.Values, lines, ok);
-            if (AutoRun.ResultsPath is null && _results.TryGetValue(SampleList.Picture, out var picture))
+            if (AutoRun.ResultsPath is null)
             {
-                // One sample's result stays on the screen, for a picture of it.
-                var page = new DetailPage(picture);
+                // The list, one sample of each area and one result, each held while
+                // screens.sh takes its picture; the result stays on the screen, for the
+                // run's own picture.
+                static Task Hold() => Task.Delay(TimeSpan.FromSeconds(8));
                 // In the window there is now: Android may have replaced this page's.
                 var window = Application.Current?.Windows.LastOrDefault();
-                await (window?.Page?.Navigation ?? Navigation).PushAsync(page, false);
-                await page.Drawn;
-                ResultLog.Write("RESULT shown " + SampleList.Picture);
+                var navigation = window?.Page?.Navigation ?? Navigation;
+                ResultLog.Screen("samples");
+                await Hold();
+                foreach (var (screen, name) in SampleList.Tour)
+                {
+                    if (!_results.TryGetValue(name, out var shown)) continue;
+                    var page = new DetailPage(shown, PicturesOf(name), showPictures: Drawings.Of(name));
+                    await navigation.PushAsync(page, false);
+                    // Should "drawn" not come, go on.
+                    await Task.WhenAny(page.Drawn, Task.Delay(TimeSpan.FromSeconds(5)));
+                    ResultLog.Screen(screen);
+                    await Hold();
+                    await navigation.PopAsync(false);
+                }
+                if (_results.TryGetValue(SampleList.Picture, out var picture))
+                {
+                    var page = new DetailPage(picture);
+                    await navigation.PushAsync(page, false);
+                    await page.Drawn;
+                    ResultLog.Write("RESULT shown " + SampleList.Picture);
+                    ResultLog.Screen("result");
+                    await Hold();
+                }
             }
         }
         catch (Exception e)
@@ -190,58 +217,76 @@ public sealed class MainPage : ContentPage
     }
 }
 
-/// <summary>One sample's result: its status and time, then its output and the expected output.</summary>
+/// <summary>One sample's result: its status and time, then its output, the expected output
+/// or, for a sample that draws, the pictures it drew.</summary>
 public sealed class DetailPage : ContentPage
 {
     static readonly Color Teal = Color.FromArgb("#1F6F6B");
     readonly TaskCompletionSource _drawn = new();
 
-    /// <summary>Done when the output has its place on the screen and a frame has passed.</summary>
+    /// <summary>Done when what is shown has its place on the screen and a frame has passed.</summary>
     public Task Drawn => _drawn.Task;
 
-    public DetailPage(SampleResult r)
+    /// <param name="pictures">A drawing sample's pictures as (file name, SVG), else null: no Pictures button.</param>
+    /// <param name="showPictures">Opens on the pictures rather than the output.</param>
+    public DetailPage(SampleResult r, List<(string Name, string Svg)>? pictures = null, bool showPictures = false)
     {
         Title = r.Info.Name;
         var output = Mono(r.Output);
         var expected = Mono(r.Expected);
+        var text = new ScrollView { Content = new VerticalStackLayout { Padding = 12, Children = { output, expected } } };
+        void Done() => Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () => _drawn.TrySetResult());
         output.SizeChanged += (_, _) =>
         {
-            if (output.Height > 0) Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () => _drawn.TrySetResult());
+            if (output.Height > 0 && !showPictures) Done();
         };
+        // A WebView draws any SVG; it scrolls by itself, so it is not in the ScrollView.
+        var drawings = pictures is null ? null : new WebView { Source = new HtmlWebViewSource { Html = Html(pictures) } };
+        if (drawings is not null) drawings.Navigated += (_, _) => { if (showPictures) Done(); };
+
         var showOutput = new Button { Text = "Output" };
         var showExpected = new Button { Text = "Expected" };
-        // The one that is shown is filled, the other only outlined.
-        void Show(bool isOutput)
+        var showDrawings = new Button { Text = "Pictures", IsVisible = drawings is not null };
+        var body = new ContentView();
+        // The one that is shown is filled, the others only outlined.
+        void Show(Button chosen)
         {
-            output.IsVisible = isOutput;
-            expected.IsVisible = !isOutput;
-            foreach (var (button, selected) in new[] { (showOutput, isOutput), (showExpected, !isOutput) })
+            output.IsVisible = chosen == showOutput;
+            expected.IsVisible = chosen == showExpected;
+            body.Content = chosen == showDrawings ? drawings : text;
+            foreach (var button in new[] { showOutput, showExpected, showDrawings })
             {
+                var selected = button == chosen;
                 button.BackgroundColor = selected ? Teal : Colors.White;
                 button.TextColor = selected ? Colors.White : Teal;
                 SemanticProperties.SetDescription(button, button.Text + (selected ? ", selected" : ""));
             }
         }
-        showOutput.Clicked += (_, _) => Show(true);
-        showExpected.Clicked += (_, _) => Show(false);
-        Show(true);
-        Content = new ScrollView
+        foreach (var button in new[] { showOutput, showExpected, showDrawings }) button.Clicked += (_, _) => Show(button);
+        Show(showPictures && drawings is not null ? showDrawings : showOutput);
+        var grid = new Grid { RowDefinitions = { new(GridLength.Auto), new(GridLength.Star) } };
+        grid.Add(new VerticalStackLayout
         {
-            Content = new VerticalStackLayout
+            Padding = new Thickness(12, 12, 12, 0),
+            Spacing = 8,
+            Children =
             {
-                Padding = 12,
-                Spacing = 8,
-                Children =
-                {
-                    new Label { Text = $"{StatusText.Of(r.Status)} · {r.Ms:F1} ms", FontSize = 16 },
-                    new Label { Text = r.Note ?? "", FontSize = 12, IsVisible = r.Note is not null },
-                    new HorizontalStackLayout { Spacing = 8, Children = { showOutput, showExpected } },
-                    output,
-                    expected,
-                },
+                new Label { Text = $"{StatusText.Of(r.Status)} · {r.Ms:F1} ms", FontSize = 16 },
+                new Label { Text = r.Note ?? "", FontSize = 12, IsVisible = r.Note is not null },
+                new HorizontalStackLayout { Spacing = 8, Children = { showOutput, showExpected, showDrawings } },
             },
-        };
+        }, 0, 0);
+        grid.Add(body, 0, 1);
+        Content = grid;
     }
+
+    /// <summary>The pictures, each the width of the screen, in one page.</summary>
+    static string Html(List<(string Name, string Svg)> pictures) =>
+        "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>"
+        + "<style>body{margin:12px;font:13px sans-serif;color:#57606a}svg{width:100%;height:auto;display:block;margin:4px 0 16px}</style>"
+        + "</head><body>"
+        + (pictures.Count == 0 ? "<p>Run the sample to draw its pictures.</p>" : string.Concat(pictures.Select(p => $"<div>{p.Name}</div>{p.Svg}")))
+        + "</body></html>";
 
     static Label Mono(string text) => new()
     {

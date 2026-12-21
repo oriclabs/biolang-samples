@@ -64,6 +64,8 @@ class Samples {
         await rootBundle.loadString('assets/manifest.json')) as Map<String, dynamic>;
     final root =
         '${Directory.systemTemp.path.replaceAll(r'\', '/')}/biolang_samples';
+    // Where the scripts that stand alone save their files.
+    Directory('$root/out').createSync(recursive: true);
     for (final rel in (manifest['files'] as List).cast<String>()) {
       final file = File('$root/$rel');
       final bytes = await rootBundle.load('assets/$rel');
@@ -218,3 +220,14 @@ Future<DeviceCheck> deviceCheck() async {
   lines.add(('interrupt a running eval', verdict));
   return DeviceCheck(lines, ok);
 }
+
+/// Whether a sample draws pictures, which the screen shows beside its output.
+bool draws(String name) => samplePictures.containsKey(name);
+
+/// The SVGs a drawing sample saved in its last run, as (file name, text);
+/// none before it ran.
+List<(String, String)> readPictures(String root, String sample) => [
+      for (final file in samplePictures[sample] ?? const <String>[])
+        if (File('$root/$file').existsSync())
+          (file.split('/').last, File('$root/$file').readAsStringSync()),
+    ];

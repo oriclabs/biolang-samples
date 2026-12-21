@@ -3,7 +3,8 @@
 The JavaScript samples of this repository (`javascript/`) in a React Native
 app for Android and iOS. "Run all" runs each bundled sample and compares its
 output with `expected/<area>/<sample>.txt` (see [../README.md](../README.md));
-tap a sample for its output and the expected output. "Check device" reports
+tap a sample for its output, the expected output and, for a sample that draws,
+the pictures it drew. "Check device" reports
 the engine version, the ABI, how long a 1,000,000-element list and a
 100,000-row table take to go into a session and back, and whether a running
 eval stops when `interrupt()` is called.

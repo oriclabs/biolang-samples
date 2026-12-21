@@ -14,15 +14,24 @@ All have the same screen: a device check (engine version, ABI, the time a
 back, and whether a running eval can be interrupted), a "Run all" button and
 the list of samples, each marked pass, pass within rounding, known mismatch,
 mismatch, error or n/a, with the time it took. Tap a sample for its output
-and the expected output.
+and the expected output, and, for the two that draw (visualization/plots and
+visualization/steroid_plots), the pictures it drew: a histogram, box plots, a
+scatter plot with its line, heatmaps and a volcano plot. `PICTURES` in
+`tools/port_samples.py` lists each one's files, checked against the code that
+saves them.
 
 ## What is bundled
 
-32 of the 46 samples, their inputs from `data/` (3.4 MB, most of it
-`many_reads.fastq` for core/streams) and their expected outputs. Left out are
-core/provenance, formats/big_fastq, formats/databases, formats/fastq_qc, formats/patient_variants, tables/gene_table,
-sequences/apes, sequences/haemoglobin, stats/trial, visualization/steroid_plots, workflows/airway, workflows/graphs, workflows/pathways and workflows/steroid_genes,
-for the reason each one's catalogue entry gives under `phone`.
+34 of the 46 samples, from every area (sequences, formats, tables,
+statistics, workflows, plots, single cells and the core of the language), their
+inputs from `data/` (3.7 MB with the expected outputs, most of it `many_reads.fastq` for core/streams)
+and their expected outputs. Left out are core/provenance, formats/big_fastq,
+formats/databases, formats/fastq_qc, formats/patient_variants, tables/gene_table,
+sequences/apes, sequences/haemoglobin, stats/trial, workflows/airway,
+workflows/pathways and workflows/steroid_genes, for the reason each one's
+catalogue entry gives under `phone`: each but core/provenance and
+formats/databases (no internet on a phone) has a bundled sample that takes the
+same steps.
 core/biolang_code has no reference outside BioLang, so its expected output is
 what the desktop versions all print (`tools/expected/`). Each
 sample is the desktop Dart, .NET or JavaScript sample, ported by
@@ -76,7 +85,13 @@ Then see each app's README.
 Each app can run everything by itself: MAUI and React Native when started with
 an auto-run argument, Flutter in its integration test (see each README). It
 writes the output and time of each sample and the device check as JSON, then
-leaves the result of workflows/diff_expr on the screen for a picture.
+shows, each for 8 seconds, the list and one sample of each area (`TOUR` in
+`tools/port_samples.py`: formats/fasta, sequences/translation,
+tables/joins_pivot_missing, stats/descriptive, the pictures of
+visualization/plots and visualization/steroid_plots, workflows/graphs and
+workflows/enrichment), and leaves the result of workflows/diff_expr on the
+screen. It names each screen as it shows it, in the log and in `screen.txt`
+beside its results, and `.github/scripts/screens.sh` takes a picture of each.
 `tools/check_results.py` compares the outputs with the expected ones, with the
 comparison of `tools/run_samples.py`, and writes `results.json` in the form of
 [results/results.json](../results/results.json), plus the system, the device
@@ -99,9 +114,11 @@ fetches the JSON and takes the picture:
 
 `.github/workflows/mobile-ios.yml` ("Mobile apps") builds the three apps, runs
 every sample in each on an iOS simulator and an Android emulator, and fails
-unless all of them pass. Each job keeps `results.json` and `screen.png` as the
-artifact `phone-<app>-<system>`; the picture never decides whether a run
-passed. It is started by hand, and each run says which BioLang it tests:
+unless all of them pass. Each job keeps `results.json`, `screen.png` (the
+diff_expr result) and `screen-<name>.png` for each screen of the tour
+(samples, formats, sequences, tables, stats, plots, steroid, graphs,
+enrichment, result) as the artifact `phone-<app>-<system>`; a picture never
+decides whether a run passed. It is started by hand, and each run says which BioLang it tests:
 
 ```sh
 # the latest release, from pub.dev, nuget.org and npm

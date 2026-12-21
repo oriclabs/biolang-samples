@@ -13,7 +13,8 @@
   "dependencies": {
     "@biolang/react-native": "1.9.1",
     "react": "19.3.0",
-    "react-native": "0.89.0"
+    "react-native": "0.89.0",
+    "react-native-svg": "15.16.2"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
