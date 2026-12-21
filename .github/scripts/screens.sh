@@ -26,10 +26,14 @@ current() {
   esac
 }
 
-# The status bar every picture shows, as ios-picture.sh sets it.
+# The status bar every picture shows, set once: as ios-picture.sh sets it, and
+# Android's demo mode. Setting it before each picture took up to half a
+# minute the first time on Android, long enough to miss a screen.
 if [ "$system" = ios ]; then
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
     --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+else
+  bash "$here/android-picture.sh" --bar || true
 fi
 
 taken=""
@@ -42,7 +46,7 @@ while true; do
     # Quick, so that no screen is missed: the status bar is set once, and the
     # pictures are made smaller after the run (shrink-pictures.sh).
     if [ "$system" = ios ]; then xcrun simctl io "$udid" screenshot "$out/screen-$name.png" > /dev/null
-    else bash "$here/android-picture.sh" "$out/screen-$name.png"; fi || echo "::warning::no picture of the $name screen"
+    else bash "$here/android-picture.sh" --now "$out/screen-$name.png"; fi || echo "::warning::no picture of the $name screen"
     echo "picture of the $name screen"
   fi
   sleep 1
