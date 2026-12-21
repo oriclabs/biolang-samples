@@ -124,10 +124,9 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
       for (const r of done) log(resultLine(r));
       log(`RESULT summary: ${summarise(done, total)}`);
       log(verdict(done, device));
-      // The list, one sample of each area and one result, each held while
-      // screens.sh takes its picture; the result stays on the screen, for the
-      // run's own picture.
-      const hold = () => new Promise<void>((resolve) => setTimeout(resolve, 12000));
+      // The list, one sample of each area and one result, each kept until
+      // screens.sh has its picture (`showing`); the result stays on the
+      // screen, for the run's own picture.
       const show = (result: SampleResult | null, tab: Tab = 'output') =>
         new Promise<void>((resolve) => {
           drawn.current = () => setTimeout(resolve, 500);
@@ -138,20 +137,17 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
         });
       await show(null);
       await showing(resultsDir, 'samples');
-      await hold();
       for (const [screen, name] of tour) {
         const result = done.find((r) => r.info.name === name) ?? null;
         if (result === null) continue;
         await show(result, draws(name) ? 'pictures' : 'output');
         await showing(resultsDir, screen);
-        await hold();
       }
       const last = picture(done);
       if (last !== null) {
         await show(last);
         log(`RESULT shown ${last.info.name}`);
         await showing(resultsDir, 'result');
-        await hold();
       }
       await writeResults(resultsDir, done, device);
       log('RESULT saved');

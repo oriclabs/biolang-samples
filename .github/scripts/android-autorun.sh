@@ -14,10 +14,14 @@ mkdir -p "$out"
 
 adb install -r "$apk"
 adb logcat -c
-adb shell am start -n "$package/$activity" --ez autorun true
-bash "$here/screens.sh" android - "adb:/sdcard/Android/data/$package/files/screen.txt" "$out" &
+rm -f "$out/.ready"
+bash "$here/screens.sh" android - "adb:/sdcard/Android/data/$package/files/screen.txt" "$out" \
+  "adb:/sdcard/Android/data/$package/files" &
 screens=$!
 trap 'kill "$screens" 2> /dev/null || true' EXIT
+# The status bar first (it took over a minute on a new iOS simulator): the app's first screen waits for no one.
+for _ in $(seq 1 180); do [ -f "$out/.ready" ] && break; sleep 1; done
+adb shell am start -n "$package/$activity" --ez autorun true
 found=0
 for _ in $(seq 1 120); do
   sleep 5

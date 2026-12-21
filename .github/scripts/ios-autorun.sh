@@ -19,11 +19,14 @@ here=$(dirname "$0")
 mkdir -p "$out"
 
 xcrun simctl install "$udid" "$app"
-xcrun simctl launch "$udid" "$id" --autorun
 data=$(xcrun simctl get_app_container "$udid" "$id" data)
-bash "$here/screens.sh" ios "$udid" "file:$data/$(dirname "$file")/screen.txt" "$out" &
+rm -f "$out/.ready"
+bash "$here/screens.sh" ios "$udid" "file:$data/$(dirname "$file")/screen.txt" "$out" "file:$data/$(dirname "$file")" &
 screens=$!
 trap 'kill "$screens" 2> /dev/null || true' EXIT
+# The status bar first (it took over a minute on a new iOS simulator): the app's first screen waits for no one.
+for _ in $(seq 1 180); do [ -f "$out/.ready" ] && break; sleep 1; done
+xcrun simctl launch "$udid" "$id" --autorun
 
 gone=0
 for _ in $(seq 1 120); do

@@ -260,11 +260,19 @@ public static class ResultLog
     }
 
     /// <summary>Says which screen is up, for pictures of an auto-run: logs it and writes it
-    /// to screen.txt in <see cref="Folder"/>, which .github/scripts/screens.sh reads.</summary>
-    public static void Screen(string name)
+    /// to screen.txt in <see cref="Folder"/>, which .github/scripts/screens.sh reads, then
+    /// waits until screens.sh writes the same name to taken.txt: a picture can take over ten
+    /// seconds on the iOS simulator. Should it never come, goes on after 90 seconds.</summary>
+    public static async Task Screen(string name)
     {
         Write("RESULT screen " + name);
         File.WriteAllText(Path.Combine(Folder, "screen.txt"), name);
+        var taken = Path.Combine(Folder, "taken.txt");
+        for (var until = DateTime.UtcNow.AddSeconds(90); DateTime.UtcNow < until;)
+        {
+            if (File.Exists(taken) && File.ReadAllText(taken).Trim() == name) return;
+            await Task.Delay(500);
+        }
     }
 
     public static void Write(string line)

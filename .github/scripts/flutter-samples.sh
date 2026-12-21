@@ -19,9 +19,13 @@ mkdir -p "$out"
   else bash "$here/android-picture.sh" "$out/screen.png"; fi || echo "::warning::no picture of the screen"
 ) &
 watcher=$!
-if [ "$system" = ios ]; then udid=$device; else udid=-; fi
-bash "$here/screens.sh" "$system" "$udid" "log:$out/log.txt" "$out" &
+# The test prints the folder it reads taken.txt from ("RESULT folder").
+if [ "$system" = ios ]; then udid=$device reply="file:@log"
+else udid=- reply="run-as:dev.biolang.biolang_mobile_samples:@log"; fi
+rm -f "$out/.ready"
+bash "$here/screens.sh" "$system" "$udid" "log:$out/log.txt" "$out" "$reply" &
 screens=$!
+for _ in $(seq 1 180); do [ -f "$out/.ready" ] && break; sleep 1; done
 flutter test integration_test --dart-define=PICTURE=true --reporter expanded -d "$device" 2>&1 | tee "$out/log.txt"
 code=${PIPESTATUS[0]}
 kill "$watcher" "$screens" 2> /dev/null

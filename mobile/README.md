@@ -85,13 +85,15 @@ Then see each app's README.
 Each app can run everything by itself: MAUI and React Native when started with
 an auto-run argument, Flutter in its integration test (see each README). It
 writes the output and time of each sample and the device check as JSON, then
-shows, each for 12 seconds, the list and one sample of each area (`TOUR` in
+shows, one after another, the list and one sample of each area (`TOUR` in
 `tools/port_samples.py`: formats/fasta, sequences/translation,
 tables/joins_pivot_missing, stats/descriptive, the pictures of
 visualization/plots and visualization/steroid_plots, workflows/graphs and
 workflows/enrichment), and leaves the result of workflows/diff_expr on the
 screen. It names each screen as it shows it, in the log and in `screen.txt`
-beside its results, and `.github/scripts/screens.sh` takes a picture of each.
+beside its results; `.github/scripts/screens.sh` takes a picture of each and
+writes its name to `taken.txt` in the same folder, and only then does the app
+show the next (a picture can take over ten seconds on the iOS simulator).
 `tools/check_results.py` compares the outputs with the expected ones, with the
 comparison of `tools/run_samples.py`, and writes `results.json` in the form of
 [results/results.json](../results/results.json), plus the system, the device

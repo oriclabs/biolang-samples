@@ -173,15 +173,13 @@ public sealed class MainPage : ContentPage
             ResultLog.WriteJson(json, _results.Values, lines, ok);
             if (AutoRun.ResultsPath is null)
             {
-                // The list, one sample of each area and one result, each held while
-                // screens.sh takes its picture; the result stays on the screen, for the
-                // run's own picture.
-                static Task Hold() => Task.Delay(TimeSpan.FromSeconds(12));
+                // The list, one sample of each area and one result, each kept until
+                // screens.sh has its picture (ResultLog.Screen); the result stays on the
+                // screen, for the run's own picture.
                 // In the window there is now: Android may have replaced this page's.
                 var window = Application.Current?.Windows.LastOrDefault();
                 var navigation = window?.Page?.Navigation ?? Navigation;
-                ResultLog.Screen("samples");
-                await Hold();
+                await ResultLog.Screen("samples");
                 foreach (var (screen, name) in SampleList.Tour)
                 {
                     if (!_results.TryGetValue(name, out var shown)) continue;
@@ -189,8 +187,7 @@ public sealed class MainPage : ContentPage
                     await navigation.PushAsync(page, false);
                     // Should "drawn" not come, go on.
                     await Task.WhenAny(page.Drawn, Task.Delay(TimeSpan.FromSeconds(5)));
-                    ResultLog.Screen(screen);
-                    await Hold();
+                    await ResultLog.Screen(screen);
                     await navigation.PopAsync(false);
                 }
                 if (_results.TryGetValue(SampleList.Picture, out var picture))
@@ -199,8 +196,7 @@ public sealed class MainPage : ContentPage
                     await navigation.PushAsync(page, false);
                     await page.Drawn;
                     ResultLog.Write("RESULT shown " + SampleList.Picture);
-                    ResultLog.Screen("result");
-                    await Hold();
+                    await ResultLog.Screen("result");
                 }
             }
         }

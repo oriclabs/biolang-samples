@@ -215,6 +215,13 @@ export async function showing(folder: string, name: string): Promise<void> {
   try {
     bl.mkdir(folder);
     bl.writeText(`${folder}/screen.txt`, name);
+    // Kept until screens.sh writes taken.txt: a picture can take over ten
+    // seconds on the iOS simulator. Should it never come, go on.
+    const taken = `${folder}/taken.txt`;
+    for (const until = Date.now() + 90000; Date.now() < until; ) {
+      if (bl.fileExists(taken) === true && String(bl.readText(taken)).trim() === name) break;
+      await new Promise<void>((resolve) => setTimeout(resolve, 500));
+    }
   } finally {
     bl.dispose();
   }
