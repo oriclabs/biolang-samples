@@ -239,7 +239,7 @@ sample's catalogue entry says why.
 | [workflows/variant_annotation](catalogue/workflows/variant_annotation.json)<br>Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene | [variant_annotation.bl](bl/workflows/variant_annotation.bl) | [variant_annotation.py](python/workflows/variant_annotation.py) | [variant_annotation.R](r/workflows/variant_annotation.R) | [variant_annotation.mjs](javascript/workflows/variant_annotation.mjs) | [VariantAnnotation.cs](dotnet/Workflows/VariantAnnotation.cs) | [main.go](go/workflows/variant_annotation/main.go) | [variant_annotation.dart](dart/bin/workflows/variant_annotation.dart) | [variant_annotation.c](c/workflows/variant_annotation.c) | [variant_annotation.py](biopython/workflows/variant_annotation.py) | [variant_annotation.R](bioconductor/workflows/variant_annotation.R) |
 <!-- samples:end -->
 
-The last full run of `run-all` (2026-12-14, Windows 11 x64, BioLang 1.9.1 from each package registry, R from the GitHub release, Biopython 1.87, Bioconductor 3.24). The same run on Linux x64 and macOS arm64 gave the same table:
+The last full run of `run-all` (2026-12-21, Windows x64 on GitHub, BioLang 1.9.2 from each package registry, R from the GitHub release, Biopython 1.87, Bioconductor 3.24). The same run on Linux x64 and macOS arm64 gave the same table:
 
 <!-- runall:start -->
 | sample | Biopython and Bioconductor agree | bl | python | r | javascript | dotnet | go | dart | c |
