@@ -19,7 +19,7 @@
 #   run-as:<package>:<dir> a folder of a debuggable app on the emulator.
 # A <dir> of @log is the last "RESULT folder <path>" in the log of log:<path>.
 # Each picture is <copy to>/screen-<name>.png (shrink-pictures.sh makes them smaller). <copy to>/.ready is
-# there once the status bar is set: start the app after it. Runs until it is stopped; a picture never decides
+# there once Android's status bar is set: start the app after it. Runs until it is stopped; a picture never decides
 # whether the run passed.
 set -uo pipefail
 system=$1 udid=$2 source=$3 out=$4 reply=${5:-}
@@ -36,11 +36,11 @@ current() {
 
 # The status bar every picture shows, set once: as ios-picture.sh sets it, and
 # Android's demo mode. Setting it before each picture took up to half a
-# minute the first time on Android, long enough to miss a screen.
-if [ "$system" = ios ]; then
-  xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
-    --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
-else
+# minute the first time on Android, long enough to miss a screen. On iOS it is
+# set before the first picture, once the app is up: set before Flutter's test
+# had started the app, the test never started (no result in 15 minutes, twice).
+ios_bar=""
+if [ "$system" != ios ]; then
   bash "$here/android-picture.sh" --bar || true
 fi
 
@@ -71,6 +71,12 @@ while true; do
     # The app waits for the picture, so time is no worry here. Android's demo
     # bar is set again each time: starting Flutter's test leaves demo mode.
     # The pictures are made smaller after the run (shrink-pictures.sh).
+    if [ "$system" = ios ] && [ -z "$ios_bar" ]; then
+      xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+        --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+      ios_bar=set
+      sleep 1
+    fi
     if [ "$system" = ios ]; then xcrun simctl io "$udid" screenshot "$out/screen-$name.png" > /dev/null
     else bash "$here/android-picture.sh" --bar && bash "$here/android-picture.sh" --now "$out/screen-$name.png"
     fi || echo "::warning::no picture of the $name screen"
