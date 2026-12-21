@@ -19,7 +19,7 @@ String run() {
   void show(Object? g) {
     final parts = bl.connectedComponents(g) as List;
     final lines = [for (final part in parts) ([...part as List]..sort()).join(' ')]..sort();
-    lines.forEach(print);
+    lines.forEach(printed.writeln);
   }
 
   // Step 1: which proteins touch each other

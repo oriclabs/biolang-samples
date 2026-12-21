@@ -150,6 +150,8 @@ def port_dart(name: str) -> str:
     src = (ROOT / "dart" / "bin" / area / f"{sample}.dart").read_text(encoding="utf-8")
     src = src.replace("import 'package:biolang_samples/samples.dart';", "import '../support.dart';")
     src = re.sub(r"(?<![\w.])print\(", "printed.writeln(", src)
+    # print passed as a function, as in lines.forEach(print).
+    src = re.sub(r"([(,]\s?)print(?=\s*[),])", r"\1printed.writeln", src)
     # A script that stands alone (no samples library) names its files from the folder it runs in.
     if "import '../support.dart';" not in src:
         src = re.sub(r"'((?:data|out)/[^'$]+)'", r"repo('\1')", src)
@@ -229,7 +231,8 @@ def port_js(name: str) -> str:
     if used:
         out.append(f"import {{ {', '.join(used)} }} from '../support';")
     out += ["", "export async function run() {", "  const printed = [];",
-            "  const print = (line) => printed.push(line);"]
+            "  // As console.log: its arguments with a space between them.",
+            "  const print = (...parts) => printed.push(parts.join(' '));"]
     out += [("  " + l) if l else l for l in body]
     if "bl.dispose();" not in code and "a.dispose();" not in code:
         out += ["", "  bl.dispose();"]

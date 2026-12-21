@@ -11,7 +11,8 @@ import { fixed, repo } from '../support';
 
 export async function run() {
   const printed = [];
-  const print = (line) => printed.push(line);
+  // As console.log: its arguments with a space between them.
+  const print = (...parts) => printed.push(parts.join(' '));
 
   // Run a call and say whether it threw a BioLang error (a plain Error).
   function outcome(action) {
