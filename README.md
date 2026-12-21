@@ -174,6 +174,11 @@ Three mobile apps run all the samples but one on a phone: [Flutter](mobile/flutt
 (Dart), [.NET MAUI](mobile/maui/README.md) and [React Native](mobile/react-native/README.md)
 (JavaScript). See [BioLang on a phone](mobile/README.md).
 
+Two web apps explore a study's results with BioLang's tables and plots: a
+[Shiny](apps/shiny/README.md) app on the R package and a
+[Streamlit](apps/streamlit/README.md) app on the Python one. See
+[Web apps on BioLang](apps/README.md).
+
 The SDK guides are at https://biolang.dev/docs/tools/sdks.html.
 
 ## Samples
@@ -492,6 +497,7 @@ folder. The cross-language view is the table above.
 | `tools/run_samples.py` | the run-all runner |
 | `tools/update_readme.py` | regenerates the tables in this file |
 | `mobile/` | the Flutter, .NET MAUI and React Native apps, see [mobile/README.md](mobile/README.md) |
+| `apps/` | the Shiny and Streamlit web apps, see [apps/README.md](apps/README.md) |
 | `stress/` | the stress tests for the SDKs (not samples), see [stress/README.md](stress/README.md) |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes how to add a sample: the output
