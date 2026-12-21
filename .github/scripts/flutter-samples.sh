@@ -28,7 +28,8 @@ rm -f "$out/.ready"
 bash "$here/screens.sh" "$system" "$udid" "log:$out/log.txt" "$out" "$reply" &
 screens=$!
 for _ in $(seq 1 180); do [ -f "$out/.ready" ] && break; sleep 1; done
-# For now: on iOS, flutter's own steps too, to see where the test stops (it has hung since 18d9896).
+# On iOS, flutter's own steps go to the log too: runs from 18d9896 sometimes stopped
+# after the build with nothing more heard, and this shows where if it happens again.
 verbose=""; [ "$system" = ios ] && verbose=--verbose
 flutter test integration_test $verbose --dart-define=PICTURE=true --reporter expanded -d "$device" 2>&1 | tee "$out/log.txt"
 code=${PIPESTATUS[0]}
