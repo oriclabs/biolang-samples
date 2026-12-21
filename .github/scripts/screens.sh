@@ -11,7 +11,7 @@
 #                screen.txt in its data container);
 #   adb:<path>   such a file on the emulator;
 #   log:<path>   a log on this machine; the name is the last "RESULT screen".
-# Each picture is <copy to>/screen-<name>.png. Runs until it is stopped; a
+# Each picture is <copy to>/screen-<name>.png, 600 pixels wide. Runs until it is stopped; a
 # picture never decides whether the run passed.
 set -uo pipefail
 system=$1 udid=$2 source=$3 out=$4
@@ -35,6 +35,12 @@ while true; do
     sleep 1
     if [ "$system" = ios ]; then bash "$here/ios-picture.sh" "$udid" "$out/screen-$name.png"
     else bash "$here/android-picture.sh" "$out/screen-$name.png"; fi || echo "::warning::no picture of the $name screen"
+    # 600 pixels wide is enough for a web page (Learn shows them at about 270);
+    # left as taken when neither tool is there.
+    if [ -f "$out/screen-$name.png" ]; then
+      if command -v sips >/dev/null; then sips --resampleWidth 600 "$out/screen-$name.png" >/dev/null
+      elif command -v convert >/dev/null; then convert "$out/screen-$name.png" -resize 600x "$out/screen-$name.png"; fi
+    fi
   fi
   sleep 1
 done
