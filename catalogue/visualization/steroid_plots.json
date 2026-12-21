@@ -20,6 +20,5 @@
     "The JavaScript package cannot write files, so Node writes the pictures."
   ],
   "not_applicable": {},
-  "failing": {},
-  "phone": "Left out of the phone apps: its results file is 1 MB, and visualization/plots draws on a phone."
+  "failing": {}
 }

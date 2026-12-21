@@ -11,10 +11,14 @@
 // "RESULT", so they can be read from the test's output, and all the outputs as
 // JSON in RESULT_JSON lines, for mobile/tools/check_results.py to judge.
 //
-// With --dart-define=PICTURE=true, one sample's result then stays on the screen
-// for 30 seconds after "RESULT shown", for a picture of it.
+// With --dart-define=PICTURE=true the list after "Run all", one sample of
+// each area (`tour`, with its pictures when it draws) and one sample's result
+// each stay on the screen after "RESULT screen <name>" until screens.sh
+// writes the name to taken.txt in the folder of "RESULT folder", and the
+// result 30 seconds more after "RESULT shown", for pictures of them.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:biolang_mobile_samples/main.dart';
 import 'package:biolang_mobile_samples/runner.dart';
@@ -25,13 +29,34 @@ import 'package:material_ui/material_ui.dart';
 
 const _holdForPicture = bool.fromEnvironment('PICTURE');
 
+/// Names the screen that is up and, for pictures, keeps it there until its
+/// picture is taken: that can take over ten seconds on the iOS simulator.
+/// Should taken.txt never say so, goes on after 90 seconds.
+Future<void> _screen(WidgetTester tester, String root, String name) async {
+  // ignore: avoid_print
+  print('RESULT screen $name');
+  if (!_holdForPicture) return;
+  await tester.runAsync(() async {
+    final taken = File('$root/taken.txt');
+    final until = DateTime.now().add(const Duration(seconds: 90));
+    while (DateTime.now().isBefore(until)) {
+      if (taken.existsSync() && taken.readAsStringSync().trim() == name) return;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  });
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final results = <SampleResult>[];
+  late String root;
 
   testWidgets('every bundled sample matches its expected output', (tester) async {
     await tester.runAsync(() async {
       final samples = await Samples.load();
+      root = samples.root;
+      // ignore: avoid_print
+      print('RESULT folder $root');
       final bad = <String>[];
       var total = 0;
       for (final info in samples.samples) {
@@ -73,6 +98,23 @@ void main() {
     expect(_summary(tester), isNot(contains(' error')));
     // ignore: avoid_print
     print('RESULT app: ${_summary(tester)}');
+    await _screen(tester, root, 'samples');
+  });
+
+  testWidgets('one sample of each area on the screen', (tester) async {
+    for (final (screen, name) in tour) {
+      final result = results.firstWhere((r) => r.info.name == name);
+      final pictures = draws(name) ? readPictures(root, name) : null;
+      if (pictures != null) expect(pictures.length, samplePictures[name]!.length, reason: name);
+      await tester.pumpWidget(MaterialApp(
+          key: ValueKey(name),
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+          home: SampleDetailPage(result: result, pictures: pictures, initialTab: pictures == null ? 0 : 2)));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+      await tester.pumpAndSettle();
+      await _screen(tester, root, screen);
+    }
   });
 
   testWidgets('one result on the screen', (tester) async {
@@ -85,6 +127,7 @@ void main() {
     expect(find.text(result.output), findsOneWidget);
     // ignore: avoid_print
     print('RESULT shown $pictureSample');
+    await _screen(tester, root, 'result');
     if (_holdForPicture) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 30)));
     }

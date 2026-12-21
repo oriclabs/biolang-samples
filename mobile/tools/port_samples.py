@@ -19,7 +19,10 @@ For each sample in SAMPLES:
 
 Nothing else in the code changes: the same builtins are called the same way.
 `repo('data/...')` and `Repo("data", ...)` resolve under the folder each app
-copies its assets to.
+copies its assets to. A script that stands alone names its files as they are
+on a computer, 'data/...' and 'out/...' from the folder it runs in; the port
+puts those under the same folder, with repo() or Repo(), and in JavaScript
+writes with BioLang's write_text instead of Node's writeFileSync.
 
 The inputs (each sample's catalogue "inputs"), expected/<area>/<sample>.txt
 and a manifest (title, and the catalogue's "failing" note for the samples
@@ -68,7 +71,9 @@ SAMPLES = [
     "workflows/rnaseq_models",
     "workflows/structures",
     "workflows/trees",
+    "workflows/graphs",
     "visualization/plots",
+    "visualization/steroid_plots",
     "core/biolang_code",
     "core/errors_sessions",
     "core/streams",
@@ -80,6 +85,44 @@ SAMPLES = [
 # The sample each app leaves on its screen after an unattended run, for the
 # picture the workflow takes: 14 short lines a biologist can read.
 PICTURE = "workflows/diff_expr"
+
+# The pictures each drawing sample saves, under the sample folder, which the apps
+# show beside its output. {folder} is each app's word in the samples' out/<word>/
+# folders, {file} its word in a standalone script's out/<word>-name.svg.
+PICTURES = {
+    "visualization/plots": [f"out/{{folder}}/visualization/{n}.svg" for n in ("histogram", "boxplot", "scatter", "heatmap")],
+    "visualization/steroid_plots": [f"out/{{file}}-{n}.svg" for n in ("histogram", "volcano", "heatmap", "boxplot")],
+}
+# The screens an unattended run shows after the list, in order, each held for
+# a picture: (the screen's name, the sample shown; its pictures when it draws).
+# Then PICTURE's result, as "result". Short outputs that fit a phone's screen,
+# one from each area.
+TOUR = [
+    ("formats", "formats/fasta"),
+    ("sequences", "sequences/translation"),
+    ("tables", "tables/joins_pivot_missing"),
+    ("stats", "stats/descriptive"),
+    ("plots", "visualization/plots"),
+    ("steroid", "visualization/steroid_plots"),
+    ("graphs", "workflows/graphs"),
+    ("enrichment", "workflows/enrichment"),
+]
+assert all(sample in SAMPLES for _, sample in TOUR)
+
+WORDS = {"dart": {"folder": "dart", "file": "dart"}, "dotnet": {"folder": "dotnet", "file": "dotnet"},
+         "react_native": {"folder": "react-native", "file": "javascript"}}
+
+
+def pictures(app: str, ported: dict) -> dict:
+    """PICTURES with the app's words, each file checked against the ported sample that saves it."""
+    out = {}
+    for name, files in PICTURES.items():
+        out[name] = [f.format(**WORDS[app]) for f in files]
+        for f in out[name]:
+            folder, file = f.rsplit("/", 1)
+            if file not in ported[name] or (folder != "out" and folder not in ported[name]):
+                raise SystemExit(f"PICTURES: the {app} port of {name} does not save {f}")
+    return out
 
 
 def expected_file(name: str) -> Path:
@@ -107,6 +150,13 @@ def port_dart(name: str) -> str:
     src = (ROOT / "dart" / "bin" / area / f"{sample}.dart").read_text(encoding="utf-8")
     src = src.replace("import 'package:biolang_samples/samples.dart';", "import '../support.dart';")
     src = re.sub(r"(?<![\w.])print\(", "printed.writeln(", src)
+    # print passed as a function, as in lines.forEach(print).
+    src = re.sub(r"([(,]\s?)print(?=\s*[),])", r"\1printed.writeln", src)
+    # A script that stands alone (no samples library) names its files from the folder it runs in.
+    if "import '../support.dart';" not in src:
+        src = re.sub(r"'((?:data|out)/[^'$]+)'", r"repo('\1')", src)
+        if "repo(" in src:
+            src = src.replace("import 'package:biolang/biolang.dart';", "import 'package:biolang/biolang.dart';\nimport '../support.dart';", 1)
     lines = src.split("\n")
     start = next(i for i, l in enumerate(lines) if l.startswith("void main() {"))
     end = next(i for i in range(start + 1, len(lines)) if lines[i] == "}")
@@ -123,6 +173,11 @@ def port_cs(name: str) -> str:
     rel = f"{pascal(area)}/{pascal(sample)}.cs"
     src = (ROOT / "dotnet" / rel).read_text(encoding="utf-8")
     src = src.replace("Console.WriteLine(", "printed.WriteLine(")
+    # A script that stands alone (no samples library) names its files from the folder it runs in.
+    if "using static BioLangSamples.Common;" not in src:
+        src = re.sub(r'"((?:data|out)/[^"{]+)"', r'Repo("\1")', src)
+        if "Repo(" in src:
+            src = src.replace("using BioLang;", "using BioLang;\nusing static BioLangSamples.Common;", 1)
     if "Console." in src:
         raise SystemExit(f"{rel}: Console use the port does not handle")
     lines = src.split("\n")
@@ -152,6 +207,12 @@ def port_js(name: str) -> str:
     # Files are read through BioLang, by whole path.
     src = re.sub(r'readFileSync\(join\(root\(\), ("data/[^"]+")\), "utf8"\)', r"bl.readText(\1)", src)
     src = re.sub(r'(bl\.(?:read\w+|samHeader|fastaStats)\(|const path = )("data/[^"]+")', r"\1repo(\2)", src)
+    # A script that stands alone (no samples library) writes with Node; on a phone BioLang
+    # writes, under the sample folder.
+    if 'from "../lib/' not in src:
+        src = src.replace('import { writeFileSync } from "node:fs";\n', "")
+        src = src.replace("writeFileSync(", "bl.writeText(")
+        src = re.sub(r'"(out/[^"]+)"', r'repo("\1")', src)
     src = src.replace("BioLang.create({ cwd: root() })", "BioLang.create()")
     src = re.sub(r'\.field\("(\w+)"\)', r".fields.\1", src)
     src = src.replace("console.log(", "print(")
@@ -170,7 +231,8 @@ def port_js(name: str) -> str:
     if used:
         out.append(f"import {{ {', '.join(used)} }} from '../support';")
     out += ["", "export async function run() {", "  const printed = [];",
-            "  const print = (line) => printed.push(line);"]
+            "  // As console.log: its arguments with a space between them.",
+            "  const print = (...parts) => printed.push(parts.join(' '));"]
     out += [("  " + l) if l else l for l in body]
     if "bl.dispose();" not in code and "a.dispose();" not in code:
         out += ["", "  bl.dispose();"]
@@ -187,6 +249,7 @@ def write(path: Path, text: str) -> None:
 def main() -> int:
     manifest = []
     inputs = set()
+    ported = {"dart": {}, "dotnet": {}, "react_native": {}}
     for name in SAMPLES:
         area, sample = name.split("/")
         meta = json.loads((ROOT / "catalogue" / f"{name}.json").read_text(encoding="utf-8"))
@@ -200,9 +263,10 @@ def main() -> int:
             "not_applicable": meta.get("not_applicable") or {},
         })
         inputs.update(meta.get("inputs") or [])
-        write(MOBILE / "flutter" / "lib" / "samples" / f"{area}_{sample}.dart", port_dart(name))
-        write(MOBILE / "maui" / "Samples" / pascal(area) / f"{pascal(sample)}.cs", port_cs(name))
-        write(MOBILE / "react-native" / "src" / "samples" / f"{area}_{sample}.js", port_js(name))
+        ported["dart"][name], ported["dotnet"][name], ported["react_native"][name] = port_dart(name), port_cs(name), port_js(name)
+        write(MOBILE / "flutter" / "lib" / "samples" / f"{area}_{sample}.dart", ported["dart"][name])
+        write(MOBILE / "maui" / "Samples" / pascal(area) / f"{pascal(sample)}.cs", ported["dotnet"][name])
+        write(MOBILE / "react-native" / "src" / "samples" / f"{area}_{sample}.js", ported["react_native"][name])
 
     # The list the apps run, in order.
     registry = ["// Written by mobile/tools/port_samples.py.", ""]
@@ -211,7 +275,14 @@ def main() -> int:
                  "final Map<String, String Function()> sampleRunners = {"]
     registry += [f"  '{n}': {n.replace('/', '_')}.run," for n in SAMPLES]
     registry += ["};", "", "/// The sample left on the screen for the picture of an unattended run.",
-                 f"const pictureSample = '{PICTURE}';", ""]
+                 f"const pictureSample = '{PICTURE}';", "",
+                 "/// The pictures each drawing sample saves, under the sample folder.",
+                 "const samplePictures = <String, List<String>>{"]
+    registry += [f"  '{n}': [{', '.join(repr(f) for f in fs)}]," for n, fs in pictures("dart", ported["dart"]).items()]
+    registry += ["};", "", "/// The screens an unattended run shows after the list, as (name, sample).",
+                 "const tour = <(String, String)>["]
+    registry += [f"  ('{screen}', '{sample}')," for screen, sample in TOUR]
+    registry += ["];", ""]
     write(MOBILE / "flutter" / "lib" / "sample_list.g.dart", "\n".join(registry))
 
     cs = ["// Written by mobile/tools/port_samples.py.", "namespace BioLangSamples;", "",
@@ -222,7 +293,14 @@ def main() -> int:
         area, sample = n.split("/")
         cs.append(f"        (\"{n}\", {pascal(area)}.{pascal(sample)}.Run),")
     cs += ["    ];", "", "    /// <summary>The sample left on the screen for the picture of an unattended run.</summary>",
-           f"    public const string Picture = \"{PICTURE}\";", "}", ""]
+           f"    public const string Picture = \"{PICTURE}\";", "",
+           "    /// <summary>The pictures each drawing sample saves, under the sample folder.</summary>",
+           "    public static readonly IReadOnlyDictionary<string, string[]> Pictures = new Dictionary<string, string[]>", "    {"]
+    cs += [f"        [\"{n}\"] = [{', '.join(json.dumps(f) for f in fs)}]," for n, fs in pictures("dotnet", ported["dotnet"]).items()]
+    cs += ["    };", "", "    /// <summary>The screens an unattended run shows after the list.</summary>",
+           "    public static readonly IReadOnlyList<(string Screen, string Sample)> Tour =", "    ["]
+    cs += [f"        (\"{screen}\", \"{sample}\")," for screen, sample in TOUR]
+    cs += ["    ];", "}", ""]
     write(MOBILE / "maui" / "Samples" / "SampleList.g.cs", "\n".join(cs))
 
     js = ["// Written by mobile/tools/port_samples.py.", ""]
@@ -231,7 +309,14 @@ def main() -> int:
            "export const sampleRunners: Record<string, () => Promise<string>> = {"]
     js += [f"  '{n}': {n.replace('/', '_')}," for n in SAMPLES]
     js += ["};", "", "/** The sample left on the screen for the picture of an unattended run. */",
-           f"export const pictureSample = '{PICTURE}';", ""]
+           f"export const pictureSample = '{PICTURE}';", "",
+           "/** The pictures each drawing sample saves, under the sample folder. */",
+           "export const samplePictures: Record<string, string[]> = {"]
+    js += [f"  '{n}': [{', '.join(repr(f) for f in fs)}]," for n, fs in pictures("react_native", ported["react_native"]).items()]
+    js += ["};", "", "/** The screens an unattended run shows after the list, as [name, sample]. */",
+           "export const tour: [string, string][] = ["]
+    js += [f"  ['{screen}', '{sample}']," for screen, sample in TOUR]
+    js += ["];", ""]
     write(MOBILE / "react-native" / "src" / "sampleList.g.ts", "\n".join(js))
 
     # The React Native app's assets are one JSON file, which Metro bundles

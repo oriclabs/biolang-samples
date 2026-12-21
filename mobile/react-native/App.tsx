@@ -5,11 +5,16 @@
 // the engine, the ABI, how long large values take to cross, and whether a
 // running eval can be interrupted.
 //
+// A sample that draws also shows the pictures it drew, with react-native-svg.
+//
 // Started with the auto-run argument (see the README), the app does both by
-// itself and logs BIOLANG_SAMPLES PASS n/n, or FAIL and the names.
+// itself and logs BIOLANG_SAMPLES PASS n/n, or FAIL and the names, then shows
+// the list, one sample of each area (`tour`) and one result in turn, for
+// pictures of each screen.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import {
   type DeviceCheck,
@@ -18,11 +23,16 @@ import {
   type SampleResult,
   deviceCheck,
   log,
+  type Picture,
+  draws,
   picture,
   prepare,
+  readPictures,
   resultLine,
   runSample,
   samples,
+  showing,
+  tour,
   verdict,
   writeResults,
 } from './src/runner';
@@ -53,10 +63,18 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
   const [totalMs, setTotalMs] = useState<number | null>(null);
   const [check, setCheck] = useState<DeviceCheck | null>(null);
   const [shown, setShown] = useState<SampleResult | null>(null);
+  const [pictures, setPictures] = useState<Record<string, Picture[]>>({});
+  const [tab, setTab] = useState<Tab>('output');
+  // The sample folder, also for calls made before the state has it.
+  const folder = useRef<string | null>(null);
 
   const runOne = useCallback(async (info: SampleInfo) => {
     setRunning(info.name);
     const result = await runSample(info);
+    if (draws(info.name) && folder.current !== null) {
+      const drawn = await readPictures(folder.current, info.name);
+      setPictures((before) => ({ ...before, [info.name]: drawn }));
+    }
     setResults((before) => ({ ...before, [info.name]: result }));
     setRunning(null);
     return result;
@@ -97,8 +115,8 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
     if (started.current) return;
     started.current = true;
     (async () => {
-      const folder = await prepare(cacheDir);
-      setRoot(folder);
+      folder.current = await prepare(cacheDir);
+      setRoot(folder.current);
       if (!autorun) return;
       const device = await checkDevice();
       for (const [label, value] of device.lines) log(`RESULT ${label}: ${value}`);
@@ -106,14 +124,33 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
       for (const r of done) log(resultLine(r));
       log(`RESULT summary: ${summarise(done, total)}`);
       log(verdict(done, device));
+      // The list, one sample of each area and one result, each kept until
+      // screens.sh has its picture (`showing`); the result stays on the
+      // screen, for the run's own picture.
+      const show = (result: SampleResult | null, tab: Tab = 'output') =>
+        new Promise<void>((resolve) => {
+          drawn.current = () => setTimeout(resolve, 500);
+          setTab(tab);
+          setShown(result);
+          // The list has no "drawn" signal; and should one not come, go on.
+          // On the iOS simulator the screen after the steroid study's plots
+          // (15,000 points) can take over a minute to come up, so a sample
+          // waits for its own "drawn" that long rather than three seconds.
+          setTimeout(resolve, result === null ? 1000 : 120000);
+        });
+      await show(null);
+      await showing(resultsDir, 'samples');
+      for (const [screen, name] of tour) {
+        const result = done.find((r) => r.info.name === name) ?? null;
+        if (result === null) continue;
+        await show(result, draws(name) ? 'pictures' : 'output');
+        await showing(resultsDir, screen);
+      }
       const last = picture(done);
       if (last !== null) {
-        // One sample's result stays on the screen, for a picture of it.
-        await new Promise<void>((resolve) => {
-          drawn.current = () => setTimeout(resolve, 500);
-          setShown(last);
-        });
+        await show(last);
         log(`RESULT shown ${last.info.name}`);
+        await showing(resultsDir, 'result');
       }
       await writeResults(resultsDir, done, device);
       log('RESULT saved');
@@ -132,7 +169,19 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
     return () => back.remove();
   }, [shown]);
 
-  if (shown !== null) return <Detail result={shown} close={() => setShown(null)} drawn={onDrawn} />;
+  if (shown !== null) {
+    return (
+      <Detail
+        key={`${shown.info.name} ${tab}`}
+        result={shown}
+        pictures={draws(shown.info.name) ? pictures[shown.info.name] ?? [] : null}
+        tab={tab}
+        setTab={setTab}
+        close={() => setShown(null)}
+        drawn={onDrawn}
+      />
+    );
+  }
 
   const done = Object.values(results);
   const idle = root !== null && running === null;
@@ -166,7 +215,12 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
               testID={`sample:${info.name}`}
               accessibilityRole="button"
               style={styles.sample}
-              onPress={() => (r ? setShown(r) : idle && runOne(info))}>
+              onPress={() => {
+                if (r) {
+                  setTab('output');
+                  setShown(r);
+                } else if (idle) runOne(info);
+              }}>
               <Text style={styles.name}>{info.name}</Text>
               <Text style={[styles.small, { color: COLOURS[r?.status ?? ''] ?? '#57606a' }]}>
                 {running === info.name ? 'running...' : r ? `${r.status} · ${r.ms.toFixed(0)} ms` : 'not run'}
@@ -180,9 +234,21 @@ export default function App({ cacheDir, resultsDir, abi, autorun }: LaunchProps)
   );
 }
 
-/** One sample's result: its status and time, then its output and the expected output. */
-function Detail({ result, close, drawn }: { result: SampleResult; close: () => void; drawn: () => void }) {
-  const [expected, setExpected] = useState(false);
+type Tab = 'output' | 'expected' | 'pictures';
+
+/**
+ * One sample's result: its status and time, then its output, the expected
+ * output or, for the plots sample, the pictures it drew.
+ */
+function Detail({ result, pictures, tab, setTab, close, drawn }: {
+  result: SampleResult;
+  pictures: Picture[] | null;
+  tab: Tab;
+  setTab: (tab: Tab) => void;
+  close: () => void;
+  drawn: () => void;
+}) {
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="dark-content" />
@@ -194,13 +260,32 @@ function Detail({ result, close, drawn }: { result: SampleResult; close: () => v
         <Text style={{ color: COLOURS[result.status] }}>{result.status} · {result.ms.toFixed(1)} ms</Text>
         {result.note !== null && <Text style={styles.small}>{result.note}</Text>}
         <View style={[styles.row, styles.left]}>
-          <Choice label="Output" id="output" selected={!expected} press={() => setExpected(false)} />
-          <Choice label="Expected" id="expected" selected={expected} press={() => setExpected(true)} />
+          <Choice label="Output" id="output" selected={tab === 'output'} press={() => setTab('output')} />
+          <Choice label="Expected" id="expected" selected={tab === 'expected'} press={() => setTab('expected')} />
+          {pictures !== null && <Choice label="Pictures" id="pictures" selected={tab === 'pictures'} press={() => setTab('pictures')} />}
         </View>
-        <Text selectable style={styles.mono} onLayout={drawn}>{expected ? result.expected : result.output}</Text>
+        {tab === 'pictures' && pictures !== null ? (
+          <View onLayout={drawn}>
+            {pictures.length === 0 && <Text style={styles.small}>Run the sample to draw its pictures.</Text>}
+            {pictures.map(({ name, svg }) => (
+              <View key={name} style={styles.picture}>
+                <Text style={styles.small}>{name}</Text>
+                <SvgXml xml={svg} width={width - 32} height={(width - 32) * aspect(svg)} />
+              </View>
+            ))}
+          </View>
+        ) : (
+          <Text selectable style={styles.mono} onLayout={drawn}>{tab === 'expected' ? result.expected : result.output}</Text>
+        )}
       </ScrollView>
     </View>
   );
+}
+
+/** Height over width, from the SVG's viewBox. */
+function aspect(svg: string): number {
+  const box = /viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(svg);
+  return box ? Number(box[2]) / Number(box[1]) : 1;
 }
 
 function Button({ label, id, enabled, press }: { label: string; id: string; enabled: boolean; press: () => unknown }) {
@@ -242,6 +327,7 @@ const styles = StyleSheet.create({
   sample: { paddingVertical: 8 },
   name: { fontSize: 15, color: '#1f2328' },
   small: { fontSize: 13, color: '#57606a' },
+  picture: { marginVertical: 8, gap: 4 },
   mono: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 12, color: '#1f2328' },
   button: { backgroundColor: '#1f6f6b', borderWidth: 1, borderColor: '#1f6f6b', borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8 },
   disabled: { opacity: 0.4 },

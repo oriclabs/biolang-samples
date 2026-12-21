@@ -25,7 +25,9 @@ import { run as workflows_enrichment } from './samples/workflows_enrichment';
 import { run as workflows_rnaseq_models } from './samples/workflows_rnaseq_models';
 import { run as workflows_structures } from './samples/workflows_structures';
 import { run as workflows_trees } from './samples/workflows_trees';
+import { run as workflows_graphs } from './samples/workflows_graphs';
 import { run as visualization_plots } from './samples/visualization_plots';
+import { run as visualization_steroid_plots } from './samples/visualization_steroid_plots';
 import { run as core_biolang_code } from './samples/core_biolang_code';
 import { run as core_errors_sessions } from './samples/core_errors_sessions';
 import { run as core_streams } from './samples/core_streams';
@@ -60,7 +62,9 @@ export const sampleRunners: Record<string, () => Promise<string>> = {
   'workflows/rnaseq_models': workflows_rnaseq_models,
   'workflows/structures': workflows_structures,
   'workflows/trees': workflows_trees,
+  'workflows/graphs': workflows_graphs,
   'visualization/plots': visualization_plots,
+  'visualization/steroid_plots': visualization_steroid_plots,
   'core/biolang_code': core_biolang_code,
   'core/errors_sessions': core_errors_sessions,
   'core/streams': core_streams,
@@ -71,3 +75,21 @@ export const sampleRunners: Record<string, () => Promise<string>> = {
 
 /** The sample left on the screen for the picture of an unattended run. */
 export const pictureSample = 'workflows/diff_expr';
+
+/** The pictures each drawing sample saves, under the sample folder. */
+export const samplePictures: Record<string, string[]> = {
+  'visualization/plots': ['out/react-native/visualization/histogram.svg', 'out/react-native/visualization/boxplot.svg', 'out/react-native/visualization/scatter.svg', 'out/react-native/visualization/heatmap.svg'],
+  'visualization/steroid_plots': ['out/javascript-histogram.svg', 'out/javascript-volcano.svg', 'out/javascript-heatmap.svg', 'out/javascript-boxplot.svg'],
+};
+
+/** The screens an unattended run shows after the list, as [name, sample]. */
+export const tour: [string, string][] = [
+  ['formats', 'formats/fasta'],
+  ['sequences', 'sequences/translation'],
+  ['tables', 'tables/joins_pivot_missing'],
+  ['stats', 'stats/descriptive'],
+  ['plots', 'visualization/plots'],
+  ['steroid', 'visualization/steroid_plots'],
+  ['graphs', 'workflows/graphs'],
+  ['enrichment', 'workflows/enrichment'],
+];

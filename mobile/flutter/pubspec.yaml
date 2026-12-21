@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   # Flutter's Material widgets, a package of their own since Flutter 3.47.
   material_ui: ^1.1.0
+  # Draws the pictures of visualization/plots.
+  flutter_svg: ^2.3.4
   # The Dart SDK from a BioLang checkout next to this repository
   # (../biolang beside ../biolang-samples), the way sdk/dart/flutter_example
   # uses it. A pubspec_overrides.yaml can point it elsewhere.

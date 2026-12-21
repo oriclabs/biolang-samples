@@ -31,7 +31,9 @@ public static class SampleList
         ("workflows/rnaseq_models", Workflows.RnaseqModels.Run),
         ("workflows/structures", Workflows.Structures.Run),
         ("workflows/trees", Workflows.Trees.Run),
+        ("workflows/graphs", Workflows.Graphs.Run),
         ("visualization/plots", Visualization.Plots.Run),
+        ("visualization/steroid_plots", Visualization.SteroidPlots.Run),
         ("core/biolang_code", Core.BiolangCode.Run),
         ("core/errors_sessions", Core.ErrorsSessions.Run),
         ("core/streams", Core.Streams.Run),
@@ -42,4 +44,24 @@ public static class SampleList
 
     /// <summary>The sample left on the screen for the picture of an unattended run.</summary>
     public const string Picture = "workflows/diff_expr";
+
+    /// <summary>The pictures each drawing sample saves, under the sample folder.</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> Pictures = new Dictionary<string, string[]>
+    {
+        ["visualization/plots"] = ["out/dotnet/visualization/histogram.svg", "out/dotnet/visualization/boxplot.svg", "out/dotnet/visualization/scatter.svg", "out/dotnet/visualization/heatmap.svg"],
+        ["visualization/steroid_plots"] = ["out/dotnet-histogram.svg", "out/dotnet-volcano.svg", "out/dotnet-heatmap.svg", "out/dotnet-boxplot.svg"],
+    };
+
+    /// <summary>The screens an unattended run shows after the list.</summary>
+    public static readonly IReadOnlyList<(string Screen, string Sample)> Tour =
+    [
+        ("formats", "formats/fasta"),
+        ("sequences", "sequences/translation"),
+        ("tables", "tables/joins_pivot_missing"),
+        ("stats", "stats/descriptive"),
+        ("plots", "visualization/plots"),
+        ("steroid", "visualization/steroid_plots"),
+        ("graphs", "workflows/graphs"),
+        ("enrichment", "workflows/enrichment"),
+    ];
 }

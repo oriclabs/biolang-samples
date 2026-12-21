@@ -25,7 +25,9 @@ import 'samples/workflows_enrichment.dart' as workflows_enrichment;
 import 'samples/workflows_rnaseq_models.dart' as workflows_rnaseq_models;
 import 'samples/workflows_structures.dart' as workflows_structures;
 import 'samples/workflows_trees.dart' as workflows_trees;
+import 'samples/workflows_graphs.dart' as workflows_graphs;
 import 'samples/visualization_plots.dart' as visualization_plots;
+import 'samples/visualization_steroid_plots.dart' as visualization_steroid_plots;
 import 'samples/core_biolang_code.dart' as core_biolang_code;
 import 'samples/core_errors_sessions.dart' as core_errors_sessions;
 import 'samples/core_streams.dart' as core_streams;
@@ -60,7 +62,9 @@ final Map<String, String Function()> sampleRunners = {
   'workflows/rnaseq_models': workflows_rnaseq_models.run,
   'workflows/structures': workflows_structures.run,
   'workflows/trees': workflows_trees.run,
+  'workflows/graphs': workflows_graphs.run,
   'visualization/plots': visualization_plots.run,
+  'visualization/steroid_plots': visualization_steroid_plots.run,
   'core/biolang_code': core_biolang_code.run,
   'core/errors_sessions': core_errors_sessions.run,
   'core/streams': core_streams.run,
@@ -71,3 +75,21 @@ final Map<String, String Function()> sampleRunners = {
 
 /// The sample left on the screen for the picture of an unattended run.
 const pictureSample = 'workflows/diff_expr';
+
+/// The pictures each drawing sample saves, under the sample folder.
+const samplePictures = <String, List<String>>{
+  'visualization/plots': ['out/dart/visualization/histogram.svg', 'out/dart/visualization/boxplot.svg', 'out/dart/visualization/scatter.svg', 'out/dart/visualization/heatmap.svg'],
+  'visualization/steroid_plots': ['out/dart-histogram.svg', 'out/dart-volcano.svg', 'out/dart-heatmap.svg', 'out/dart-boxplot.svg'],
+};
+
+/// The screens an unattended run shows after the list, as (name, sample).
+const tour = <(String, String)>[
+  ('formats', 'formats/fasta'),
+  ('sequences', 'sequences/translation'),
+  ('tables', 'tables/joins_pivot_missing'),
+  ('stats', 'stats/descriptive'),
+  ('plots', 'visualization/plots'),
+  ('steroid', 'visualization/steroid_plots'),
+  ('graphs', 'workflows/graphs'),
+  ('enrichment', 'workflows/enrichment'),
+];
