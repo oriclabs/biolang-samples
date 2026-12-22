@@ -1,11 +1,50 @@
-Table: 3 rows x 3 cols
- id       | length | gc                 
- <str>    | <int>  | <dbl>              
- ---------+--------+--------------------
- at_rich  | 33     | 0.09090909090909091
- balanced | 33     | 0.45454545454545453
- gc_rich  | 33     | 0.8484848484848485 
+id length gc
+at_rich 33 0.0909
+balanced 33 0.4545
+gc_rich 33 0.8485
 mean of control: 5.18
 mean of treated: 6.36
 t = -6.053, df = 7.72, p = 0.00035
 Saved histogram.svg
+global_linear score 4
+global_linear a ACACGTCA-GCACGA
+global_linear b A-ACGTCATGC-CTA
+global_affine score 0
+global_affine a ACACGTCAGCACGA
+global_affine b A-ACGTCATGCCTA
+local_linear score 13
+local_linear a ACGTCA-GC
+local_linear b ACGTCATGC
+local_blosum62 score 18
+local_blosum62 a AWGHE
+local_blosum62 b AW-HE
+edit_distance 4
+hamming_distance GATTACA GACTATA 2
+gene log2fc pvalue padj
+BAX 1.3852 1.109e-03 8.041e-03
+EGFR -1.2325 1.340e-03 8.041e-03
+MYC -1.8445 3.112e-03 1.245e-02
+IL6 2.5538 6.412e-03 1.924e-02
+CDKN1A 1.9576 9.063e-03 2.175e-02
+MDM2 0.7190 2.168e-02 4.336e-02
+ACTB -0.2509 4.688e-02 8.037e-02
+TNF -0.1422 3.738e-01 4.699e-01
+TP53 -0.0853 3.550e-01 4.699e-01
+VEGFA 0.1105 3.916e-01 4.699e-01
+HIF1A -0.0832 6.751e-01 7.365e-01
+GAPDH -0.0093 8.487e-01 8.487e-01
+significant at padj < 0.05: 6 [BAX, EGFR, MYC, IL6, CDKN1A, MDM2]
+records: 13
+filter values: . 1, LowQual 1, PASS 11
+missing QUAL: 1
+snps: 9
+indels: 3
+multi-allelic: 1
+chr1:15002 A>C,G AF=[0.30, 0.15]
+QUAL >= 30 and DP >= 10: 9
+kept: chr1:10120 chr1:10345 chr1:12500 chr1:13880 chr1:15002 chr2:20450 chr2:23999 chrX:30500 chrX:31250
+kept per chromosome: chr1 5, chr2 2, chrX 2
+kept transitions: 5
+kept transversions: 2
+kept ti/tv: 2.5000
+all records ti/tv: 1.7500

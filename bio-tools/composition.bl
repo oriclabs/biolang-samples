@@ -1,5 +1,7 @@
-# The length and GC content of each sequence in a FASTA file, as a table.
-read_fasta("sequences.fasta")
+# The length and GC content of each sequence in a FASTA file.
+let table = read_fasta("sequences.fasta")
   |> map(|r| {id: r.id, length: seq_len(r.seq), gc: gc_content(r.seq)})
   |> from_records()
-  |> print()
+
+println("id length gc")
+table |> to_records() |> each(|r| println(f"{r.id} {r.length} {r.gc:.4f}"))
