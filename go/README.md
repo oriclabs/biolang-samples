@@ -17,15 +17,15 @@ the repository root, and has the two number formats the output uses.
 ## Install
 
 Go 1.22 or later and a C compiler for cgo (gcc or clang; on Windows, for
-example, MinGW-w64). Then the module, version 1.9.1:
+example, MinGW-w64). Then the module, version 1.9.2:
 
 ```
 cd go
-go get github.com/oriclabs/biolang/sdk/go@v1.9.1     # already in go.mod
+go get github.com/oriclabs/biolang/sdk/go@v1.9.2     # already in go.mod
 ```
 
 The module does not contain the engine. Download the C library for your
-platform from the [v1.9.1 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.1)
+platform from the [v1.9.2 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.2)
 (`biolang-c-linux-x64.tar.gz`, `biolang-c-linux-arm64.tar.gz`,
 `biolang-c-macos-arm64.tar.gz`, `biolang-c-macos-x64.tar.gz` or
 `biolang-c-windows-x64.zip`), unpack it, and set `BIOLANG_LIBRARY` to the
@@ -33,7 +33,29 @@ library in its `lib` folder:
 
 ```
 export BIOLANG_LIBRARY=/path/to/biolang-c-linux-x64/lib/libbiolang.so
-# macOS: .../lib/libbiolang.dylib   Windows: ...\lib\biolang.dll
+# macOS: .../lib/libbiolang.dylib
+```
+
+On Windows, in PowerShell:
+
+```
+$env:BIOLANG_LIBRARY = "C:\path\to\biolang-c-windows-x64\lib\biolang.dll"
+```
+
+In cmd, either leave the quotes out or put them around the whole
+assignment. cmd keeps quotes as part of the value, so
+`set BIOLANG_LIBRARY="C:\...\biolang.dll"` names a file that does not
+exist, and the program stops with `cannot load "C:\...\biolang.dll"`:
+
+```
+set "BIOLANG_LIBRARY=C:\path\to\biolang-c-windows-x64\lib\biolang.dll"
+```
+
+`echo %BIOLANG_LIBRARY%` should print the path with no quotes. To set it
+for every new window (cmd and PowerShell), run once and open a new window:
+
+```
+setx BIOLANG_LIBRARY "C:\path\to\biolang-c-windows-x64\lib\biolang.dll"
 ```
 
 The module's README describes how Go values map to BioLang values, errors

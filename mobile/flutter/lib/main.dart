@@ -3,8 +3,10 @@
 // with expected/<area>/<sample>.txt the way tools/run_samples.py does. Tap a
 // sample for its output and the expected output. "Check device" reports the
 // engine, the ABI, how long large values take to cross, and whether a
-// running eval can be interrupted.
+// running eval can be interrupted. A sample that draws also shows the
+// pictures it drew, with flutter_svg.
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'runner.dart';
@@ -202,7 +204,10 @@ class _SamplesPageState extends State<SamplesPage> {
           ? (_busy || running ? null : () => _runOne(info))
           : () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => SampleDetailPage(result: r),
+                builder: (_) => SampleDetailPage(
+                  result: r,
+                  pictures: draws(info.name) ? readPictures(_samples!.root, info.name) : null,
+                ),
               ),
             ),
       onLongPress: _busy || running ? null : () => _runOne(info),
@@ -225,11 +230,15 @@ Color? _colour(Status s) => switch (s) {
   _ => null,
 };
 
-/// One sample's result: its status and time, then its output and the
-/// expected output.
+/// One sample's result: its status and time, then its output, the expected
+/// output and, for a sample that draws, the pictures it drew.
 class SampleDetailPage extends StatelessWidget {
-  const SampleDetailPage({super.key, required this.result});
+  const SampleDetailPage({super.key, required this.result, this.pictures, this.initialTab = 0});
   final SampleResult result;
+
+  /// A drawing sample's pictures as (file name, SVG), else null: no Pictures tab.
+  final List<(String, String)>? pictures;
+  final int initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -239,15 +248,18 @@ class SampleDetailPage extends StatelessWidget {
       fontFamilyFallback: ['Menlo', 'Courier'],
       fontSize: 12,
     );
+    final pictures = this.pictures;
     return DefaultTabController(
-      length: 2,
+      length: pictures == null ? 2 : 3,
+      initialIndex: initialTab,
       child: Scaffold(
         appBar: AppBar(
           title: Text(result.info.name),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Output'),
-              Tab(text: 'Expected'),
+              const Tab(text: 'Output'),
+              const Tab(text: 'Expected'),
+              if (pictures != null) const Tab(text: 'Pictures'),
             ],
           ),
         ),
@@ -283,6 +295,18 @@ class SampleDetailPage extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: SelectableText(result.expected, style: mono),
                   ),
+                  if (pictures != null)
+                    ListView(
+                      padding: const EdgeInsets.all(12),
+                      children: [
+                        if (pictures.isEmpty) const Text('Run the sample to draw its pictures.'),
+                        for (final (name, svg) in pictures) ...[
+                          Text(name, style: Theme.of(context).textTheme.bodySmall),
+                          AspectRatio(aspectRatio: _aspect(svg), child: SvgPicture.string(svg)),
+                          const SizedBox(height: 16),
+                        ],
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -291,4 +315,10 @@ class SampleDetailPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Width over height, from the SVG's viewBox.
+double _aspect(String svg) {
+  final box = RegExp(r"""viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)""").firstMatch(svg);
+  return box == null ? 1 : double.parse(box[1]!) / double.parse(box[2]!);
 }

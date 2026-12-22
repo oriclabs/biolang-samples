@@ -1,5 +1,5 @@
 # The Python SDK samples. biolang is the BioLang engine; pandas and NumPy are
 # used by the samples that start from a DataFrame or an array.
-biolang==1.9.1
+biolang==1.9.2
 pandas>=2.0
 numpy>=1.24

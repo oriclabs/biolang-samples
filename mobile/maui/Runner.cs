@@ -61,6 +61,8 @@ public sealed class SampleSet
     {
         var manifest = JsonNode.Parse(await ReadAsset("samples/manifest.json"))!;
         var root = Path.Combine(FileSystem.CacheDirectory, "biolang_samples").Replace('\\', '/');
+        // Where the scripts that stand alone save their files.
+        Directory.CreateDirectory(Path.Combine(root, "out"));
         foreach (var rel in manifest["files"]!.AsArray().Select(f => (string)f!))
         {
             var path = Path.Combine(root, rel);
@@ -257,6 +259,22 @@ public static class ResultLog
         File.WriteAllText(path, data.ToJsonString());
     }
 
+    /// <summary>Says which screen is up, for pictures of an auto-run: logs it and writes it
+    /// to screen.txt in <see cref="Folder"/>, which .github/scripts/screens.sh reads, then
+    /// waits until screens.sh writes the same name to taken.txt: a picture can take over ten
+    /// seconds on the iOS simulator. Should it never come, goes on after 90 seconds.</summary>
+    public static async Task Screen(string name)
+    {
+        Write("RESULT screen " + name);
+        File.WriteAllText(Path.Combine(Folder, "screen.txt"), name);
+        var taken = Path.Combine(Folder, "taken.txt");
+        for (var until = DateTime.UtcNow.AddSeconds(90); DateTime.UtcNow < until;)
+        {
+            if (File.Exists(taken) && File.ReadAllText(taken).Trim() == name) return;
+            await Task.Delay(500);
+        }
+    }
+
     public static void Write(string line)
     {
         lock (Lines) Lines.Add(line);
@@ -271,4 +289,19 @@ public static class ResultLog
         Debug.WriteLine(line);
 #endif
     }
+}
+
+/// <summary>The pictures the drawing samples save (<see cref="SampleList.Pictures"/>).</summary>
+public static class Drawings
+{
+    /// <summary>Whether a sample draws pictures, which the screen shows beside its output.</summary>
+    public static bool Of(string sample) => SampleList.Pictures.ContainsKey(sample);
+
+    /// <summary>The SVGs a drawing sample saved in its last run, as (file name, text); none before it ran.</summary>
+    public static List<(string Name, string Svg)> Read(string root, string sample) =>
+        (SampleList.Pictures.TryGetValue(sample, out var files) ? files : [])
+            .Select(file => Path.Combine(root, file))
+            .Where(File.Exists)
+            .Select(path => (Path.GetFileName(path), File.ReadAllText(path)))
+            .ToList();
 }

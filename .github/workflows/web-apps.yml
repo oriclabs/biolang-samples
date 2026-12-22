@@ -1,0 +1,110 @@
+# The web apps in apps/ (Shiny on the R package, Streamlit on the Python one):
+# their tests, then each app served and a picture taken of each of its tabs.
+# Each job keeps results.json and screen-<tab>.png as the artifact web-<app>,
+# which Learn's app lessons bring in; a picture never decides whether a run
+# passed.
+name: Web apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      biolang_version:
+        description: "BioLang version to take from PyPI and R-universe, such as 1.9.2, or latest"
+        type: string
+        default: latest
+  pull_request:
+    paths:
+      - "apps/**"
+      - ".github/workflows/web-apps.yml"
+      - ".github/scripts/web-app-pictures.cjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: "1"
+  BIOLANG_NO_UPDATE_CHECK: "1"
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  VERSION: ${{ inputs.biolang_version || 'latest' }}
+
+jobs:
+  streamlit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Streamlit and BioLang
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r apps/streamlit/requirements.txt
+          if [ "$VERSION" != latest ]; then python -m pip install "biolang==$VERSION"; fi
+          python -c "import biolang; print('BioLang', biolang.version())"
+      - name: Tests
+        run: |
+          mkdir -p out/web
+          BIOLANG_RESULTS=out/web/results.json python -m pytest -q -p no:cacheprovider apps/streamlit
+      - name: Playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          python -m streamlit run apps/streamlit/app.py --server.port 8501 --server.headless true \
+            --browser.gatherUsageStats false > out/web/server.txt 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node .github/scripts/web-app-pictures.cjs http://localhost:8501 out/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-streamlit
+          path: out/web
+          if-no-files-found: warn
+
+  shiny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - name: Shiny and BioLang
+        run: |
+          Rscript -e "install.packages(c('shiny', 'bslib', 'jsonlite'))"
+          # R-universe builds the package; a version other than the latest
+          # comes from its GitHub release, as source compiled with Rust.
+          if [ "$VERSION" = latest ]; then
+            Rscript -e "install.packages('biolang', repos = c('https://oriclabs.r-universe.dev', 'https://cloud.r-project.org'))"
+          else
+            curl -fsSL -o "$RUNNER_TEMP/biolang_$VERSION.tar.gz" \
+              "https://github.com/oriclabs/biolang/releases/download/v$VERSION/biolang_$VERSION.tar.gz"
+            R CMD INSTALL "$RUNNER_TEMP/biolang_$VERSION.tar.gz"
+          fi
+          Rscript -e "cat('BioLang', biolang::bl_version(), '\n')"
+      - name: Tests
+        run: |
+          mkdir -p out/web
+          BIOLANG_RESULTS=out/web/results.json Rscript apps/shiny/test_app.R
+      - name: Playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          Rscript -e "shiny::runApp('apps/shiny', port = 8502, launch.browser = FALSE)" > out/web/server.txt 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node .github/scripts/web-app-pictures.cjs http://localhost:8502 out/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-shiny
+          path: out/web
+          if-no-files-found: warn

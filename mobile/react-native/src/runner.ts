@@ -13,7 +13,7 @@ import {
 
 import assets from '../assets/samples.json';
 import { compareOutputs } from './compare';
-import { pictureSample, sampleRunners } from './sampleList.g';
+import { pictureSample, samplePictures, sampleRunners, tour } from './sampleList.g';
 import { setSampleRoot } from './support';
 
 /** One bundled sample, from assets/samples.json. */
@@ -67,6 +67,8 @@ export async function prepare(cacheDir: string): Promise<string> {
   const bl = await BioLang.create();
   try {
     bl.mkdir(`${root}/data`);
+    // Where the scripts that stand alone save their files.
+    bl.mkdir(`${root}/out`);
     for (const [name, text] of Object.entries(files)) bl.writeText(`${root}/${name}`, text);
   } finally {
     bl.dispose();
@@ -177,6 +179,52 @@ const logged: string[] = [];
 export function log(line: string): void {
   logged.push(line);
   console.warn(line);
+}
+
+export { tour };
+
+/** A picture a sample drew: its file name and the SVG. */
+export type Picture = { name: string; svg: string };
+
+/** Whether a sample draws pictures, which the screen shows beside its output. */
+export const draws = (name: string): boolean => name in samplePictures;
+
+/**
+ * The SVGs a drawing sample saved in its last run, read with BioLang's
+ * read_text; none before it ran.
+ */
+export async function readPictures(root: string, sample: string): Promise<Picture[]> {
+  const bl = await BioLang.create();
+  try {
+    return (samplePictures[sample] ?? [])
+      .map((file) => `${root}/${file}`)
+      .filter((path) => bl.fileExists(path) === true)
+      .map((path) => ({ name: path.split('/').pop()!, svg: String(bl.readText(path)) }));
+  } finally {
+    bl.dispose();
+  }
+}
+
+/**
+ * Says which screen is up, for pictures of an auto-run: logs it and writes it
+ * to screen.txt in `folder`, which .github/scripts/screens.sh reads.
+ */
+export async function showing(folder: string, name: string): Promise<void> {
+  log(`RESULT screen ${name}`);
+  const bl = await BioLang.create();
+  try {
+    bl.mkdir(folder);
+    bl.writeText(`${folder}/screen.txt`, name);
+    // Kept until screens.sh writes taken.txt: a picture can take over ten
+    // seconds on the iOS simulator. Should it never come, go on.
+    const taken = `${folder}/taken.txt`;
+    for (const until = Date.now() + 90000; Date.now() < until; ) {
+      if (bl.fileExists(taken) === true && String(bl.readText(taken)).trim() === name) break;
+      await new Promise<void>((resolve) => setTimeout(resolve, 500));
+    }
+  } finally {
+    bl.dispose();
+  }
 }
 
 /** The result left on the screen at the end of an auto-run, for a picture of it. */

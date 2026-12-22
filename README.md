@@ -174,6 +174,11 @@ Three mobile apps run all the samples but one on a phone: [Flutter](mobile/flutt
 (Dart), [.NET MAUI](mobile/maui/README.md) and [React Native](mobile/react-native/README.md)
 (JavaScript). See [BioLang on a phone](mobile/README.md).
 
+Two web apps explore a study's results with BioLang's tables and plots: a
+[Shiny](apps/shiny/README.md) app on the R package and a
+[Streamlit](apps/streamlit/README.md) app on the Python one. See
+[Web apps on BioLang](apps/README.md).
+
 The SDK guides are at https://biolang.dev/docs/tools/sdks.html.
 
 ## Samples
@@ -234,7 +239,7 @@ sample's catalogue entry says why.
 | [workflows/variant_annotation](catalogue/workflows/variant_annotation.json)<br>Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene | [variant_annotation.bl](bl/workflows/variant_annotation.bl) | [variant_annotation.py](python/workflows/variant_annotation.py) | [variant_annotation.R](r/workflows/variant_annotation.R) | [variant_annotation.mjs](javascript/workflows/variant_annotation.mjs) | [VariantAnnotation.cs](dotnet/Workflows/VariantAnnotation.cs) | [main.go](go/workflows/variant_annotation/main.go) | [variant_annotation.dart](dart/bin/workflows/variant_annotation.dart) | [variant_annotation.c](c/workflows/variant_annotation.c) | [variant_annotation.py](biopython/workflows/variant_annotation.py) | [variant_annotation.R](bioconductor/workflows/variant_annotation.R) |
 <!-- samples:end -->
 
-The last full run of `run-all` (2026-12-14, Windows 11 x64, BioLang 1.9.1 from each package registry, R from the GitHub release, Biopython 1.87, Bioconductor 3.24). The same run on Linux x64 and macOS arm64 gave the same table:
+The last full run of `run-all` (2026-12-21, Windows x64 on GitHub, BioLang 1.9.2 from each package registry, R from the GitHub release, Biopython 1.87, Bioconductor 3.24). The same run on Linux x64 and macOS arm64 gave the same table:
 
 <!-- runall:start -->
 | sample | Biopython and Bioconductor agree | bl | python | r | javascript | dotnet | go | dart | c |
@@ -458,12 +463,12 @@ The plots in the gallery are in `docs/gallery/<implementation>/`.
 ## Requirements
 
 Each language folder's README says how to install its SDK from the package
-registry, version 1.9.1:
+registry, version 1.9.2:
 
 | implementation | needs |
 |---|---|
 | [bl](bl/) | the `bl` command, from https://biolang.dev |
-| [python](python/) | Python 3.9+, `pip install biolang==1.9.1 pandas` |
+| [python](python/) | Python 3.9+, `pip install biolang==1.9.2 pandas` |
 | [r](r/) | R 4.2+, the `biolang` package from R-universe |
 | [javascript](javascript/) | Node.js 18+, `npm install` (the `biolang` package) |
 | [dotnet](dotnet/) | .NET 8 SDK, the `BioLang` NuGet package |
@@ -492,6 +497,7 @@ folder. The cross-language view is the table above.
 | `tools/run_samples.py` | the run-all runner |
 | `tools/update_readme.py` | regenerates the tables in this file |
 | `mobile/` | the Flutter, .NET MAUI and React Native apps, see [mobile/README.md](mobile/README.md) |
+| `apps/` | the Shiny and Streamlit web apps, see [apps/README.md](apps/README.md) |
 | `stress/` | the stress tests for the SDKs (not samples), see [stress/README.md](stress/README.md) |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes how to add a sample: the output

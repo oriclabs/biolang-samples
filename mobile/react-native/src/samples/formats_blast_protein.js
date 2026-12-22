@@ -15,7 +15,8 @@ import { fixed, repo, sci } from '../support';
 
 export async function run() {
   const printed = [];
-  const print = (line) => printed.push(line);
+  // As console.log: its arguments with a space between them.
+  const print = (...parts) => printed.push(parts.join(' '));
 
   const bl = await BioLang.create();
 
