@@ -178,7 +178,7 @@ function drawTree() {
   } else if (view.dataset.view === "samples") {
     for (const area of new Set(data.samples.map((s) => s.area))) {
       const inner = make("ul", {}, ...data.samples.filter((s) => s.area === area).map((s) => make("li", {}, make("a", { href: s.url, textContent: s.name }))));
-      list.append(make("li", {}, make("details", { open: true }, make("summary", {}, area), inner)));
+      list.append(make("li", {}, make("details", { open: true, className: "category" }, make("summary", {}, make("span", { textContent: area }), make("small", { textContent: inner.children.length })), inner)));
     }
   } else fillFolder(list, folderTree(data.files), "");
   treeBox.append(list);

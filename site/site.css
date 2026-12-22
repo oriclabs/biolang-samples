@@ -26,6 +26,9 @@ button:hover, .button:hover { border-color: var(--bl-accent); color: var(--bl-ac
 #tree summary { font-weight: 600; } #tree summary::before { content: "\25B8"; display: inline-block; width: 1em; color: var(--bl-muted); } #tree details[open] > summary::before { content: "\25BE"; } #tree summary { list-style: none; } #tree summary::-webkit-details-marker { display: none; }
 #tree a:hover, #tree summary:hover { background: var(--bl-panel-soft); }
 #tree [aria-current] { background: var(--bl-panel-soft); color: var(--bl-accent); font-weight: 600; box-shadow: inset 3px 0 var(--bl-accent); }
+/* The categories are headings, and stay in sight above their samples. */
+#tree .category { margin-bottom: 0.9rem; } #tree .category > summary { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; margin: 0 -0.4rem 0.25rem; padding: 0.45rem 1rem 0.45rem 0.7rem; border-radius: 0; border-block: 1px solid var(--bl-border); background: var(--bl-panel-soft); font-size: 1.05rem; font-weight: 700; }
+#tree .category > summary:hover { color: var(--bl-accent); } #tree .category > summary small { margin-left: auto; font-size: 0.85rem; } #tree .category > ul { padding-left: 0.6rem; } #tree .category a { scroll-margin-top: 3rem; }
 #tree small { display: block; color: var(--bl-muted); font-weight: 400; font-size: 0.82rem; } .count { margin: 0.2rem 0.6rem 0.5rem; color: var(--bl-dim); font-size: 0.88rem; }
 
 #view { min-width: 0; min-height: 0; overflow: auto; outline: none; }
