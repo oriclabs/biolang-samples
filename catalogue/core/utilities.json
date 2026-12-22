@@ -1,5 +1,10 @@
 {
   "title": "Small builtins: strings, regex, hashes, base64, dates, JSON, records, types, maths, lists, sets, coordinates, ICD-10",
+  "about": {
+    "what": "A tour of the small everyday functions: text, dates, JSON, lists, sets and genome coordinates.",
+    "when": "You want to see how a common small task is written in your language.",
+    "look": "Look up the line you need. Nothing here depends on the lines before it."
+  },
   "builtins": [
     "println",
     "upper",

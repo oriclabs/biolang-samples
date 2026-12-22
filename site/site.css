@@ -34,6 +34,9 @@ button:hover, .button:hover { border-color: var(--bl-accent); color: var(--bl-ac
 #view { min-width: 0; min-height: 0; overflow: auto; outline: none; }
 #view[data-kind="sample"], #view[data-kind="file"] { display: flex; flex-direction: column; }
 .bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; padding: 0.65rem 1rem; }
+.intro { flex: none; padding: 0 1rem 0.65rem; border-bottom: 1px solid var(--bl-border); font-size: 0.95rem; }
+.intro summary { cursor: pointer; font-weight: 600; width: fit-content; } .intro dl { margin: 0.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem 1.75rem; }
+.intro dt { font-weight: 600; } .intro dd { margin: 0; color: var(--bl-dim); }
 .bar h1 { font-size: 1.25rem; line-height: 1.3; margin: 0; } .bar p { margin: 0; color: var(--bl-dim); }
 .crumbs { overflow-wrap: anywhere; } .size { color: var(--bl-dim); font-size: 0.9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-left: auto; }

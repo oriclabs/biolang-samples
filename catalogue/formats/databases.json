@@ -1,5 +1,11 @@
 {
   "title": "Databases, the twelfth tutorial: follow the mutation behind sickle cell through NCBI, Ensembl, UniProt, KEGG and PDB",
+  "about": {
+    "what": "Follows one mutation, the one behind sickle cell, through six public databases.",
+    "when": "You have a gene or a variant and want to know what is already known about it.",
+    "look": "How one changed base becomes one changed amino acid. The other steps look up what that does.",
+    "learn": "https://learn.biolang.dev/tutorials/databases/"
+  },
   "builtins": [
     "ncbi_search",
     "ncbi_summary",

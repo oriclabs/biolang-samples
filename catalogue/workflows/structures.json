@@ -1,5 +1,11 @@
 {
   "title": "Protein structures: backbone angles, disulfide bonds, contacts, solvent-accessible surface and the fit of two crystal structures",
+  "about": {
+    "what": "Measures the shape of a small protein, and lays two of its structures on top of each other.",
+    "when": "You have a PDB or mmCIF file and want numbers from it, not only a picture.",
+    "look": "phi and psi are the angles of the backbone. Values near -60 and -45 mean a helix.",
+    "learn": "https://learn.biolang.dev/tutorials/protein-analysis/"
+  },
   "builtins": [
     "read_structure",
     "torsion_angles",

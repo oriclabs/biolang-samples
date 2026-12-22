@@ -1,5 +1,10 @@
 {
   "title": "GenBank features and proteins, a Stockholm alignment, and both written in another format and read back",
+  "about": {
+    "what": "Reads a yeast gene record from GenBank and translates its genes, then reads an alignment, and writes both in other formats.",
+    "when": "You downloaded a record or an alignment and need its proteins, or need it in another format.",
+    "look": "\"As the file says: true\" means that the protein worked out from the DNA is the one written in the record."
+  },
   "builtins": [
     "read_genbank",
     "feature_seq",

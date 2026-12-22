@@ -1,5 +1,11 @@
 {
   "title": "Streams: take, skip, batches and running totals over a 20,000-read FASTQ",
+  "about": {
+    "what": "Reads 20,000 sequencing reads a few at a time, without loading the file into memory.",
+    "when": "Your file is too big to open whole.",
+    "look": "The averages come from running totals, so only one batch of 5,000 reads is in memory at a time.",
+    "learn": "https://learn.biolang.dev/tutorials/streaming/"
+  },
   "builtins": [
     "fastq",
     "println",

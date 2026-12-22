@@ -1,5 +1,11 @@
 {
   "title": "Variants, the fifth tutorial: read a VCF file, count, filter, place in genes and save in nine steps",
+  "about": {
+    "what": "Reads the DNA differences of one person, keeps the trustworthy ones, and finds the genes they are in.",
+    "when": "You have a VCF file and want to know which variants matter.",
+    "look": "How many variants are left after the quality and depth checks: 12 of 16.",
+    "learn": "https://learn.biolang.dev/tutorials/variant-analysis/"
+  },
   "builtins": [
     "read_vcf",
     "to_table",

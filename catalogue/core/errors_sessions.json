@@ -1,5 +1,10 @@
 {
   "title": "Errors caught, names kept apart in sessions, functions loaded from a script file",
+  "about": {
+    "what": "Shows what happens when code fails, and how to keep the names of two pieces of work apart.",
+    "when": "You are building a larger script or an app, and one mistake must not stop everything.",
+    "look": "The program goes on after each error, and a name made in one session is unknown in the other."
+  },
   "builtins": [
     "println",
     "gc_content",

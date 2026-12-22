@@ -1,5 +1,11 @@
 {
   "title": "Over-representation analysis: hypergeometric upper tail and Benjamini-Hochberg",
+  "about": {
+    "what": "Asks whether a list of genes has more members of a gene set than chance would give.",
+    "when": "You have a list of interesting genes and want to know what they have in common.",
+    "look": "DNA_REPAIR has 12 of the 25 genes, far more than expected. The adjusted p-value allows for testing six sets.",
+    "learn": "https://learn.biolang.dev/tutorials/enrichment/"
+  },
   "builtins": [
     "read_lines",
     "read_gmt",

@@ -1,5 +1,10 @@
 {
   "title": "Single-cell QC and normalisation: cell and gene QC, filtering, normalize_total + log1p, vst HVGs, pseudobulk",
+  "about": {
+    "what": "Checks 60 single cells, removes the poor ones, and makes the rest comparable.",
+    "when": "You have a table of counts for each cell and gene, and want to prepare it for clustering.",
+    "look": "pct_mt, the share of mitochondrial reads: a high value often means a dying cell. C08 is dropped because it has only 34 counts."
+  },
   "builtins": [
     "read_lines",
     "read_tsv",

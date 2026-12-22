@@ -1,5 +1,11 @@
 {
   "title": "Pearson, Spearman and Kendall correlation; simple and multiple linear regression",
+  "about": {
+    "what": "Asks whether two measurements go together, and fits a line that predicts one from the other.",
+    "when": "You have a dose and a response for each sample.",
+    "look": "r is close to 1, so the response rises steadily with dose. The slope says by how much for each unit of dose.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
   "builtins": [
     "abs",
     "cor",

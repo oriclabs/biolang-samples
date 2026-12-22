@@ -1,5 +1,10 @@
 {
   "title": "Provenance and checkpoints: with_provenance, provenance, provenance_chain, checkpoint, resume_checkpoint",
+  "about": {
+    "what": "Attaches a note to a result saying how it was made, follows those notes back to the start, and saves a value to pick up later.",
+    "when": "You need to answer \"where did this number come from?\" weeks after the analysis.",
+    "look": "The chain, read from the last step back to the first."
+  },
   "builtins": [
     "with_provenance",
     "provenance",

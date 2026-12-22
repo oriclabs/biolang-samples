@@ -1,5 +1,11 @@
 {
   "title": "FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary",
+  "about": {
+    "what": "Turns the quality letters of sequencing reads into numbers, cuts off the bad ends, and drops the poor reads.",
+    "when": "You have raw reads and want to see how trimming and filtering work.",
+    "look": "A quality of 20 means 1 wrong base in 100, and 30 means 1 in 1,000. read005 is cut from 84 bases to 7.",
+    "learn": "https://learn.biolang.dev/tutorials/fastq-pipeline/"
+  },
   "builtins": [
     "read_fastq",
     "println",

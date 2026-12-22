@@ -1,5 +1,11 @@
 {
   "title": "Hello Genomics: the ten steps of the first tutorial, from a DNA sequence to a small report",
+  "about": {
+    "what": "Ten small steps from a DNA sequence to a short report.",
+    "when": "This is your first time with BioLang, or with DNA in code. Start here.",
+    "look": "Each step prints one line, so you can match the code with its result.",
+    "learn": "https://learn.biolang.dev/tutorials/hello-genomics/"
+  },
   "builtins": [
     "len",
     "type",
