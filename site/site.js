@@ -188,7 +188,20 @@ function drawTree() {
       const inner = make("ul", {}, ...data.samples.filter((s) => s.area === area).map((s) => make("li", {}, make("a", { href: s.url, textContent: s.name }))));
       list.append(make("li", {}, make("details", { open: true, className: "category" }, make("summary", {}, make("span", { textContent: area }), make("small", { textContent: inner.children.length })), inner)));
     }
-  } else fillFolder(list, folderTree(data.files), "");
+  } else {
+    const root = folderTree(data.files);
+    for (const [label, projects] of data.groups) {
+      const inner = make("ul");
+      for (const [folder, name] of projects) {
+        const url = fileUrl(folder), files = make("ul"), box = make("details", { open: here().startsWith(url) }, make("summary", {}, name), files);
+        const fill = () => { if (files.firstChild) return; files.append(make("li", {}, make("a", { href: url, textContent: "About and download" }))); fillFolder(files, folder.split("/").reduce((at, part) => at.folders.get(part), root), `${folder}/`); };
+        box.addEventListener("toggle", () => { if (box.open) fill(); });
+        if (box.open) fill();
+        inner.append(make("li", {}, box));
+      }
+      list.append(make("li", {}, make("details", { open: true, className: "category" }, make("summary", {}, make("span", { textContent: label }), make("small", { textContent: projects.length })), inner)));
+    }
+  }
   treeBox.append(list);
   current();
 }

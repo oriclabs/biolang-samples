@@ -81,6 +81,11 @@ button:hover, .button:hover { border-color: var(--bl-accent); color: var(--bl-ac
 .samples { list-style: none; margin: 0; padding: 0; background: var(--bl-panel); border: 1px solid var(--bl-border); border-radius: var(--bl-radius-panel); }
 .samples li + li { border-top: 1px solid var(--bl-border); } .samples a { display: block; padding: 0.55rem 0.9rem; text-decoration: none; } .samples a:hover b { text-decoration: underline; } .samples span { display: block; color: var(--bl-dim); font-size: 0.93rem; }
 
+/* A download for each language. */
+.projects { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.6rem; }
+.projects li { display: flex; flex-direction: column; background: var(--bl-panel); border: 1px solid var(--bl-border); border-radius: var(--bl-radius-panel); } .projects li:hover { border-color: var(--bl-accent); }
+.projects a { padding: 0.55rem 0.9rem; text-decoration: none; } .projects a:hover { text-decoration: underline; } .projects b, .projects span:not(.sr) { display: block; } .projects span:not(.sr) { color: var(--bl-dim); font-size: 0.9rem; } .projects .get { border-top: 1px solid var(--bl-border); font-size: 0.9rem; padding-block: 0.4rem; }
+
 /* The syntax colours of biolang.dev. */
 .hljs-keyword, .hljs-doctag, .hljs-selector-tag, .hljs-template-tag { color: var(--bl-accent); }
 .hljs-string, .hljs-regexp, .hljs-addition { color: var(--bl-green); }
