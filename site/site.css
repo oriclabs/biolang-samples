@@ -55,7 +55,8 @@ button:hover, .button:hover { border-color: var(--bl-accent); color: var(--bl-ac
 .cut, .pad { margin: 0; padding: 0.7rem 1rem; } .picture { margin: 0; padding: 1rem; } .picture img { max-width: 100%; height: auto; background: #fff; border: 1px solid var(--bl-border); }
 
 .below { flex: 0 1 34%; min-height: 9rem; border-top: 1px solid var(--bl-border-strong); background: var(--bl-panel); display: flex; flex-direction: column; }
-.below > [role="tablist"] { flex: none; padding-left: 0.4rem; border-bottom: 1px solid var(--bl-border); } .tabbed h2 { display: none; } .below h2 { margin: 0.6rem 1rem 0; font-size: 1rem; }
+.below-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1rem 0 0.4rem; border-bottom: 1px solid var(--bl-border); } .below-bar span { flex: none; }
+.below.folded { flex: none; min-height: 0; } .folded .panel { display: none; } .below.tall { flex: 1 1 75%; } .panes:has(+ .tall) { flex: 0 1 25%; min-height: 6rem; } .tabbed h2 { display: none; } .below h2 { margin: 0.6rem 1rem 0; font-size: 1rem; }
 .panel { min-height: 0; overflow: auto; } .panel .code { overflow: visible; } .note { margin: 0; padding: 0.5rem 1rem 0; color: var(--bl-dim); font-size: 0.92rem; }
 .notes { margin: 0; padding: 0.7rem 1rem 1rem 2.2rem; max-width: 52rem; } .notes li { margin: 0.3rem 0; }
 .plots { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; } .plots figure { margin: 0; } .plots img { display: block; height: 11rem; width: auto; background: #fff; border: 1px solid var(--bl-border); } .plots figcaption { font-size: 0.85rem; color: var(--bl-dim); }
@@ -87,6 +88,7 @@ button:hover, .button:hover { border-color: var(--bl-accent); color: var(--bl-ac
   .frame { display: block; } #view { overflow: visible; }
   #side { display: none; position: fixed; inset: 3.2rem 0 0; z-index: 4; border: 0; } .browsing #side { display: flex; } .browsing { overflow: hidden; }
   #tree a, #tree summary { padding-block: 0.45rem; }
+  #taller { display: none; }
   .chooser { flex-direction: column; align-items: stretch; gap: 0; padding: 0; } .chooser label { padding: 0.4rem 1rem; }
   .panes.two { grid-template-columns: minmax(0, 1fr); } .second { border-left: 0; border-top: 1px solid var(--bl-border-strong); }
   .actions { margin-left: 0; } .bar .actions, .file-bar .actions { width: 100%; }

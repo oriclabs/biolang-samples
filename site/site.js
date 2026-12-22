@@ -69,9 +69,32 @@ function samplePage() {
 
   const below = view.querySelector('.below [role="tablist"]');
   if (below?.children.length) {
-    below.hidden = false;
-    view.querySelector(".below").classList.add("tabbed");
-    tabs(below, (button) => { for (const p of view.querySelectorAll(".panel")) p.hidden = p.id !== button.getAttribute("aria-controls"); })(below.firstElementChild);
+    const box = view.querySelector(".below"), fold = view.querySelector("#fold"), taller = view.querySelector("#taller");
+    below.parentElement.hidden = false;
+    box.classList.add("tabbed");
+    // "hidden", "tall" or "": kept from sample to sample.
+    const size = (how, keep = true) => {
+      box.classList.toggle("folded", how === "hidden");
+      box.classList.toggle("tall", how === "tall");
+      fold.textContent = how === "hidden" ? "Show" : "Hide";
+      fold.setAttribute("aria-expanded", String(how !== "hidden"));
+      taller.hidden = how === "hidden";
+      taller.textContent = how === "tall" ? "Shrink" : "Expand";
+      taller.setAttribute("aria-pressed", String(how === "tall"));
+      if (keep) try { localStorage.setItem("samples-panel", how); } catch { /* nothing is kept */ }
+    };
+    let opened = false;
+    tabs(below, (button) => {
+      for (const p of view.querySelectorAll(".panel")) p.hidden = p.id !== button.getAttribute("aria-controls");
+      // Picking a tab of the folded panel opens it.
+      if (opened && box.classList.contains("folded")) size("");
+      opened = true;
+    })(below.firstElementChild);
+    fold.addEventListener("click", () => size(box.classList.contains("folded") ? "" : "hidden"));
+    taller.addEventListener("click", () => size(box.classList.contains("tall") ? "" : "tall"));
+    let kept = "";
+    try { kept = localStorage.getItem("samples-panel") ?? ""; } catch { /* nothing was kept */ }
+    size(kept, false);
   }
 }
 
