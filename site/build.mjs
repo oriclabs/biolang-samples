@@ -43,7 +43,13 @@ export const GROUPS = [
 ];
 const SHOWN_FOLDERS = [...new Set(GROUPS.flatMap(([, list]) => list.map(([folder]) => folder.split("/")[0])))];
 export const shown = (path) => SHOWN_FOLDERS.some((folder) => path.startsWith(`${folder}/`));
-const PROJECTS = GROUPS.filter(([label]) => label !== "Data").flatMap(([, list]) => list.map(([folder]) => folder));
+// The folders with a download of their own. The phone apps have none: they are
+// made ready by mobile/tools from the whole repository, beside a BioLang one.
+export const PROJECTS = GROUPS.flatMap(([, list]) => list.map(([folder]) => folder)).filter((folder) => !/^(data|expected|mobile)\b/.test(folder));
+// What goes with each: its READMEs run tools/run_samples.py, which reads catalogue/.
+const WITH_IT = /^(data|expected|catalogue|tools)\/|^(LICENSE|README\.md|run-all\.(sh|ps1)|apps\/README\.md)$/;
+/** The files of a project's download, or of the whole repository's. */
+export const inDownload = (folder) => (path) => !folder || path.startsWith(`${folder}/`) || (WITH_IT.test(path) && (path !== "apps/README.md" || folder.startsWith("apps/")));
 const COLOURS = { bl: "biolang", mjs: "javascript", cjs: "javascript", js: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript", py: "python", r: "r", cs: "csharp", go: "go", mod: "go", dart: "dart", c: "c", h: "c", cpp: "cpp", cc: "cpp", m: "objectivec", mm: "objectivec", java: "java", kt: "kotlin", kts: "kotlin", swift: "swift", gradle: "gradle", json: "json", yaml: "yaml", yml: "yaml", md: "markdown", sh: "bash", ps1: "powershell", bat: "dos", cmake: "cmake", rb: "ruby", podfile: "ruby", gemfile: "ruby", properties: "properties", toml: "ini", xcconfig: "ini", pro: "ini", gitignore: "ini", gitattributes: "ini", css: "css", xml: "xml", html: "xml", svg: "xml", xaml: "xml", csproj: "xml", config: "xml", plist: "xml", storyboard: "xml", appxmanifest: "xml", manifest: "xml", xcscheme: "xml", xcworkspacedata: "xml", xcsettings: "xml", entitlements: "xml", xcprivacy: "xml", pbxproj: "javascript", "cmakelists.txt": "cmake", makefile: "makefile", gradlew: "bash" };
 const IMAGES = /\.(png|jpe?g|gif|webp|ico|svg)$/i;
 const SHOWN = 400_000; // characters of a file on its page; the whole is a link away
@@ -205,8 +211,7 @@ export function build() {
     const project = PROJECTS.includes(folder);
     if (project || !folder) {
       const name = folder ? folder.split("/").pop() : "biolang-samples";
-      // A language's samples read data/ and are checked against expected/.
-      const wanted = (p) => !folder || p.startsWith(`${folder}/`) || (!folder.startsWith("mobile/") && /^(data|expected)\//.test(p)) || p === "LICENSE";
+      const wanted = inDownload(folder);
       out.set(`downloads/${name}.zip`, zip([...all.values()].filter((f) => wanted(f.path)).map((f) => ({ name: `biolang-samples/${f.path}`, bytes: f.bytes }))));
     }
     const name = folder ? folder.split("/").pop() : "biolang-samples";
@@ -214,7 +219,7 @@ export function build() {
     if (!folder) continue; // its page is below, once every download is made
     page(fileUrl(folder), {
       title: `${folder || "All projects"} - BioLang Samples`, description: `The files of ${folder || "the BioLang samples repository"}.`, view: "files", kind: "folder",
-      body: `<div class="bar">${crumbs(folder)}<span class="actions">${project ? `<a class="button" href="/downloads/${name}.zip" download>Download this project (${size(archive.length)})</a>` : ""}<a class="button" href="${GITHUB}/tree/main/${web(folder)}">GitHub</a></span></div>
+      body: `<div class="bar">${crumbs(folder)}<span class="actions">${project ? `<a class="button" href="/downloads/${name}.zip" download>Download this project (${size(archive.length)})</a>` : folder.startsWith("mobile/") ? `<a class="button" href="/downloads/biolang-samples.zip" download title="The app is made ready from the whole repository: see mobile/README.md">Download the whole repository</a>` : ""}<a class="button" href="${GITHUB}/tree/main/${web(folder)}">GitHub</a></span></div>
 <ul class="listing">${entries.map((p) => `<li><a href="${fileUrl(p)}" class="${folders.has(p) ? "folder" : "file"}">${html(p.split("/").pop())}</a>${folders.has(p) ? "" : `<span>${size(files.get(p).bytes.length)}</span>`}</li>`).join("")}</ul>${readme ? markdown(files, readme.path, readme.bytes.toString("utf8")) : ""}`,
     });
   }
@@ -224,7 +229,8 @@ export function build() {
   const weight = (id) => size(out.get(project(id).slice(1)).length);
   const cards = (list) => `<ul class="projects">${list.map(([folder, label]) => PROJECTS.includes(folder)
     ? `<li><a href="${fileUrl(folder)}"><b>${html(label)}</b><span>Files and how to run</span></a><a class="get" href="${project(folder)}" download>Download<span class="sr"> the ${html(label)} project</span> (${weight(folder)})</a></li>`
-    : `<li><a href="${fileUrl(folder)}"><b>${html(label)}</b><span>Used by every language</span></a></li>`).join("")}</ul>`;
+    : `<li><a href="${fileUrl(folder)}"><b>${html(label)}</b><span>${folder.startsWith("mobile/") ? "Files and how to build" : "Used by every language"}</span></a></li>`).join("")}</ul>`;
+  const phones = `<p>The phone apps are built from the <a href="/downloads/biolang-samples.zip" download>whole repository (${weight("biolang-samples")})</a>, beside a copy of BioLang's own: <a href="${fileUrl("mobile")}">what you need first</a>.</p>`;
   const whole = (path) => { const id = path.split("/")[0]; return `<a class="button" href="${project(id)}" download title="Every ${html(GROUPS[0][1].find((l) => l[0] === id)[1])} sample, with its data (${weight(id)})">Download project</a>`; };
 
   for (const s of samples) {
@@ -254,13 +260,13 @@ export function build() {
 <p>Each sample does one task in BioLang, in every BioLang SDK, and in Biopython and Bioconductor. All of them print the same result, which is checked. Choose a sample to read it in your language, or two side by side.</p>
 <h2 id="download">Download a project</h2><p>Every sample in one language, with its data and expected results.</p>${cards(GROUPS[0][1])}
 ${areas.map((area) => `<h2>${html(AREAS[area] ?? area)}</h2><ul class="samples">${samples.filter((s) => s.area === area).map((s) => `<li><a href="${sampleUrl(s)}"><b>${html(s.short)}</b>${s.about ? `<span>${html(s.about)}</span>` : ""}</a></li>`).join("")}</ul>`).join("\n")}
-<h2>Phone and web apps</h2>${cards(GROUPS[2][1])}</div>`,
+<h2>Phone and web apps</h2>${phones}${cards(GROUPS[2][1])}</div>`,
   });
 
   page("/files/", {
     title: "Projects - BioLang Samples", description: "The BioLang samples as one project for each language, to read or download.", view: "files", kind: "home",
     body: `<div class="home"><h1>Projects</h1><p>The samples as one project for each language. A download has the project with its data and expected results.</p>
-${GROUPS.map(([label, list]) => `<h2>${html(label)}</h2>${cards(list)}`).join("\n")}
+${GROUPS.map(([label, list]) => `<h2>${html(label)}</h2>${label.startsWith("Phone") ? phones : ""}${cards(list)}`).join("\n")}
 <p>Everything is <a href="${GITHUB}">on GitHub</a>, with the tests and tools too, or in <a href="/downloads/biolang-samples.zip" download>one download (${weight("biolang-samples")})</a>.</p></div>`,
   });
 
