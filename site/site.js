@@ -48,7 +48,7 @@ function samplePage() {
   const panes = [...view.querySelectorAll(".pane")], beside = view.querySelector("#beside");
   const has = (id) => panes.some((p) => p.dataset.language === id);
   const asked = new URLSearchParams(location.search);
-  let first = [asked.get("lang"), remembered("language"), "biolang"].find((id) => id && has(id)) ?? panes[0].dataset.language;
+  let first = [asked.get("lang"), remembered("language"), "javascript", "biolang"].find((id) => id && has(id)) ?? panes[0].dataset.language;
   let second = [asked.get("beside"), asked.has("lang") ? null : remembered("beside")].find((id) => id && has(id)) ?? "";
   const draw = () => {
     for (const p of panes) {

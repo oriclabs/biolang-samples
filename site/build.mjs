@@ -22,8 +22,8 @@ await import("./biolang-highlight.js");
 globalThis.registerBioLang(hljs);
 
 const LANGUAGES = [
-  ["biolang", "BioLang", (a, n) => `bl/${a}/${n}.bl`],
   ["javascript", "JavaScript", (a, n) => `javascript/${a}/${n}.mjs`],
+  ["biolang", "BioLang", (a, n) => `bl/${a}/${n}.bl`],
   ["python", "Python", (a, n) => `python/${a}/${n}.py`],
   ["r", "R", (a, n) => `r/${a}/${n}.R`],
   ["dotnet", "C#", (a, n) => `dotnet/${pascal(a)}/${pascal(n)}.cs`],
