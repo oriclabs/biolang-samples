@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [javascript, bl, python, biopython, go, c, dart, dotnet]
+        project: [javascript, bl, python, biopython, go, c, dart, dotnet, bio-tools]
     env:
       GH_TOKEN: ${{ github.token }}
       BIOLANG_NO_UPDATE_CHECK: "1"
@@ -48,6 +48,17 @@ jobs:
           version=$(node -p 'require("./javascript/package.json").dependencies.biolang')
           get() { gh release download "v$version" -R oriclabs/biolang -p "$1" -D "$RUNNER_TEMP/engine" && mkdir -p "$RUNNER_TEMP/engine/files" && tar -xzf "$RUNNER_TEMP/engine/$1" -C "$RUNNER_TEMP/engine/files"; }
           cd "$RUNNER_TEMP/project/biolang-samples"
+          if [ "${{ matrix.project }}" = bio-tools ]; then
+            # Three scripts of their own, not in the catalogue.
+            version=$(grep -oE 'Install `bl` [0-9.]+[0-9]' bio-tools/README.md | grep -oE '[0-9.]+$')
+            get biolang-linux-x86_64.tar.gz
+            BL=$(find "$RUNNER_TEMP/engine/files" -name bl -type f | head -1)
+            cd bio-tools
+            for script in composition statistics plot; do "$BL" run "$script.bl"; done | tee "$RUNNER_TEMP/printed.txt"
+            diff expected.txt "$RUNNER_TEMP/printed.txt"
+            grep -q "<svg" histogram.svg
+            exit 0
+          fi
           case ${{ matrix.project }} in
             javascript) (cd javascript && npm install --no-audit --no-fund) ;;
             python) pip install -r python/requirements.txt ;;
