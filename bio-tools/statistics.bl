@@ -1,0 +1,8 @@
+# Do two groups of measurements differ? Welch's t-test.
+let control = [5.1, 4.9, 5.6, 5.3, 5.0]
+let treated = [6.2, 6.8, 6.5, 5.9, 6.4]
+let result = ttest(control, treated)
+
+println(f"mean of control: {mean(control):.2f}")
+println(f"mean of treated: {mean(treated):.2f}")
+println(f"t = {result.statistic:.3f}, df = {result.df:.2f}, p = {result.p_value:.5f}")

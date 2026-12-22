@@ -39,6 +39,7 @@ const AREAS = { core: "Core", formats: "File formats", sequences: "Sequences", s
 export const GROUPS = [
   ["Languages", [["javascript", "JavaScript"], ["bl", "BioLang"], ["python", "Python"], ["r", "R"], ["dotnet", "C#"], ["go", "Go"], ["dart", "Dart"], ["c", "C"], ["biopython", "Biopython"], ["bioconductor", "Bioconductor"]]],
   ["Data", [["data", "Data files"], ["expected", "Expected results"]]],
+  ["Small examples", [["bio-tools", "bio.tools examples"]]],
   ["Phone and web apps", [["mobile/flutter", "Flutter"], ["mobile/maui", ".NET MAUI"], ["mobile/react-native", "React Native"], ["apps/shiny", "Shiny"], ["apps/streamlit", "Streamlit"]]],
 ];
 const SHOWN_FOLDERS = [...new Set(GROUPS.flatMap(([, list]) => list.map(([folder]) => folder.split("/")[0])))];
@@ -48,8 +49,10 @@ export const shown = (path) => SHOWN_FOLDERS.some((folder) => path.startsWith(`$
 export const PROJECTS = GROUPS.flatMap(([, list]) => list.map(([folder]) => folder)).filter((folder) => !/^(data|expected|mobile)\b/.test(folder));
 // What goes with each: its READMEs run tools/run_samples.py, which reads catalogue/.
 const WITH_IT = /^(data|expected|catalogue|tools)\/|^(LICENSE|README\.md|run-all\.(sh|ps1)|apps\/README\.md)$/;
+// The small examples stand alone: their files are all they need.
+export const ALONE = ["bio-tools"];
 /** The files of a project's download, or of the whole repository's. */
-export const inDownload = (folder) => (path) => !folder || path.startsWith(`${folder}/`) || (WITH_IT.test(path) && (path !== "apps/README.md" || folder.startsWith("apps/")));
+export const inDownload = (folder) => (path) => ALONE.includes(folder) ? path === "LICENSE" || path.startsWith(`${folder}/`) : !folder || path.startsWith(`${folder}/`) || (WITH_IT.test(path) && (path !== "apps/README.md" || folder.startsWith("apps/")));
 const COLOURS = { bl: "biolang", mjs: "javascript", cjs: "javascript", js: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript", py: "python", r: "r", cs: "csharp", go: "go", mod: "go", dart: "dart", c: "c", h: "c", cpp: "cpp", cc: "cpp", m: "objectivec", mm: "objectivec", java: "java", kt: "kotlin", kts: "kotlin", swift: "swift", gradle: "gradle", json: "json", yaml: "yaml", yml: "yaml", md: "markdown", sh: "bash", ps1: "powershell", bat: "dos", cmake: "cmake", rb: "ruby", podfile: "ruby", gemfile: "ruby", properties: "properties", toml: "ini", xcconfig: "ini", pro: "ini", gitignore: "ini", gitattributes: "ini", css: "css", xml: "xml", html: "xml", svg: "xml", xaml: "xml", csproj: "xml", config: "xml", plist: "xml", storyboard: "xml", appxmanifest: "xml", manifest: "xml", xcscheme: "xml", xcworkspacedata: "xml", xcsettings: "xml", entitlements: "xml", xcprivacy: "xml", pbxproj: "javascript", "cmakelists.txt": "cmake", makefile: "makefile", gradlew: "bash" };
 const IMAGES = /\.(png|jpe?g|gif|webp|ico|svg)$/i;
 const SHOWN = 400_000; // characters of a file on its page; the whole is a link away
@@ -260,7 +263,8 @@ export function build() {
 <p>Each sample does one task in BioLang, in every BioLang SDK, and in Biopython and Bioconductor. All of them print the same result, which is checked. Choose a sample to read it in your language, or two side by side.</p>
 <h2 id="download">Download a project</h2><p>Every sample in one language, with its data and expected results.</p>${cards(GROUPS[0][1])}
 ${areas.map((area) => `<h2>${html(AREAS[area] ?? area)}</h2><ul class="samples">${samples.filter((s) => s.area === area).map((s) => `<li><a href="${sampleUrl(s)}"><b>${html(s.short)}</b>${s.about ? `<span>${html(s.about)}</span>` : ""}</a></li>`).join("")}</ul>`).join("\n")}
-<h2>Phone and web apps</h2>${phones}${cards(GROUPS[2][1])}</div>`,
+<h2>Phone and web apps</h2>${phones}${cards(GROUPS.find(([label]) => label.startsWith("Phone"))[1])}
+<h2>Small examples</h2><p>The three scripts of <a href="https://bio.tools/biolang">BioLang's entry on bio.tools</a>: a table, a test and a plot.</p>${cards(GROUPS.find(([label]) => label.startsWith("Small"))[1])}</div>`,
   });
 
   page("/files/", {

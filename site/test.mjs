@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { posix } from "node:path";
 import { test } from "node:test";
-import { build, fileUrl, inDownload, PROJECTS, repository, samplesOf, shown } from "./build.mjs";
+import { ALONE, build, fileUrl, inDownload, PROJECTS, repository, samplesOf, shown } from "./build.mjs";
 import { unpack } from "./unpack.mjs";
 
 const all = repository();
@@ -72,7 +72,14 @@ function missing(folder) {
 }
 test("a download has everything its project asks for", () => {
   for (const folder of PROJECTS) assert.deepEqual(missing(folder), [], folder);
-  for (const folder of PROJECTS) for (const need of ["data/", "expected/", "catalogue/", "tools/run_samples.py", "LICENSE", `${folder}/README.md`]) assert.ok([...all.keys()].filter(inDownload(folder)).some((p) => p.startsWith(need)), `${folder}: ${need}`);
+  for (const folder of PROJECTS.filter((f) => !ALONE.includes(f))) for (const need of ["data/", "expected/", "catalogue/", "tools/run_samples.py", "LICENSE", `${folder}/README.md`]) assert.ok([...all.keys()].filter(inDownload(folder)).some((p) => p.startsWith(need)), `${folder}: ${need}`);
+});
+test("a small example stands alone, and its download is only its own files", () => {
+  for (const folder of ALONE) {
+    const names = [...unpack(out.get(`downloads/${folder}.zip`)).keys()].map((n) => n.replace("biolang-samples/", ""));
+    assert.ok(names.includes(`${folder}/README.md`) && names.includes("LICENSE"), folder);
+    assert.deepEqual(names.filter((n) => n !== "LICENSE" && !n.startsWith(`${folder}/`)), []);
+  }
 });
 test("the phone apps, which need more than their folder, have no download of their own", () => {
   for (const folder of ["mobile/flutter", "mobile/maui", "mobile/react-native"]) {
@@ -89,7 +96,7 @@ test("each language's project can be downloaded from the front page and from its
     assert.ok(home.includes(`href="/downloads/${id}.zip"`), id);
     assert.ok(files.has(`${id}/README.md`), `${id} says how to run it`);
   }
-  assert.deepEqual([...new Set([...files.keys()].map((p) => p.split("/")[0]))].sort(), ["apps", "bioconductor", "biopython", "bl", "c", "dart", "data", "dotnet", "expected", "go", "javascript", "mobile", "python", "r"]);
+  assert.deepEqual([...new Set([...files.keys()].map((p) => p.split("/")[0]))].sort(), ["apps", "bio-tools", "bioconductor", "biopython", "bl", "c", "dart", "data", "dotnet", "expected", "go", "javascript", "mobile", "python", "r"]);
   const pane = String(out.get("samples/formats/fastq/index.html")).split('id="pane-javascript"')[1].split("</section>")[0];
   assert.ok(pane.includes('href="/downloads/javascript.zip"'));
 });
