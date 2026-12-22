@@ -1,0 +1,8 @@
+{
+  "name": "biolang-bio-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "biolang": "1.9.2"
+  }
+}

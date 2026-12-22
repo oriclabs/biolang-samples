@@ -498,7 +498,7 @@ folder. The cross-language view is the table above.
 | `tools/update_readme.py` | regenerates the tables in this file |
 | `mobile/` | the Flutter, .NET MAUI and React Native apps, see [mobile/README.md](mobile/README.md) |
 | `apps/` | the Shiny and Streamlit web apps, see [apps/README.md](apps/README.md) |
-| `bio-tools/` | the six scripts of BioLang's entry on [bio.tools](https://bio.tools/biolang), see [bio-tools/README.md](bio-tools/README.md) |
+| `bio-tools/` | the six scripts of BioLang's entry on [bio.tools](https://bio.tools/biolang), in BioLang, Python, R and JavaScript, see [bio-tools/README.md](bio-tools/README.md) |
 | `stress/` | the stress tests for the SDKs (not samples), see [stress/README.md](stress/README.md) |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes how to add a sample: the output

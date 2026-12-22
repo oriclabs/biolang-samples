@@ -264,7 +264,7 @@ export function build() {
 <h2 id="download">Download a project</h2><p>Every sample in one language, with its data and expected results.</p>${cards(GROUPS[0][1])}
 ${areas.map((area) => `<h2>${html(AREAS[area] ?? area)}</h2><ul class="samples">${samples.filter((s) => s.area === area).map((s) => `<li><a href="${sampleUrl(s)}"><b>${html(s.short)}</b>${s.about ? `<span>${html(s.about)}</span>` : ""}</a></li>`).join("")}</ul>`).join("\n")}
 <h2>Phone and web apps</h2>${phones}${cards(GROUPS.find(([label]) => label.startsWith("Phone"))[1])}
-<h2>Small examples</h2><p>The six scripts of <a href="https://bio.tools/biolang">BioLang's entry on bio.tools</a>, with their data, in one small download.</p>${cards(GROUPS.find(([label]) => label.startsWith("Small"))[1])}</div>`,
+<h2>Small examples</h2><p>The six scripts of <a href="https://bio.tools/biolang">BioLang's entry on bio.tools</a>, in BioLang, Python, R and JavaScript, with their data in one small download.</p>${cards(GROUPS.find(([label]) => label.startsWith("Small"))[1])}</div>`,
   });
 
   page("/files/", {

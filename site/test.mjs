@@ -62,7 +62,7 @@ function missing(folder) {
   for (const path of has.filter((p) => p.startsWith(`${folder}/`))) {
     const text = all.get(path).binary ? "" : all.get(path).bytes.toString("utf8");
     if (path.endsWith("README.md")) for (const [, code] of text.matchAll(/^```\w*\n([^]*?)^```/gm)) {
-      for (const word of code.split(/[\s"'=;()]+/)) { const at = word.replace(/^\.\//, "").replace(/\/$/, ""); if (/\/|\.(sh|ps1|py)$/.test(word) && inRepo(at) && !inside(at)) gone.add(at); }
+      for (const word of code.split(/[\s"'=;()]+/)) { const at = word.replace(/^\.\//, "").replace(/\/$/, ""); if (/\/|\.(sh|ps1|py)$/.test(word) && !inside(`${folder}/${at}`) && inRepo(at) && !inside(at)) gone.add(at); }
     }
     if (/(\.(csproj|yaml|yml|toml|props|targets)|\/(package|tsconfig|metro\.config|react-native\.config)\.(json|js)|NuGet\.config|go\.mod|CMakeLists\.txt)$/i.test(path)) {
       for (const [ref] of text.matchAll(/(?:\.\.\/)+[\w@.-]+(?:\/[\w@.-]+)*/g)) { const at = posix.normalize(posix.join(posix.dirname(path), ref)); if (!inside(at)) gone.add(at); }
@@ -84,7 +84,10 @@ test("a small example stands alone, and its download is only its own files", () 
 test("the bio.tools scripts that are samples too are the same script and data", () => {
   const text = (path) => all.get(path).bytes.toString("utf8").replace(/\r\n/g, "\n");
   for (const [own, sample] of [["alignment", "sequences/alignment"], ["diff_expr", "workflows/diff_expr"], ["variants", "formats/vcf"]]) {
-    assert.equal(text(`bio-tools/${own}.bl`), text(`bl/${sample}.bl`).replaceAll('"data/', '"'), own);
+    for (const [copy, from] of [[`${own}.bl`, `bl/${sample}.bl`], [`python/${own}.py`, `python/${sample}.py`], [`r/${own}.R`, `r/${sample}.R`], [`javascript/${own}.mjs`, `javascript/${sample}.mjs`]]) {
+      const here = text(from).replaceAll('"data/', '"').replace('import { root } from "../lib/root.mjs";\n', "").replace("../lib/format.mjs", "./format.mjs").replaceAll("root()", "process.cwd()");
+      assert.equal(text(`bio-tools/${copy}`), here, copy);
+    }
     assert.ok(text("bio-tools/expected.txt").includes(text(`expected/${sample}.txt`)), own);
   }
   for (const data of ["de_counts.tsv", "sample_calls.vcf"]) assert.equal(text(`bio-tools/${data}`), text(`data/${data}`), data);
