@@ -1,5 +1,11 @@
 {
   "title": "A real RNA-seq study, airway (Himes et al. 2014): 63,677 genes, the response to a steroid by a linear model and by a count model",
+  "about": {
+    "what": "Finds the genes that respond to a steroid in real airway cells, by two different methods.",
+    "when": "You want a full RNA-seq analysis on published data to compare your own with.",
+    "look": "The top genes of both methods. When two methods agree, the result does not hang on one of them.",
+    "learn": "https://learn.biolang.dev/tutorials/rnaseq-de/"
+  },
   "builtins": [
     "read_tsv",
     "model_matrix",

@@ -1,5 +1,11 @@
 {
   "title": "Joins, pivot wider and longer, missing values, distinct and counts",
+  "about": {
+    "what": "Combines two tables, turns rows into columns and back, and deals with missing values.",
+    "when": "Your measurements are in one file and the descriptions of the genes in another.",
+    "look": "NA marks a missing value. An inner join drops genes that are in only one table; a left join keeps those of the first.",
+    "learn": "https://learn.biolang.dev/tutorials/tables/"
+  },
   "builtins": [
     "anti_join",
     "arrange",

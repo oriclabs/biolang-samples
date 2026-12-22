@@ -1,5 +1,11 @@
 {
   "title": "Streaming, the eleventh tutorial: go through a FASTQ file in batches, stop early and filter from file to file",
+  "about": {
+    "what": "Goes through a large file of sequencing reads in batches, stops early once it has the answer, and saves the good reads to a new file.",
+    "when": "You want to check or filter a sequencing run without needing a large computer.",
+    "look": "The mean quality stays the same from batch to batch, but the GC content rises, which would be a warning in real data.",
+    "learn": "https://learn.biolang.dev/tutorials/streaming/"
+  },
   "builtins": [
     "fastq",
     "stream_take",

@@ -1,5 +1,11 @@
 {
   "title": "Table verbs: filter, mutate, group_by + summarize, arrange, sort_by, select",
+  "about": {
+    "what": "The six everyday table operations on five rows, small enough to check by eye.",
+    "when": "You know spreadsheets, pandas or dplyr, and want the same steps in BioLang.",
+    "look": "Compare the rows before and after each operation.",
+    "learn": "https://learn.biolang.dev/tutorials/tables/"
+  },
   "builtins": [
     "arrange",
     "col",

@@ -1,5 +1,11 @@
 {
   "title": "Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance",
+  "about": {
+    "what": "Lines up two sequences to show where they match, over their whole length or only at the best part.",
+    "when": "You want to know how similar two DNA or protein sequences are, and where they differ.",
+    "look": "The dashes, which are gaps. Changing the cost of a gap changes the alignment, so compare the first two results.",
+    "learn": "https://learn.biolang.dev/tutorials/multispecies/"
+  },
   "builtins": [
     "println",
     "align",

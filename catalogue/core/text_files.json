@@ -1,5 +1,10 @@
 {
   "title": "Text and files: lines, wc, grep, cut, uniq_count, paste, paths, write, append and read back",
+  "about": {
+    "what": "Searches, cuts, counts and joins the lines of a small text file, then writes a new one.",
+    "when": "You have a log or a tab-separated file and want a quick answer from it.",
+    "look": "Each step does the work of a familiar command-line tool, such as grep, cut or paste."
+  },
   "builtins": [
     "read_text",
     "join",

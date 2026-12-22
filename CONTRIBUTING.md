@@ -41,6 +41,12 @@ which git ignores.
 ```json
 {
   "title": "GC content, complements, transcription and translation",
+  "about": {
+    "what": "The first things to do with a DNA sequence.",
+    "when": "You are new here, or need one of these steps in your own program.",
+    "look": "GC content is the share of G and C.",
+    "learn": "https://learn.biolang.dev/tutorials/hello-genomics/"
+  },
   "builtins": ["gc_content", "reverse_complement", "transcribe", "translate"],
   "inputs": ["data/sequences.fa"],
   "notes": ["Biostrings translate() keeps going past a stop codon; the sample cuts at the first '*'."],
@@ -49,6 +55,11 @@ which git ignores.
   "failing": {"bl": "describe the wrong answer, if BioLang disagrees with both references and is wrong (applies to every SDK too)"}
 }
 ```
+
+`about` is for someone who opens the sample for the first time, and is shown
+above its code: what it does, when to use it, what to look at in the output,
+each in a sentence or two of plain words, and a Learn tutorial if one fits.
+`notes` are for checking: how the versions differ.
 
 `partial` names an implementation that can do only part of a sample: `{"javascript": {"reason": "...", "omit": ["read back:"]}}`
 leaves the expected lines starting with those prefixes out of its comparison, and run-all reports "match (partly n/a)".

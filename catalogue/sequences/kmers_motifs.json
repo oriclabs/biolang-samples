@@ -1,5 +1,10 @@
 {
   "title": "K-mer counts, motif positions, restriction sites and open reading frames",
+  "about": {
+    "what": "Counts short words in a DNA sequence, and finds patterns, the places enzymes cut, and possible genes.",
+    "when": "You are looking for a signal in a sequence, such as a binding site or a cutting site.",
+    "look": "Positions count from 0. A pattern can also be on the other strand, which some steps look at too."
+  },
   "builtins": [
     "println",
     "str",

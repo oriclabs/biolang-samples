@@ -1,5 +1,11 @@
 {
   "title": "Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene",
+  "about": {
+    "what": "Finds the gene each variant falls in, and says what kind of change it is.",
+    "when": "You have a list of variants and a list of genes.",
+    "look": "The variants at the very edge of a gene, such as positions 1000 and 1001: only the second is inside.",
+    "learn": "https://learn.biolang.dev/tutorials/variant-analysis/"
+  },
   "builtins": [
     "read_bed",
     "interval_tree",

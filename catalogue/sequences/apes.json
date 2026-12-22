@@ -1,5 +1,11 @@
 {
   "title": "Comparing species, the tenth tutorial: which ape is our closest relative, in seven steps",
+  "about": {
+    "what": "Compares one gene in six species to find our closest relative, and draws their family tree.",
+    "when": "You have the same gene from several species and want to know how they are related.",
+    "look": "The number of differences from human: the fewer, the closer. The tree puts human and chimpanzee side by side.",
+    "learn": "https://learn.biolang.dev/tutorials/multispecies/"
+  },
   "builtins": [
     "read_fasta",
     "hamming_distance",

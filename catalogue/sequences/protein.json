@@ -1,5 +1,11 @@
 {
   "title": "Protein length, composition, integer peptide mass and mass spectra",
+  "about": {
+    "what": "Counts the amino acids of a protein and works out the masses of its pieces.",
+    "when": "You are learning how mass spectrometry reads a peptide from its weight.",
+    "look": "The masses are whole numbers, as used in teaching problems. They are not exact weights for the lab.",
+    "learn": "https://learn.biolang.dev/tutorials/protein-analysis/"
+  },
   "builtins": [
     "println",
     "str",

@@ -1,5 +1,11 @@
 {
   "title": "VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv",
+  "about": {
+    "what": "Counts the kinds of variants in a VCF file, filters them, and checks a quality ratio.",
+    "when": "You want a quick health check of a set of variant calls.",
+    "look": "The ti/tv ratio. For a whole human genome it is about 2; a much lower one suggests false calls.",
+    "learn": "https://learn.biolang.dev/tutorials/variant-analysis/"
+  },
   "builtins": [
     "read_vcf",
     "println",

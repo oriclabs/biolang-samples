@@ -1,5 +1,11 @@
 {
   "title": "RNA-seq, the sixth tutorial: which of 63,677 genes answer to a steroid, in nine steps",
+  "about": {
+    "what": "Goes from raw gene counts to the genes a steroid switches on or off, in nine steps.",
+    "when": "You have an RNA-seq count table and want to learn the analysis from the start.",
+    "look": "The size factors, which even out samples that were sequenced more deeply than others.",
+    "learn": "https://learn.biolang.dev/tutorials/rnaseq-de/"
+  },
   "builtins": [
     "read_tsv",
     "filter_low_counts",

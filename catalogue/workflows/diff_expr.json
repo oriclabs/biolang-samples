@@ -1,5 +1,11 @@
 {
   "title": "Differential expression gene by gene: CPM, Welch t-test, log2 fold change, Benjamini-Hochberg",
+  "about": {
+    "what": "Tests twelve genes, one by one, for a difference between control and treated samples.",
+    "when": "You are learning what differential expression means, before using a full RNA-seq method.",
+    "look": "log2fc is the size of the change: 1 means doubled, -1 halved. Use padj, not pvalue, to decide which genes count.",
+    "learn": "https://learn.biolang.dev/tutorials/rnaseq-de/"
+  },
   "builtins": [
     "read_tsv",
     "columns",

@@ -1,5 +1,11 @@
 {
   "title": "Working with tables, the third tutorial: choose, filter, sort, group, join, reshape and save a gene table in nine steps",
+  "about": {
+    "what": "Chooses, filters, sorts, groups, joins and saves a small table of genes, in nine steps.",
+    "when": "Your data is in a spreadsheet or a CSV file.",
+    "look": "The table after each step: every step takes a table and gives a new one, and the first stays as it was.",
+    "learn": "https://learn.biolang.dev/tutorials/tables/"
+  },
   "builtins": [
     "read_csv",
     "nrow",

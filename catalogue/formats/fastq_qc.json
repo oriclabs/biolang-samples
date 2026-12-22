@@ -1,5 +1,11 @@
 {
   "title": "FASTQ quality control, the second tutorial: check, trim, filter and save sequencing reads in nine steps",
+  "about": {
+    "what": "Checks 200 sequencing reads, trims their bad ends, keeps the good ones and saves them, in nine steps.",
+    "when": "You have just received reads from a sequencer, and want to clean them before anything else.",
+    "look": "The number of reads and their quality before and after: cleaning should raise the quality without losing most of the data.",
+    "learn": "https://learn.biolang.dev/tutorials/fastq-pipeline/"
+  },
   "builtins": [
     "read_fastq",
     "parse_qual",

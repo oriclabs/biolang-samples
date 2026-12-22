@@ -1,5 +1,10 @@
 {
   "title": "Running BioLang code from an SDK: data in, results out, a BioLang function called like any other, and one table job both ways",
+  "about": {
+    "what": "Runs pieces of BioLang code from inside another language: sends data in, gets results back, and handles an error.",
+    "when": "A calculation is easier to write in BioLang than in the language of your program.",
+    "look": "How each kind of value arrives on the other side: a number, a table, a DNA sequence. The last step does a whole small job this way."
+  },
   "builtins": [
     "gc_content",
     "typeof",

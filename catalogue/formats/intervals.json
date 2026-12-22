@@ -1,5 +1,11 @@
 {
   "title": "BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths",
+  "about": {
+    "what": "Finds where two sets of genome regions overlap, merges regions that touch, and finds the nearest region.",
+    "when": "You have peaks from an experiment and want to know which genes or targets they fall on.",
+    "look": "Files count positions in different ways: BED starts at 0, GFF at 1. Mixing them up moves everything by one base.",
+    "learn": "https://learn.biolang.dev/tutorials/variant-analysis/"
+  },
   "builtins": [
     "read_bed",
     "println",

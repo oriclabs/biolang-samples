@@ -1,5 +1,11 @@
 {
   "title": "Translation to and through stop codons, six frames, codon usage and a TTG start",
+  "about": {
+    "what": "Translates DNA to protein in every possible way: up to a stop, past it, and in all six reading frames.",
+    "when": "You have a piece of DNA and do not know where its gene starts, or on which strand.",
+    "look": "The same DNA gives six different proteins. A real gene is usually in the frame with a long stretch without a stop.",
+    "learn": "https://learn.biolang.dev/tutorials/hello-genomics/"
+  },
   "builtins": [
     "println",
     "str",

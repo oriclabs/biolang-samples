@@ -1,5 +1,11 @@
 {
   "title": "Statistics, the fourth tutorial: describe, compare groups, correlate, fit a line and correct for many tests in nine steps",
+  "about": {
+    "what": "Analyses a small trial of 15 patients in three dose groups, from the first summary to correcting for many tests.",
+    "when": "You have a treatment and a control group, and want to know whether the treatment works.",
+    "look": "The difference and its 95% interval, not only the p-value: they say how large the effect could be.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
   "builtins": [
     "read_csv",
     "filter_by",
