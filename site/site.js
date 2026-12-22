@@ -194,7 +194,7 @@ function drawTree() {
       const inner = make("ul");
       for (const [folder, name] of projects) {
         const url = fileUrl(folder), files = make("ul"), box = make("details", { open: here().startsWith(url) }, make("summary", {}, name), files);
-        const fill = () => { if (files.firstChild) return; files.append(make("li", {}, make("a", { href: url, textContent: "About and download" }))); fillFolder(files, folder.split("/").reduce((at, part) => at.folders.get(part), root), `${folder}/`); };
+        const fill = () => { if (files.firstChild) return; files.append(make("li", {}, make("a", { href: url, textContent: label === "Data" || folder.startsWith("mobile/") ? "About" : "About and download" }))); fillFolder(files, folder.split("/").reduce((at, part) => at.folders.get(part), root), `${folder}/`); };
         box.addEventListener("toggle", () => { if (box.open) fill(); });
         if (box.open) fill();
         inner.append(make("li", {}, box));

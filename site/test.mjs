@@ -1,8 +1,9 @@
 // node --test site/test.mjs: the site is the repository's projects, whole and unchanged.
 import assert from "node:assert/strict";
+import { posix } from "node:path";
 import { test } from "node:test";
-import { inflateRawSync } from "node:zlib";
-import { build, fileUrl, repository, samplesOf, shown } from "./build.mjs";
+import { build, fileUrl, inDownload, PROJECTS, repository, samplesOf, shown } from "./build.mjs";
+import { unpack } from "./unpack.mjs";
 
 const all = repository();
 const files = new Map([...all].filter(([path]) => shown(path)));
@@ -50,16 +51,35 @@ test("every link and picture inside the site leads somewhere", () => {
 });
 
 test("a project's download holds its files, unchanged", () => {
-  const zip = out.get("downloads/go.zip");
-  const names = new Set();
-  for (let at = 0; zip.readUInt32LE(at) === 0x04034b50;) {
-    const packed = zip.readUInt32LE(at + 18), length = zip.readUInt16LE(at + 26);
-    const name = zip.toString("utf8", at + 30, at + 30 + length), start = at + 30 + length;
-    assert.ok(inflateRawSync(zip.subarray(start, start + packed)).equals(all.get(name.replace("biolang-samples/", "")).bytes), name);
-    names.add(name);
-    at = start + packed;
+  for (const [name, bytes] of unpack(out.get("downloads/go.zip"))) assert.ok(bytes.equals(all.get(name.replace("biolang-samples/", "")).bytes), name);
+});
+
+// What a folder's own files ask for that is not in its download: what its
+// README's commands name, and what its manifests and settings point to.
+function missing(folder) {
+  const has = [...all.keys()].filter(inDownload(folder)), inside = (path) => has.some((p) => p === path || p.startsWith(`${path}/`));
+  const inRepo = (path) => [...all.keys()].some((p) => p === path || p.startsWith(`${path}/`)), gone = new Set();
+  for (const path of has.filter((p) => p.startsWith(`${folder}/`))) {
+    const text = all.get(path).binary ? "" : all.get(path).bytes.toString("utf8");
+    if (path.endsWith("README.md")) for (const [, code] of text.matchAll(/^```\w*\n([^]*?)^```/gm)) {
+      for (const word of code.split(/[\s"'=;()]+/)) { const at = word.replace(/^\.\//, "").replace(/\/$/, ""); if (/\/|\.(sh|ps1|py)$/.test(word) && inRepo(at) && !inside(at)) gone.add(at); }
+    }
+    if (/(\.(csproj|yaml|yml|toml|props|targets)|\/(package|tsconfig|metro\.config|react-native\.config)\.(json|js)|NuGet\.config|go\.mod|CMakeLists\.txt)$/i.test(path)) {
+      for (const [ref] of text.matchAll(/(?:\.\.\/)+[\w@.-]+(?:\/[\w@.-]+)*/g)) { const at = posix.normalize(posix.join(posix.dirname(path), ref)); if (!inside(at)) gone.add(at); }
+    }
   }
-  for (const path of files.keys()) if (/^(go|data|expected)\//.test(path)) assert.ok(names.has(`biolang-samples/${path}`), path);
+  return [...gone];
+}
+test("a download has everything its project asks for", () => {
+  for (const folder of PROJECTS) assert.deepEqual(missing(folder), [], folder);
+  for (const folder of PROJECTS) for (const need of ["data/", "expected/", "catalogue/", "tools/run_samples.py", "LICENSE", `${folder}/README.md`]) assert.ok([...all.keys()].filter(inDownload(folder)).some((p) => p.startsWith(need)), `${folder}: ${need}`);
+});
+test("the phone apps, which need more than their folder, have no download of their own", () => {
+  for (const folder of ["mobile/flutter", "mobile/maui", "mobile/react-native"]) {
+    assert.notDeepEqual(missing(folder), [], `${folder} now has all it needs: it may have a download`);
+    assert.ok(!out.has(`downloads/${folder.split("/")[1]}.zip`)); assert.ok(String(out.get(`files/${folder}/index.html`)).includes("/downloads/biolang-samples.zip"));
+  }
+  const whole = unpack(out.get("downloads/biolang-samples.zip")); assert.equal(whole.size, all.size);
 });
 
 test("each language's project can be downloaded from the front page and from its samples", () => {
