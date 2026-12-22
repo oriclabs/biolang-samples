@@ -34,8 +34,16 @@ const LANGUAGES = [
   ["bioconductor", "Bioconductor", (a, n) => `bioconductor/${a}/${n}.R`],
 ];
 const AREAS = { core: "Core", formats: "File formats", sequences: "Sequences", singlecell: "Single cell", stats: "Statistics", tables: "Tables", visualization: "Plots", workflows: "Workflows" };
-// The folders that are projects of their own, for the Download button.
-const PROJECTS = ["bl", "javascript", "python", "r", "dotnet", "go", "dart", "c", "biopython", "bioconductor", "stress", "mobile/flutter", "mobile/maui", "mobile/react-native", "apps/shiny", "apps/streamlit"];
+// What "By project" shows, under its headings: [folder, name]. The repository's
+// other folders (its tests, tools and records) are on GitHub.
+export const GROUPS = [
+  ["Languages", [["javascript", "JavaScript"], ["bl", "BioLang"], ["python", "Python"], ["r", "R"], ["dotnet", "C#"], ["go", "Go"], ["dart", "Dart"], ["c", "C"], ["biopython", "Biopython"], ["bioconductor", "Bioconductor"]]],
+  ["Data", [["data", "Data files"], ["expected", "Expected results"]]],
+  ["Phone and web apps", [["mobile/flutter", "Flutter"], ["mobile/maui", ".NET MAUI"], ["mobile/react-native", "React Native"], ["apps/shiny", "Shiny"], ["apps/streamlit", "Streamlit"]]],
+];
+const SHOWN_FOLDERS = [...new Set(GROUPS.flatMap(([, list]) => list.map(([folder]) => folder.split("/")[0])))];
+export const shown = (path) => SHOWN_FOLDERS.some((folder) => path.startsWith(`${folder}/`));
+const PROJECTS = GROUPS.filter(([label]) => label !== "Data").flatMap(([, list]) => list.map(([folder]) => folder));
 const COLOURS = { bl: "biolang", mjs: "javascript", cjs: "javascript", js: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript", py: "python", r: "r", cs: "csharp", go: "go", mod: "go", dart: "dart", c: "c", h: "c", cpp: "cpp", cc: "cpp", m: "objectivec", mm: "objectivec", java: "java", kt: "kotlin", kts: "kotlin", swift: "swift", gradle: "gradle", json: "json", yaml: "yaml", yml: "yaml", md: "markdown", sh: "bash", ps1: "powershell", bat: "dos", cmake: "cmake", rb: "ruby", podfile: "ruby", gemfile: "ruby", properties: "properties", toml: "ini", xcconfig: "ini", pro: "ini", gitignore: "ini", gitattributes: "ini", css: "css", xml: "xml", html: "xml", svg: "xml", xaml: "xml", csproj: "xml", config: "xml", plist: "xml", storyboard: "xml", appxmanifest: "xml", manifest: "xml", xcscheme: "xml", xcworkspacedata: "xml", xcsettings: "xml", entitlements: "xml", xcprivacy: "xml", pbxproj: "javascript", "cmakelists.txt": "cmake", makefile: "makefile", gradlew: "bash" };
 const IMAGES = /\.(png|jpe?g|gif|webp|ico|svg)$/i;
 const SHOWN = 400_000; // characters of a file on its page; the whole is a link away
@@ -100,7 +108,7 @@ function codeBlock(file) {
   return `<div class="code" tabindex="0" role="region" aria-label="${html(file.path)}"><pre class="numbers" aria-hidden="true">${Array.from({ length: shown }, (_, i) => i + 1).join("\n")}</pre><pre class="source"><code>${coloured(file.path, text)}</code></pre></div>${cut}`;
 }
 
-const actions = (file) => `<span class="actions">${file.binary ? "" : `<button type="button" data-copy="${rawUrl(file)}">Copy</button>`}<a class="button" href="${rawUrl(file)}" download="${html(file.path.split("/").pop())}">Download</a><a class="button" href="${GITHUB}/blob/main/${web(file.path)}">GitHub</a></span>`;
+const actions = (file, more = "") => `<span class="actions">${file.binary ? "" : `<button type="button" data-copy="${rawUrl(file)}">Copy</button>`}<a class="button" href="${rawUrl(file)}" download="${html(file.path.split("/").pop())}">Download${more ? " file" : ""}</a>${more}<a class="button" href="${GITHUB}/blob/main/${web(file.path)}">GitHub</a></span>`;
 
 /** A README as GitHub lays it out, its links and pictures pointing here. */
 function markdown(files, from, text) {
@@ -109,6 +117,7 @@ function markdown(files, from, text) {
     const [, path, hash = ""] = /^([^#]*)(#.*)?$/.exec(href);
     const full = posix.normalize(posix.join(posix.dirname(from), decodeURIComponent(path))).replace(/\/$/, "").replace(/^\.$/, "");
     if (picture && files.has(full)) return rawUrl(files.get(full));
+    if (picture) return `https://raw.githubusercontent.com/oriclabs/biolang-samples/main/${web(full)}`;
     const known = files.has(full) || !full || [...files.keys()].some((p) => p.startsWith(`${full}/`));
     return known ? fileUrl(full) + hash : `${GITHUB}/blob/main/${full}${hash}`;
   };
@@ -163,8 +172,9 @@ ${body}
 
 /** Every page and copied file: a map from its path in the site to its content. */
 export function build() {
-  const files = repository();
-  const samples = samplesOf(files);
+  const all = repository();
+  const files = new Map([...all].filter(([path]) => shown(path)));
+  const samples = samplesOf(all);
   const out = new Map();
   const page = (url, about) => out.set(`${decodeURIComponent(url).slice(1)}index.html`, shell(about));
 
@@ -197,16 +207,25 @@ export function build() {
       const name = folder ? folder.split("/").pop() : "biolang-samples";
       // A language's samples read data/ and are checked against expected/.
       const wanted = (p) => !folder || p.startsWith(`${folder}/`) || (!folder.startsWith("mobile/") && /^(data|expected)\//.test(p)) || p === "LICENSE";
-      out.set(`downloads/${name}.zip`, zip([...files.values()].filter((f) => wanted(f.path)).map((f) => ({ name: `biolang-samples/${f.path}`, bytes: f.bytes }))));
+      out.set(`downloads/${name}.zip`, zip([...all.values()].filter((f) => wanted(f.path)).map((f) => ({ name: `biolang-samples/${f.path}`, bytes: f.bytes }))));
     }
     const name = folder ? folder.split("/").pop() : "biolang-samples";
     const archive = out.get(`downloads/${name}.zip`);
+    if (!folder) continue; // its page is below, once every download is made
     page(fileUrl(folder), {
       title: `${folder || "All projects"} - BioLang Samples`, description: `The files of ${folder || "the BioLang samples repository"}.`, view: "files", kind: "folder",
-      body: `<div class="bar">${crumbs(folder)}<span class="actions">${project || !folder ? `<a class="button" href="/downloads/${name}.zip" download>Download ${folder ? "this project" : "everything"} (${size(archive.length)})</a>` : ""}<a class="button" href="${GITHUB}/tree/main/${web(folder)}">GitHub</a></span></div>
+      body: `<div class="bar">${crumbs(folder)}<span class="actions">${project ? `<a class="button" href="/downloads/${name}.zip" download>Download this project (${size(archive.length)})</a>` : ""}<a class="button" href="${GITHUB}/tree/main/${web(folder)}">GitHub</a></span></div>
 <ul class="listing">${entries.map((p) => `<li><a href="${fileUrl(p)}" class="${folders.has(p) ? "folder" : "file"}">${html(p.split("/").pop())}</a>${folders.has(p) ? "" : `<span>${size(files.get(p).bytes.length)}</span>`}</li>`).join("")}</ul>${readme ? markdown(files, readme.path, readme.bytes.toString("utf8")) : ""}`,
     });
   }
+
+  // A language's folder as one download, with the data and expected results it needs.
+  const project = (id) => `/downloads/${id.split("/").pop()}.zip`;
+  const weight = (id) => size(out.get(project(id).slice(1)).length);
+  const cards = (list) => `<ul class="projects">${list.map(([folder, label]) => PROJECTS.includes(folder)
+    ? `<li><a href="${fileUrl(folder)}"><b>${html(label)}</b><span>Files and how to run</span></a><a class="get" href="${project(folder)}" download>Download<span class="sr"> the ${html(label)} project</span> (${weight(folder)})</a></li>`
+    : `<li><a href="${fileUrl(folder)}"><b>${html(label)}</b><span>Used by every language</span></a></li>`).join("")}</ul>`;
+  const whole = (path) => { const id = path.split("/")[0]; return `<a class="button" href="${project(id)}" download title="Every ${html(GROUPS[0][1].find((l) => l[0] === id)[1])} sample, with its data (${weight(id)})">Download project</a>`; };
 
   for (const s of samples) {
     const { facts } = s;
@@ -223,7 +242,7 @@ export function build() {
       title: `${s.short} in BioLang and ${s.code.length - 1} other languages`, description: facts.title, view: "samples", kind: "sample",
       body: `<div class="bar"><h1>${html(s.short)}</h1>${s.about ? `<p>${html(s.about)}</p>` : ""}</div>
 <div class="chooser" hidden><div role="tablist" aria-label="Language">${s.code.map((c) => `<button type="button" role="tab" id="tab-${c.id}" aria-controls="pane-${c.id}" data-language="${c.id}">${html(c.label)}</button>`).join("")}</div><label>Beside it <select id="beside"><option value="">nothing</option>${s.code.map((c) => `<option value="${c.id}">${html(c.label)}</option>`).join("")}</select></label></div>
-<div class="panes">${s.code.map((c) => `<section class="pane" id="pane-${c.id}" data-language="${c.id}" aria-label="${html(c.label)}"><div class="file-bar"><b>${html(c.label)}</b><a href="${fileUrl(c.path)}">${html(c.path)}</a>${actions(files.get(c.path))}</div>${codeBlock(files.get(c.path))}</section>`).join("\n")}</div>
+<div class="panes">${s.code.map((c) => `<section class="pane" id="pane-${c.id}" data-language="${c.id}" aria-label="${html(c.label)}"><div class="file-bar"><b>${html(c.label)}</b><a href="${fileUrl(c.path)}">${html(c.path)}</a>${actions(files.get(c.path), whole(c.path))}</div>${codeBlock(files.get(c.path))}</section>`).join("\n")}</div>
 <div class="below"><div class="below-bar" hidden><div role="tablist" aria-label="About this sample">${panels.map(([id, label]) => `<button type="button" role="tab" id="about-${id}" aria-controls="panel-${id}">${label}</button>`).join("")}</div><span><button type="button" id="taller" aria-pressed="false">Expand</button> <button type="button" id="fold" aria-expanded="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5 13 5.5"/></svg><span>Hide</span></button></span></div>${panels.map(([id, label, inner]) => `<section class="panel" id="panel-${id}" aria-label="${label}"><h2>${label}</h2>${inner}</section>`).join("\n")}</div>`,
     });
   }
@@ -233,11 +252,20 @@ export function build() {
     title: "BioLang Samples", description: "Bioinformatics samples in BioLang, JavaScript, Python, R, C#, Go, Dart and C, beside Biopython and Bioconductor.", view: "samples", kind: "home",
     body: `<div class="home"><h1>${samples.length} samples, each in up to ${LANGUAGES.length} languages</h1>
 <p>Each sample does one task in BioLang, in every BioLang SDK, and in Biopython and Bioconductor. All of them print the same result, which is checked. Choose a sample to read it in your language, or two side by side.</p>
+<h2 id="download">Download a project</h2><p>Every sample in one language, with its data and expected results.</p>${cards(GROUPS[0][1])}
 ${areas.map((area) => `<h2>${html(AREAS[area] ?? area)}</h2><ul class="samples">${samples.filter((s) => s.area === area).map((s) => `<li><a href="${sampleUrl(s)}"><b>${html(s.short)}</b>${s.about ? `<span>${html(s.about)}</span>` : ""}</a></li>`).join("")}</ul>`).join("\n")}
-<h2>Whole projects</h2><p>The repository as it is on GitHub, with each language's project and the phone apps.</p><ul class="samples">${[["mobile/flutter", "Phone app: Flutter"], ["mobile/maui", "Phone app: .NET MAUI"], ["mobile/react-native", "Phone app: React Native"], ["apps/shiny", "Web app: Shiny"], ["apps/streamlit", "Web app: Streamlit"], ["", "All folders and files"]].filter(([p]) => folders.has(p)).map(([p, label]) => `<li><a href="${fileUrl(p)}"><b>${label}</b></a></li>`).join("")}</ul></div>`,
+<h2>Phone and web apps</h2>${cards(GROUPS[2][1])}</div>`,
+  });
+
+  page("/files/", {
+    title: "Projects - BioLang Samples", description: "The BioLang samples as one project for each language, to read or download.", view: "files", kind: "home",
+    body: `<div class="home"><h1>Projects</h1><p>The samples as one project for each language. A download has the project with its data and expected results.</p>
+${GROUPS.map(([label, list]) => `<h2>${html(label)}</h2>${cards(list)}`).join("\n")}
+<p>Everything is <a href="${GITHUB}">on GitHub</a>, with the tests and tools too, or in <a href="/downloads/biolang-samples.zip" download>one download (${weight("biolang-samples")})</a>.</p></div>`,
   });
 
   out.set("tree.json", JSON.stringify({
+    groups: GROUPS,
     samples: samples.map((s) => ({ area: AREAS[s.area] ?? s.area, name: s.short, url: sampleUrl(s), words: `${s.name} ${s.facts.title} ${(s.facts.builtins ?? []).join(" ")}` })),
     files: [...files.keys()],
   }));

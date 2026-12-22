@@ -1,10 +1,11 @@
-// node --test site/test.mjs: the site is the repository, whole and unchanged.
+// node --test site/test.mjs: the site is the repository's projects, whole and unchanged.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inflateRawSync } from "node:zlib";
-import { build, fileUrl, repository, samplesOf } from "./build.mjs";
+import { build, fileUrl, repository, samplesOf, shown } from "./build.mjs";
 
-const files = repository();
+const all = repository();
+const files = new Map([...all].filter(([path]) => shown(path)));
 const out = build();
 const pageAt = (url) => `${decodeURIComponent(url).slice(1)}index.html`;
 const unescape = (s) => s.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
@@ -25,7 +26,7 @@ test("colouring changes no character of the code", () => {
 });
 
 test("every sample shows BioLang and each SDK the catalogue does not rule out", () => {
-  const samples = samplesOf(files);
+  const samples = samplesOf(all);
   assert.ok(samples.length >= 25);
   for (const s of samples) {
     const page = out.get(`samples/${s.area}/${s.name}/index.html`);
@@ -54,9 +55,21 @@ test("a project's download holds its files, unchanged", () => {
   for (let at = 0; zip.readUInt32LE(at) === 0x04034b50;) {
     const packed = zip.readUInt32LE(at + 18), length = zip.readUInt16LE(at + 26);
     const name = zip.toString("utf8", at + 30, at + 30 + length), start = at + 30 + length;
-    assert.ok(inflateRawSync(zip.subarray(start, start + packed)).equals(files.get(name.replace("biolang-samples/", "")).bytes), name);
+    assert.ok(inflateRawSync(zip.subarray(start, start + packed)).equals(all.get(name.replace("biolang-samples/", "")).bytes), name);
     names.add(name);
     at = start + packed;
   }
   for (const path of files.keys()) if (/^(go|data|expected)\//.test(path)) assert.ok(names.has(`biolang-samples/${path}`), path);
+});
+
+test("each language's project can be downloaded from the front page and from its samples", () => {
+  const home = String(out.get("index.html"));
+  for (const id of ["bl", "javascript", "python", "r", "dotnet", "go", "dart", "c", "biopython", "bioconductor"]) {
+    assert.ok(out.has(`downloads/${id}.zip`), id);
+    assert.ok(home.includes(`href="/downloads/${id}.zip"`), id);
+    assert.ok(files.has(`${id}/README.md`), `${id} says how to run it`);
+  }
+  assert.deepEqual([...new Set([...files.keys()].map((p) => p.split("/")[0]))].sort(), ["apps", "bioconductor", "biopython", "bl", "c", "dart", "data", "dotnet", "expected", "go", "javascript", "mobile", "python", "r"]);
+  const pane = String(out.get("samples/formats/fastq/index.html")).split('id="pane-javascript"')[1].split("</section>")[0];
+  assert.ok(pane.includes('href="/downloads/javascript.zip"'));
 });
