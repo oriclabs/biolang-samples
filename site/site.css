@@ -41,7 +41,10 @@ button:hover, .button:hover { border-color: var(--bl-accent); color: var(--bl-ac
 [role="tablist"] { position: relative; display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: thin; }
 [role="tab"] { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--bl-dim); padding: 0.45rem 0.8rem; font-size: 0.95rem; }
 [role="tab"][aria-selected="true"] { color: var(--bl-accent); border-color: var(--bl-accent); font-weight: 600; }
-.chooser { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1rem 0 0.4rem; background: var(--bl-panel); border-block: 1px solid var(--bl-border); }
+/* The languages: a header over the code, the open one with a line of the accent colour above it. */
+.chooser [role="tab"] { border-bottom: 0; border-top: 3px solid transparent; padding: 0.5rem 1rem; font-weight: 600; color: inherit; }
+.chooser [role="tab"][aria-selected="true"] { border-top-color: var(--bl-accent); background: var(--bl-panel); color: var(--bl-accent); }
+.chooser { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1rem 0 0; background: var(--bl-bg); border-block: 1px solid var(--bl-border); }
 .chooser label { flex: none; font-size: 0.9rem; color: var(--bl-dim); } #beside { font: inherit; color: var(--bl-text); background: var(--bl-panel); border: 1px solid var(--bl-border-strong); border-radius: var(--bl-radius); padding: 0.2rem 0.4rem; }
 .panes { flex: 1 1 60%; min-height: 14rem; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--bl-panel); }
 .panes.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
