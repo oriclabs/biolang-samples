@@ -1,0 +1,36 @@
+# VCF: read a small call set, count SNPs, indels and multi-allelic sites,
+# filter on QUAL and the INFO field DP, and compute the transition /
+# transversion ratio.
+#
+# SNPs and indels are counted at biallelic sites; a site with two ALT
+# alleles is counted only as multi-allelic. For Ti/Tv every ALT allele that
+# is a single-base change counts once, so the A>C,G site adds one
+# transversion and one transition. QUAL "." means the caller gave none.
+
+let calls = read_vcf("sample_calls.vcf")
+println(f"records: {len(calls)}")
+let filter_counts = count_by(calls, "filter") |> sort_by(|r| r.key) |> map(|r| f"{r.key} {r.count}")
+println(f"filter values: {join(filter_counts, ", ")}")
+println(f"missing QUAL: {calls |> filter(|v| v.qual == nil) |> len()}")
+
+let biallelic = calls |> filter(|v| !is_multiallelic(v))
+println(f"snps: {biallelic |> filter(|v| is_snp(v)) |> len()}")
+println(f"indels: {biallelic |> filter(|v| is_indel(v)) |> len()}")
+let multi = calls |> filter(|v| is_multiallelic(v))
+println(f"multi-allelic: {len(multi)}")
+for v in multi {
+    let af = v.info.AF |> map(|x| f"{x:.2f}")
+    println(f"{v.chrom}:{v.pos} {v.ref}>{v.alt} AF=[{join(af, ", ")}]")
+}
+
+let kept = calls |> filter(|v| v.qual >= 30 && v.info.DP >= 10)
+println(f"QUAL >= 30 and DP >= 10: {len(kept)}")
+println(f"kept: {kept |> map(|v| f"{v.chrom}:{v.pos}") |> join(" ")}")
+let per_chrom = count_by(kept, "chrom") |> sort_by(|r| r.key) |> map(|r| f"{r.key} {r.count}")
+println(f"kept per chromosome: {join(per_chrom, ", ")}")
+
+let stats = variant_stats(to_table(kept))
+println(f"kept transitions: {stats.transitions}")
+println(f"kept transversions: {stats.transversions}")
+println(f"kept ti/tv: {tstv_ratio(kept):.4f}")
+println(f"all records ti/tv: {tstv_ratio(calls):.4f}")
