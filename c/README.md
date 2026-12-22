@@ -37,8 +37,8 @@ stays a Float. BioLang code can be run too, with `bl_eval`: see
 ## Install
 
 A C compiler (gcc, clang, or MSVC) and CMake 3.16 or later. Then the
-engine, version 1.9.1: download the C package for your platform from the
-[v1.9.1 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.1)
+engine, version 1.9.2: download the C package for your platform from the
+[v1.9.2 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.2)
 (`biolang-c-linux-x64.tar.gz`, `biolang-c-linux-arm64.tar.gz`,
 `biolang-c-macos-arm64.tar.gz`, `biolang-c-macos-x64.tar.gz` or
 `biolang-c-windows-x64.zip`) and unpack it. It holds `include/biolang.h`

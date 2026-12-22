@@ -463,12 +463,12 @@ The plots in the gallery are in `docs/gallery/<implementation>/`.
 ## Requirements
 
 Each language folder's README says how to install its SDK from the package
-registry, version 1.9.1:
+registry, version 1.9.2:
 
 | implementation | needs |
 |---|---|
 | [bl](bl/) | the `bl` command, from https://biolang.dev |
-| [python](python/) | Python 3.9+, `pip install biolang==1.9.1 pandas` |
+| [python](python/) | Python 3.9+, `pip install biolang==1.9.2 pandas` |
 | [r](r/) | R 4.2+, the `biolang` package from R-universe |
 | [javascript](javascript/) | Node.js 18+, `npm install` (the `biolang` package) |
 | [dotnet](dotnet/) | .NET 8 SDK, the `BioLang` NuGet package |

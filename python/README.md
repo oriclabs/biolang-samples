@@ -9,7 +9,7 @@ Every program prints `expected/<area>/<sample>.txt`.
 
 ## Install
 
-Python 3.9 or later, then the package, version 1.9.1, from PyPI (wheels for
+Python 3.9 or later, then the package, version 1.9.2, from PyPI (wheels for
 Windows x64, Linux x86_64 and aarch64, and macOS), with pandas and NumPy:
 
 ```
@@ -102,7 +102,7 @@ environment and point run-all at that interpreter with `PYTHON`:
 
 ```
 python -m venv /path/to/venv
-/path/to/venv/bin/pip install /path/to/biolang-1.9.1-<platform>.whl pandas numpy
+/path/to/venv/bin/pip install /path/to/biolang-1.9.2-<platform>.whl pandas numpy
 export PYTHON=/path/to/venv/bin/python      # Windows: /path/to/venv/Scripts/python.exe
 python tools/run_samples.py --impl python -v
 ```
