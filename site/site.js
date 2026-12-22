@@ -76,7 +76,7 @@ function samplePage() {
     const size = (how, keep = true) => {
       box.classList.toggle("folded", how === "hidden");
       box.classList.toggle("tall", how === "tall");
-      fold.textContent = how === "hidden" ? "Show" : "Hide";
+      fold.querySelector("span").textContent = how === "hidden" ? "Show" : "Hide";
       fold.setAttribute("aria-expanded", String(how !== "hidden"));
       taller.hidden = how === "hidden";
       taller.textContent = how === "tall" ? "Shrink" : "Expand";
@@ -90,7 +90,15 @@ function samplePage() {
       if (opened && box.classList.contains("folded")) size("");
       opened = true;
     })(below.firstElementChild);
-    fold.addEventListener("click", () => size(box.classList.contains("folded") ? "" : "hidden"));
+    const turn = () => size(box.classList.contains("folded") ? "" : "hidden");
+    fold.addEventListener("click", turn);
+    // So do the tab that is open, and the empty part of the bar.
+    let was = null;
+    below.addEventListener("pointerdown", (event) => { was = !box.classList.contains("folded") && event.target.closest?.('[aria-selected="true"]'); });
+    below.parentElement.addEventListener("click", (event) => {
+      if (event.target === below || event.target === below.parentElement || (was && event.target === was)) turn();
+      was = null;
+    });
     taller.addEventListener("click", () => size(box.classList.contains("tall") ? "" : "tall"));
     let kept = "";
     try { kept = localStorage.getItem("samples-panel") ?? ""; } catch { /* nothing was kept */ }

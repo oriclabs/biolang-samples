@@ -59,6 +59,7 @@ button:hover, .button:hover { border-color: var(--bl-accent); color: var(--bl-ac
 
 .below { flex: 0 1 34%; min-height: 9rem; border-top: 1px solid var(--bl-border-strong); background: var(--bl-panel); display: flex; flex-direction: column; }
 .below-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1rem 0 0.4rem; border-bottom: 1px solid var(--bl-border); } .below-bar span { flex: none; }
+.below-bar { cursor: pointer; } #fold svg { width: 1em; height: 1em; margin-right: 0.35rem; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } #fold[aria-expanded="false"] svg { transform: rotate(180deg); }
 .below.folded { flex: none; min-height: 0; } .folded .panel { display: none; } .below.tall { flex: 1 1 75%; } .panes:has(+ .tall) { flex: 0 1 25%; min-height: 6rem; } .tabbed h2 { display: none; } .below h2 { margin: 0.6rem 1rem 0; font-size: 1rem; }
 .panel { min-height: 0; overflow: auto; } .panel .code { overflow: visible; } .note { margin: 0; padding: 0.5rem 1rem 0; color: var(--bl-dim); font-size: 0.92rem; }
 .notes { margin: 0; padding: 0.7rem 1rem 1rem 2.2rem; max-width: 52rem; } .notes li { margin: 0.3rem 0; }
