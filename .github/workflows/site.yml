@@ -17,6 +17,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Each download, unpacked and run by its README with nothing else around it.
+  downloads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [javascript, bl, python, biopython, go, c, dart, dotnet]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BIOLANG_NO_UPDATE_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: dart-lang/setup-dart@v1
+        if: matrix.project == 'dart'
+      - name: Unpack the download
+        run: |
+          npm install --prefix site --no-audit --no-fund
+          node site/unpack.mjs ${{ matrix.project }} "$RUNNER_TEMP/project"
+      - name: Set it up as its README says, and run every sample
+        shell: bash
+        run: |
+          version=$(node -p 'require("./javascript/package.json").dependencies.biolang')
+          get() { gh release download "v$version" -R oriclabs/biolang -p "$1" -D "$RUNNER_TEMP/engine" && mkdir -p "$RUNNER_TEMP/engine/files" && tar -xzf "$RUNNER_TEMP/engine/$1" -C "$RUNNER_TEMP/engine/files"; }
+          cd "$RUNNER_TEMP/project/biolang-samples"
+          case ${{ matrix.project }} in
+            javascript) (cd javascript && npm install --no-audit --no-fund) ;;
+            python) pip install -r python/requirements.txt ;;
+            biopython) pip install -r biopython/requirements.txt ;;
+            bl) get biolang-linux-x86_64.tar.gz; export BL=$(find "$RUNNER_TEMP/engine/files" -name bl -type f | head -1) ;;
+            go) get biolang-c-linux-x64.tar.gz; export BIOLANG_LIBRARY=$(find "$RUNNER_TEMP/engine/files" -name libbiolang.so | head -1) ;;
+            c) get biolang-c-linux-x64.tar.gz; export BIOLANG_C_DIR=$(dirname "$(dirname "$(find "$RUNNER_TEMP/engine/files" -name biolang.h | head -1)")") ;;
+          esac
+          python tools/run_samples.py --impl ${{ matrix.project }} | tee run.txt
+          # A run that finds nothing to run is not a pass.
+          grep -qE "match" run.txt
+
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 10
