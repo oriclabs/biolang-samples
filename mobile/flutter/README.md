@@ -69,7 +69,7 @@ which Flutter wraps in a framework. With the released package, remove the
 
 ```yaml
 dependency_overrides:
-  biolang: 1.9.1
+  biolang: 1.9.2
 ```
 
 The package's build hook then downloads the library for the simulator or the

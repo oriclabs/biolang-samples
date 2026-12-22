@@ -18,7 +18,7 @@ repository root, and has the two number formats the output uses (`fixed`,
 ## Install
 
 Dart 3.10 or later (or Flutter, which includes it). The package, version
-1.9.1, is already a dependency in `pubspec.yaml`; in a project of your own:
+1.9.2, is already a dependency in `pubspec.yaml`; in a project of your own:
 
 ```
 dart pub add biolang
@@ -26,7 +26,7 @@ dart pub add biolang
 
 `dart pub get` (run by `dart run` too) fetches it. The first build runs the
 package's build hook, which downloads the engine library for your platform
-from the matching [GitHub release](https://github.com/oriclabs/biolang/releases/tag/v1.9.1)
+from the matching [GitHub release](https://github.com/oriclabs/biolang/releases/tag/v1.9.2)
 (Windows x64, Linux x64 and arm64, macOS Intel and Apple silicon), checks
 its SHA-256 and keeps it, so no Rust is needed. `BioLang.open()` with no
 argument opens that bundled library; `BioLang.open(path)` opens another.

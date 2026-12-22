@@ -17,15 +17,15 @@ the repository root, and has the two number formats the output uses.
 ## Install
 
 Go 1.22 or later and a C compiler for cgo (gcc or clang; on Windows, for
-example, MinGW-w64). Then the module, version 1.9.1:
+example, MinGW-w64). Then the module, version 1.9.2:
 
 ```
 cd go
-go get github.com/oriclabs/biolang/sdk/go@v1.9.1     # already in go.mod
+go get github.com/oriclabs/biolang/sdk/go@v1.9.2     # already in go.mod
 ```
 
 The module does not contain the engine. Download the C library for your
-platform from the [v1.9.1 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.1)
+platform from the [v1.9.2 release](https://github.com/oriclabs/biolang/releases/tag/v1.9.2)
 (`biolang-c-linux-x64.tar.gz`, `biolang-c-linux-arm64.tar.gz`,
 `biolang-c-macos-arm64.tar.gz`, `biolang-c-macos-x64.tar.gz` or
 `biolang-c-windows-x64.zip`), unpack it, and set `BIOLANG_LIBRARY` to the

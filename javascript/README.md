@@ -14,7 +14,7 @@ sample needs something it lacks, the sample says so in its header comment.
 
 ## Install
 
-Node.js 18 or later, then the package, version 1.9.1, from npm:
+Node.js 18 or later, then the package, version 1.9.2, from npm:
 
 ```
 cd javascript
@@ -62,7 +62,7 @@ node javascript/browser/check.mjs # runs the page in headless Chrome or Edge
 Chrome or Edge (set `BROWSER` to its path if it is not found) and prints
 what the page wrote. To use the page without `npm install`, change the
 import map to the published copy:
-`"biolang": "https://cdn.jsdelivr.net/npm/biolang@1.9.1/browser.js"`.
+`"biolang": "https://cdn.jsdelivr.net/npm/biolang@1.9.2/browser.js"`.
 
 ## Samples
 
@@ -146,7 +146,7 @@ from a folder or a packed tarball without changing `package.json`:
 
 ```
 cd javascript
-npm install --no-save /path/to/biolang-package-folder   # or /path/to/biolang-1.9.1.tgz
+npm install --no-save /path/to/biolang-package-folder   # or /path/to/biolang-1.9.2.tgz
 ```
 
 `npm pack` in the SDK's `npm/` folder (after building the WebAssembly
