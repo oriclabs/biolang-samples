@@ -1,0 +1,13 @@
+{
+  "name": "biolang-samples-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs out",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "11.11.1",
+    "marked": "16.4.1"
+  }
+}
