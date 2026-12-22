@@ -1,5 +1,11 @@
 {
   "title": "t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment and distribution functions",
+  "about": {
+    "what": "Runs the common statistical tests, each with its variants named.",
+    "when": "You want to compare groups or counts and need the right test for your data.",
+    "look": "A small p means the difference is hard to explain by chance. When you do many tests, use the adjusted values at the end.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
   "builtins": [
     "chi_square",
     "chi_square_contingency",

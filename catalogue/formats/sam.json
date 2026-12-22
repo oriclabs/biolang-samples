@@ -1,5 +1,11 @@
 {
   "title": "SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates",
+  "about": {
+    "what": "Reads aligned sequencing reads, counts how many found a place in the genome, and explains the flags.",
+    "when": "You have mapped reads and want to know whether the mapping worked.",
+    "look": "Mapped against unmapped, and mapping quality: a low value means the read could belong in several places.",
+    "learn": "https://learn.biolang.dev/tutorials/biocontainers/"
+  },
   "builtins": [
     "sam_header",
     "filter",

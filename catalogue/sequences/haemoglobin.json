@@ -1,5 +1,11 @@
 {
   "title": "Proteins, the seventh tutorial: haemoglobin and the one change behind sickle cell, in nine steps",
+  "about": {
+    "what": "Weighs and compares the proteins of haemoglobin, and makes the one change that causes sickle cell.",
+    "when": "You want to see what a mutation does to a protein.",
+    "look": "One letter of 147 changes, from E to V. The charge goes up and the protein repels water a little more.",
+    "learn": "https://learn.biolang.dev/tutorials/protein-analysis/"
+  },
   "builtins": [
     "read_fasta",
     "col",

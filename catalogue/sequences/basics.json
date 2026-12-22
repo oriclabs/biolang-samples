@@ -1,5 +1,11 @@
 {
   "title": "DNA literal, validation, base counts, GC content, complements, transcription and translation",
+  "about": {
+    "what": "The first things to do with a DNA sequence: check it, count its bases, turn it around, and translate it to protein.",
+    "when": "You are new here, or need one of these steps in your own program.",
+    "look": "GC content is the share of G and C. Translation stops at the first stop codon.",
+    "learn": "https://learn.biolang.dev/tutorials/hello-genomics/"
+  },
   "builtins": [
     "println",
     "str",

@@ -1,5 +1,11 @@
 {
   "title": "Plots: histogram, box plots, scatter with a fitted line, heatmap; the plotted data printed",
+  "about": {
+    "what": "Draws a histogram, box plots, a scatter plot with a fitted line, and a heatmap.",
+    "when": "You want to turn a table into a picture.",
+    "look": "The Plots tab has the pictures. The output lists the numbers behind them.",
+    "learn": "https://learn.biolang.dev/tutorials/visualization/"
+  },
   "builtins": [
     "mkdir",
     "join",

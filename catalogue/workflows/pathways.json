@@ -1,5 +1,11 @@
 {
   "title": "Enrichment, the eighth tutorial: which of 1,567 pathways does a steroid turn down, in nine steps",
+  "about": {
+    "what": "Finds the biological pathways that a steroid turns down, among 1,567.",
+    "when": "You have a long list of changed genes and want the story behind them.",
+    "look": "Found against expected by chance: 10 genes where 1.3 would be luck.",
+    "learn": "https://learn.biolang.dev/tutorials/enrichment/"
+  },
   "builtins": [
     "read_csv",
     "filter_by",

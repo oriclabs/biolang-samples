@@ -38,6 +38,14 @@ test("every sample shows BioLang and each SDK the catalogue does not rule out", 
   }
 });
 
+test("every sample says what it does, when to use it and what to look at", () => {
+  for (const s of samplesOf(all)) {
+    const { what, when, look, learn } = s.facts.about ?? {}, name = `${s.area}/${s.name}`;
+    for (const text of [what, when, look]) assert.ok(text?.length >= 30 && text.length <= 190 && /[.?!]$/.test(text), `${name}: ${text}`);
+    if (learn) assert.match(learn, /^https:\/\/learn\.biolang\.dev\/tutorials\/[a-z-]+\/$/, name);
+  }
+});
+
 test("every link and picture inside the site leads somewhere", () => {
   const own = /^\/(site\.(css|js)|favicon\.svg|design\/)/, broken = new Set();
   for (const [path, text] of out) {

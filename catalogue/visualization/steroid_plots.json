@@ -1,5 +1,11 @@
 {
   "title": "Plots, the ninth tutorial: see what a steroid does to 14,981 genes, in five steps",
+  "about": {
+    "what": "Draws what a steroid does to 14,981 genes, from all of them down to one.",
+    "when": "You have the results of an RNA-seq experiment to show.",
+    "look": "In a volcano plot, genes far to the left or right changed most, and genes high up are the most certain.",
+    "learn": "https://learn.biolang.dev/tutorials/visualization/"
+  },
   "builtins": [
     "read_csv",
     "histogram",

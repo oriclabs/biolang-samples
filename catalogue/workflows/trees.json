@@ -1,5 +1,11 @@
 {
   "title": "Phylogenetic trees: rooting on an outgroup, pruning, distances, neighbour joining and the Robinson-Foulds distance",
+  "about": {
+    "what": "Changes a family tree of primates, then builds a new one from their genes and compares the two.",
+    "when": "You have a tree, or want to make one from aligned sequences.",
+    "look": "A Robinson-Foulds distance of 0 means the two trees have the same groups. The last line shows 2, against a tree that is wrong on purpose.",
+    "learn": "https://learn.biolang.dev/tutorials/multispecies/"
+  },
   "builtins": [
     "read_text",
     "nw_parse",

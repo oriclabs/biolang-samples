@@ -1,5 +1,11 @@
 {
   "title": "RNA-seq models with a batch in the design: negative binomial fits and Wald tests, variance-stabilised counts, moderated linear models",
+  "about": {
+    "what": "Finds the genes a treatment changes when the samples were made in two batches.",
+    "when": "Your samples were prepared on different days or by different people.",
+    "look": "The design, batch + condition, takes the batch into account, so its effect is not mistaken for the treatment.",
+    "learn": "https://learn.biolang.dev/tutorials/rnaseq-de/"
+  },
   "builtins": [
     "read_tsv",
     "model_matrix",

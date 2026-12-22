@@ -1,5 +1,11 @@
 {
   "title": "FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back",
+  "about": {
+    "what": "Reads a file of assembled DNA pieces, measures each one, and keeps the long ones that are rich in G and C.",
+    "when": "You have a FASTA file and want to know what is in it.",
+    "look": "The n50: half of all the bases are in pieces at least this long. Longer usually means a better assembly.",
+    "learn": "https://learn.biolang.dev/tutorials/hello-genomics/"
+  },
   "builtins": [
     "read_fasta",
     "println",

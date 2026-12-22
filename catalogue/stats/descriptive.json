@@ -1,5 +1,11 @@
 {
   "title": "Descriptive statistics: mean, median, sd, variance, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis, summary",
+  "about": {
+    "what": "Summarises twelve numbers: their middle, their spread and their shape.",
+    "when": "It is the first look at any set of measurements.",
+    "look": "Mean and median are close here. When they are far apart, a few extreme values are pulling the mean.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
   "builtins": [
     "each",
     "iqr",

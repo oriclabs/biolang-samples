@@ -1,5 +1,11 @@
 {
   "title": "Knowledge graphs, the thirteenth tutorial: the proteins around p53 as a network, in ten steps",
+  "about": {
+    "what": "Builds a network of the proteins around p53 and walks through it.",
+    "when": "You have pairs of things that touch or control each other, such as proteins.",
+    "look": "What happens without p53: which proteins stay connected, and which fall apart into groups of their own.",
+    "learn": "https://learn.biolang.dev/tutorials/knowledge-graphs/"
+  },
   "builtins": [
     "read_tsv",
     "graph",

@@ -1,5 +1,11 @@
 {
   "title": "Matrix basics, PCA, k-means and a sparse matrix",
+  "about": {
+    "what": "Works with tables of numbers as a whole: matrices, principal components and grouping similar samples.",
+    "when": "You measured many things for each sample and want to see which samples are alike.",
+    "look": "The first component explains 96% of the differences, so one number for each sample tells most of the story.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
   "builtins": [
     "abs",
     "argmax",

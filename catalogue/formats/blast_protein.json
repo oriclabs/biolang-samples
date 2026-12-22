@@ -1,5 +1,11 @@
 {
   "title": "BLAST hits and the best of each query, protein properties as ProtParam reports them, primer melting temperatures",
+  "about": {
+    "what": "Reads the results of a BLAST search, describes two proteins, and works out the melting temperature of primers.",
+    "when": "You have searched for a sequence and want the best match, or you are choosing primers for PCR.",
+    "look": "The evalue column: the smaller it is, the less likely the match is a coincidence.",
+    "learn": "https://learn.biolang.dev/tutorials/protein-analysis/"
+  },
   "builtins": [
     "read_blast",
     "protein_properties",
