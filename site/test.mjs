@@ -81,6 +81,14 @@ test("a small example stands alone, and its download is only its own files", () 
     assert.deepEqual(names.filter((n) => n !== "LICENSE" && !n.startsWith(`${folder}/`)), []);
   }
 });
+test("the bio.tools scripts that are samples too are the same script and data", () => {
+  const text = (path) => all.get(path).bytes.toString("utf8").replace(/\r\n/g, "\n");
+  for (const [own, sample] of [["alignment", "sequences/alignment"], ["diff_expr", "workflows/diff_expr"], ["variants", "formats/vcf"]]) {
+    assert.equal(text(`bio-tools/${own}.bl`), text(`bl/${sample}.bl`).replaceAll('"data/', '"'), own);
+    assert.ok(text("bio-tools/expected.txt").includes(text(`expected/${sample}.txt`)), own);
+  }
+  for (const data of ["de_counts.tsv", "sample_calls.vcf"]) assert.equal(text(`bio-tools/${data}`), text(`data/${data}`), data);
+});
 test("the phone apps, which need more than their folder, have no download of their own", () => {
   for (const folder of ["mobile/flutter", "mobile/maui", "mobile/react-native"]) {
     assert.notDeepEqual(missing(folder), [], `${folder} now has all it needs: it may have a download`);
