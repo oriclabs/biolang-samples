@@ -22,12 +22,12 @@ saves them.
 
 ## What is bundled
 
-34 of the 46 samples, from every area (sequences, formats, tables,
+34 of the 50 samples, from every area (sequences, formats, tables,
 statistics, workflows, plots, single cells and the core of the language), their
 inputs from `data/` (3.7 MB with the expected outputs, most of it `many_reads.fastq` for core/streams)
 and their expected outputs. Left out are core/provenance, formats/big_fastq,
 formats/databases, formats/fastq_qc, formats/patient_variants, tables/gene_table,
-sequences/apes, sequences/haemoglobin, stats/trial, workflows/airway,
+sequences/apes, sequences/haemoglobin, stats/trial, the four stats/nist_ samples, workflows/airway,
 workflows/pathways and workflows/steroid_genes, for the reason each one's
 catalogue entry gives under `phone`: each but core/provenance and
 formats/databases (no internet on a phone) has a bundled sample that takes the

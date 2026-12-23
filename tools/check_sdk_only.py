@@ -22,7 +22,12 @@ ROOT = Path(__file__).resolve().parent.parent
 TEACHING = {"core/biolang_code", "core/errors_sessions"}
 
 # (where, sample): reason. `where` is a key of FOLDERS.
-EXCEPTIONS: dict[tuple[str, str], str] = {}
+EXCEPTIONS: dict[tuple[str, str], str] = {
+    # nls takes the curve to fit as a function. JavaScript passes its own; the
+    # others have no function to pass, so they make one in BioLang.
+    (where, "stats/nist_nonlinear"): "nls needs its model as a BioLang function"
+    for where in ("python", "r", "dotnet", "go", "dart", "c")
+}
 
 # Where the samples are, what they end in, and the calls that run BioLang code.
 JS = r"\.(?:evalValue|eval|run)\s*\("

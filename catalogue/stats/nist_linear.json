@@ -1,0 +1,25 @@
+{
+  "title": "Linear regression, NIST Longley: a difficult one, checked against the certified values",
+  "about": {
+    "what": "Predicts employment from six economic measurements, and shows each coefficient beside NIST's certified value.",
+    "when": "Your predictors are closely related to one another, which makes a regression hard to compute.",
+    "look": "The errors: deflator's is larger than its estimate. When predictors move together, no one can say which of them matters.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
+  "builtins": [
+    "read_csv",
+    "lm"
+  ],
+  "inputs": [
+    "data/nist_longley.csv"
+  ],
+  "notes": [
+    "The coefficients come back in the order of the formula, intercept first.",
+    "NIST calls the columns y and x1 to x6. The names here are those of Longley's paper of 1967.",
+    "The data is from NIST's Statistical Reference Datasets, made by the United States government and in the public domain.",
+    "BioLang passes this dataset, and NIST's others are at https://conformance.biolang.dev/."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: stats/correlation_regression does the same on a phone."
+}

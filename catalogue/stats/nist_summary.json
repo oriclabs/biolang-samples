@@ -1,0 +1,26 @@
+{
+  "title": "Mean and deviation, NIST NumAcc4: numbers that are easy to get wrong, checked against the certified values",
+  "about": {
+    "what": "Works out a mean and a standard deviation, and shows them beside the exact answers NIST certifies.",
+    "when": "You want to know whether you can trust the decimals, above all when large numbers differ only a little.",
+    "look": "The standard deviation. The values are near ten million and differ by 0.1, so a careless formula loses the answer completely.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
+  "builtins": [
+    "read_csv",
+    "col",
+    "mean",
+    "stdev"
+  ],
+  "inputs": [
+    "data/nist_numacc4.csv"
+  ],
+  "notes": [
+    "The shortcut in many textbooks, the sum of squares less n times the squared mean, gives a variance of -0.016 here in ordinary floating point. The answer is 0.01, and a variance can never be negative.",
+    "The data is from NIST's Statistical Reference Datasets, made by the United States government and in the public domain.",
+    "BioLang passes this dataset, and NIST's others are at https://conformance.biolang.dev/."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: stats/descriptive does the same on a phone."
+}
