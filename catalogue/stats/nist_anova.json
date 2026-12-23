@@ -1,0 +1,26 @@
+{
+  "title": "One-way ANOVA, NIST SiRstv: five instruments compared, checked against the certified values",
+  "about": {
+    "what": "Compares five instruments that measured the same silicon, and shows each result beside NIST's certified value.",
+    "when": "You have measurements from three or more groups and want to know whether their means differ.",
+    "look": "F is close to 1 and p is large, so the instruments agree: the differences between them are no bigger than those within each one.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
+  "builtins": [
+    "read_csv",
+    "col",
+    "anova"
+  ],
+  "inputs": [
+    "data/nist_sirstv.csv"
+  ],
+  "notes": [
+    "data/nist_sirstv.csv has one column for each instrument; NIST's own file has one row for each measurement.",
+    "NIST certifies no p-value for the F test. The references give the one shown.",
+    "The data is from NIST's Statistical Reference Datasets, made by the United States government and in the public domain.",
+    "BioLang passes this dataset, and NIST's others are at https://conformance.biolang.dev/."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: stats/tests does the same on a phone."
+}

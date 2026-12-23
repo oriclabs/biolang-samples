@@ -1,0 +1,9 @@
+# Mean and standard deviation of NIST's NumAcc4: 1001 numbers near ten million
+# that differ only in the first decimal. NIST certifies the exact answers.
+# Each line ends with NIST's certified value. https://conformance.biolang.dev/1.9.2/nist/numacc4/
+
+let y = read_csv("data/nist_numacc4.csv").y
+
+println(f"values {len(y)}")
+println(f"mean {mean(y):.4f} NIST 10000000.2")
+println(f"standard deviation {stdev(y):.8f} NIST 0.1")

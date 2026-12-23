@@ -1,0 +1,6 @@
+degrees of freedom 4 and 20 NIST 4 and 20
+sum of squares between 0.0511462616 NIST 0.0511462616
+sum of squares within 0.2166365600 NIST 0.21663656
+F 1.18046237 NIST 1.18046237440255
+R squared 0.19099904 NIST 0.190999039051129
+p 0.3494

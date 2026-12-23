@@ -1,0 +1,26 @@
+{
+  "title": "Curve fitting, NIST Misra1a: from two starting points, checked against the certified values",
+  "about": {
+    "what": "Fits a curve that levels off, from two starting points, and shows the result beside NIST's certified values.",
+    "when": "You know the shape of the curve, as in dose response or enzyme kinetics, but not its numbers.",
+    "look": "Both starts end at the same answer. If yours do not, the fit has not settled and should not be trusted.",
+    "learn": "https://learn.biolang.dev/tutorials/statistics/"
+  },
+  "builtins": [
+    "read_csv",
+    "col",
+    "nls"
+  ],
+  "inputs": [
+    "data/nist_misra1a.csv"
+  ],
+  "notes": [
+    "The model is a function. JavaScript passes its own; the other SDKs pass one written in BioLang, which the engine calls for every point without going back to the host language.",
+    "SciPy's curve_fit is given tighter tolerances than its defaults, to reach NIST's digits.",
+    "The data is from NIST's Statistical Reference Datasets, made by the United States government and in the public domain.",
+    "BioLang passes this dataset, and NIST's others are at https://conformance.biolang.dev/."
+  ],
+  "not_applicable": {},
+  "failing": {},
+  "phone": "Left out of the phone apps: it is a check of the numbers, which the conformance site runs in every language."
+}
